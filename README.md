@@ -71,6 +71,13 @@ A private repo gets 2,000 free Actions minutes a month. The sync uses about 1,10
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API**.
 2. Open **Google Auth Platform → Branding/Audience** and configure the consent screen as **External**. Add yourself as a test user.
+   Publishing needs four Branding fields filled in. Nobody reviews them for a personal app:
+   - **App name:** anything, e.g. `Today`.
+   - **Support email:** your Gmail address.
+   - **Home page:** your Vercel URL.
+   - **Privacy policy:** your Vercel URL + `/privacy` (a page the web app serves without login).
+
+   Add `<your-app>.vercel.app` under **Authorized domains**. If you haven't deployed yet, do step 5 first (the app runs without the Google variables) and come back.
 3. **Publish the app** (Audience → *Publish app*, status **In production**). While the status is *Testing*, Google expires refresh tokens after 7 days and the sync stops. You don't need verification for personal use.
 4. Go to **Clients → Create client → Desktop app**, and copy the client ID and secret.
 5. Get a refresh token. Google warns the app is unverified; choose *Advanced → Go to …*.
@@ -81,7 +88,12 @@ A private repo gets 2,000 free Actions minutes a month. The sync uses about 1,10
 
 ### 3. Turn on the sync
 
-1. In the repo, open **Settings → Secrets and variables → Actions** and add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
+1. Add the three Google values from step 2 as repository secrets. On GitHub, open the repo's **Settings → Secrets and variables → Actions**, click **New repository secret**, enter a name and value, and click **Add secret**. Do this three times:
+   - `GOOGLE_CLIENT_ID`: the client ID
+   - `GOOGLE_CLIENT_SECRET`: the client secret
+   - `GOOGLE_REFRESH_TOKEN`: the refresh token `google-auth` printed
+
+   You don't add a GitHub token here: the workflow gets its own automatically.
 2. Open **Actions → Sync calendar → Run workflow**. The first run creates the `data` branch.
 3. Check the times in `sync-calendar.yml`. They're for `America/Toronto`; change `timezone:` if you move.
 
@@ -92,7 +104,7 @@ Create a [fine-grained personal access token](https://github.com/settings/person
 - **Contents:** read and write.
 - **Actions:** read and write.
 
-Set a reminder for when it expires. The web app shows a banner when GitHub stops accepting it.
+This token goes into Vercel only (step 5, as `GH_TOKEN`), not into the Actions secrets. Set a reminder for when it expires. The web app shows a banner when GitHub stops accepting it.
 
 ### 5. Deploy the web app to Vercel
 
@@ -115,7 +127,7 @@ Set a reminder for when it expires. The web app shows a banner when GitHub stops
    | `APP_PASSWORD_HASH` | from `hash-password` |
    | `SESSION_SECRET` | random, 32+ characters |
    | `DEVICE_TOKEN` | random, 32+ characters |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | same as the Actions secrets (used for write-back) |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | the same three Google values you added as Actions secrets in step 3 (not the GitHub token). They let the web app add your tasks to Google Calendar; without them, tasks are only added to the app |
    | `TIMEZONE` | `America/Toronto` (used until the first sync says otherwise) |
 
 4. Deploy, sign in, and name your colours under **Settings → Categories**.
