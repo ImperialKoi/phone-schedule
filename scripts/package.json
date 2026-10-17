@@ -1,0 +1,15 @@
+{
+  "name": "@reminder/scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "tsx sync-calendar.ts",
+    "google-auth": "tsx google-auth.ts",
+    "hash-password": "tsx hash-password.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@reminder/shared": "*",
+    "tsx": "^4.23.15"
+  }
+}

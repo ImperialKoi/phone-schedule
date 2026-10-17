@@ -1,0 +1,76 @@
+name: Sync calendar
+
+# Pulls today's and tomorrow's events from Google Calendar into the `data`
+# branch. The first run after midnight also rolls unfinished tasks over to the
+# new day and adds the finished day to the stats.
+
+on:
+  schedule:
+    # Every 30 minutes from 6am to midnight, off the busy top of the hour.
+    - cron: '7,37 6-23 * * *'
+      timezone: America/Toronto
+    # Just after midnight: start the new day.
+    - cron: '3 0 * * *'
+      timezone: America/Toronto
+  # "Sync now" in the web app, or the Run workflow button.
+  workflow_dispatch:
+
+concurrency:
+  group: calendar-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out the data branch (created on the first run)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" data > /dev/null; then
+            git clone --quiet --depth 20 --branch data --single-branch "$remote" data
+          else
+            git init --quiet -b data data
+            git -C data remote add origin "$remote"
+          fi
+          git -C data config user.name "calendar-sync"
+          git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install the sync script
+        run: npm ci --workspace @reminder/scripts --include-workspace-root=false --no-audit --no-fund
+
+      - name: Sync
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: npx tsx scripts/sync-calendar.ts --data-dir data
+
+      - name: Commit and push
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit --quiet -m "sync: $(TZ=America/Toronto date '+%Y-%m-%d %H:%M')"
+          for attempt in 1 2 3; do
+            git push --quiet origin HEAD:data && exit 0
+            # The web app committed in between. It never writes the files this
+            # job writes, so rebasing onto its commits can't conflict.
+            git pull --quiet --rebase origin data
+          done
+          exit 1

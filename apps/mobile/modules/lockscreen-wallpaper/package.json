@@ -1,0 +1,7 @@
+{
+  "name": "lockscreen-wallpaper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sets the Android lock-screen wallpaper from a file.",
+  "main": "index.ts"
+}

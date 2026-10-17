@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Normal permission, granted at install. -->
+  <uses-permission android:name="android.permission.SET_WALLPAPER" />
+  <!-- Lets the app ask to be exempt from battery optimisation, so refreshes keep running. -->
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+</manifest>

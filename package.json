@@ -1,0 +1,21 @@
+{
+  "name": "reminder-on-phone",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "scripts",
+    "apps/web",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w @reminder/web",
+    "sync": "npm run sync -w @reminder/scripts --"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
+  }
+}
