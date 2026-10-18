@@ -12,6 +12,7 @@ import {
   sinceLabel,
   todayIn,
   weekdayOf,
+  zonedPartsStrategies,
 } from './dates';
 
 const TZ = 'America/Toronto';
@@ -67,5 +68,30 @@ describe('dates', () => {
     expect(isISODate('today')).toBe(false);
     expect(localDateOf('2026-10-18', TZ)).toBe('2026-10-18');
     expect(localDateOf('2026-10-18T02:00:00Z', TZ)).toBe('2026-10-17');
+  });
+});
+
+describe('zonedParts without formatToParts (Hermes on Android)', () => {
+  const { viaFields, viaFormatToParts } = zonedPartsStrategies;
+  const zones = ['America/Toronto', 'Asia/Kolkata', 'Australia/Lord_Howe', 'UTC', 'Pacific/Kiritimati', 'Europe/London'];
+  // Three days around each 2026 daylight-saving change, in both hemispheres.
+  const starts = ['2026-03-07T00:00:00Z', '2026-03-28T00:00:00Z', '2026-04-04T00:00:00Z', '2026-10-03T00:00:00Z', '2026-10-24T00:00:00Z', '2026-10-31T00:00:00Z'];
+
+  it('reads the same wall-clock time field by field as formatToParts', () => {
+    let checked = 0;
+    for (const tz of zones) {
+      for (const start of starts) {
+        for (let i = 0; i < (3 * 24 * 60) / 37; i++) {
+          const instant = new Date(Date.parse(start) + i * 37 * 60_000);
+          expect(viaFields(instant, tz)).toEqual(viaFormatToParts(instant, tz));
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(4000);
+  });
+
+  it('handles midnight', () => {
+    expect(viaFields(new Date('2026-10-17T04:00:00Z'), 'America/Toronto')).toMatchObject({ day: 17, hour: 0, minute: 0 });
   });
 });

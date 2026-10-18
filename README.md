@@ -185,6 +185,7 @@ npm run dev                                    # http://localhost:3000
 
 ## Troubleshooting
 
+- **The app closes as soon as it opens.** Builds made before this fix had Expo SDK 58's code shrinking (R8) turned on, which breaks Android's WorkManager at launch. `app.json` now turns it off through `expo-build-properties`; rebuild with `eas build --platform android --profile preview`. The APK is built for 64-bit ARM phones only (`buildArchs`), which covers the K50 Pro and almost every phone since 2017.
 - **The lock screen doesn't change.** Run the test in Setup. If *Lock screen only* doesn't show but *Lock + home* does, keep *Lock + home*. Check that Wallpaper carousel is off.
 - **It stops updating overnight.** That's background restrictions: go through the Setup checklist again. The Lock screen tab's "Recent checks" shows what ran and when.
 - **"The last calendar sync failed".** Open the run from the banner. `invalid_grant` means the Google refresh token expired: publish the consent screen (step 2.3) and run `google-auth` again.

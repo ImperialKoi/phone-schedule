@@ -32,10 +32,33 @@
           "imageWidth": 160,
           "backgroundColor": "#F1EEE6"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false,
+            "buildArchs": [
+              "arm64-v8a"
+            ]
+          }
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b77928cd-b163-40ef-9a39-0464936559a6"
+      }
+    },
+    "owner": "diamondpixals"
   }
 }

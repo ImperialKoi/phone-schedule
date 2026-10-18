@@ -40,8 +40,7 @@ function partsFormatter(tz: string): Intl.DateTimeFormat {
   return f;
 }
 
-/** Wall-clock parts of an instant in a time zone. */
-export function zonedParts(instant: Date, tz: string): ZonedParts {
+function viaFormatToParts(instant: Date, tz: string): ZonedParts {
   const out: Record<string, number> = {};
   for (const p of partsFormatter(tz).formatToParts(instant)) {
     if (p.type !== 'literal') out[p.type] = Number(p.value);
@@ -55,6 +54,93 @@ export function zonedParts(instant: Date, tz: string): ZonedParts {
     second: out.second!,
   };
 }
+
+const FIELDS = {
+  year: { year: 'numeric' },
+  month: { month: 'numeric' },
+  day: { day: 'numeric' },
+  hour: { hour: 'numeric', hourCycle: 'h23' },
+  minute: { minute: 'numeric' },
+  second: { second: 'numeric' },
+} satisfies Record<keyof ZonedParts, Intl.DateTimeFormatOptions>;
+
+const fieldFormatters = new Map<string, Record<keyof ZonedParts, Intl.DateTimeFormat>>();
+
+/**
+ * Formats each field on its own and reads its digits. Only needs `format()`,
+ * which Hermes (React Native) supports on Android, unlike `formatToParts()`.
+ */
+function viaFields(instant: Date, tz: string): ZonedParts {
+  let f = fieldFormatters.get(tz);
+  if (!f) {
+    const made = {} as Record<keyof ZonedParts, Intl.DateTimeFormat>;
+    for (const [key, options] of Object.entries(FIELDS)) {
+      made[key as keyof ZonedParts] = new Intl.DateTimeFormat('en-US', { ...options, timeZone: tz });
+    }
+    fieldFormatters.set(tz, made);
+    f = made;
+  }
+  const formatters = f;
+  const read = (key: keyof ZonedParts) => {
+    const text = formatters[key].format(instant);
+    const n = parseInt(text.replace(/\D+/g, ''), 10);
+    if (Number.isNaN(n)) throw new Error(`Unreadable ${key}: ${text}`);
+    return n;
+  };
+  const hourText = formatters.hour.format(instant);
+  let hour = read('hour');
+  // An engine that ignores hourCycle prints "2 PM".
+  if (/pm/i.test(hourText) && hour < 12) hour += 12;
+  if (/am/i.test(hourText) && hour === 12) hour = 0;
+  if (hour === 24) hour = 0;
+  return { year: read('year'), month: read('month'), day: read('day'), hour, minute: read('minute'), second: read('second') };
+}
+
+function viaDeviceClock(instant: Date): ZonedParts {
+  return {
+    year: instant.getFullYear(),
+    month: instant.getMonth() + 1,
+    day: instant.getDate(),
+    hour: instant.getHours(),
+    minute: instant.getMinutes(),
+    second: instant.getSeconds(),
+  };
+}
+
+function plausible(p: ZonedParts): ZonedParts {
+  const ok =
+    p.year > 1900 && p.month >= 1 && p.month <= 12 && p.day >= 1 && p.day <= 31 &&
+    p.hour >= 0 && p.hour <= 23 && p.minute >= 0 && p.minute <= 59 && p.second >= 0 && p.second <= 60;
+  if (!ok) throw new Error(`Implausible date parts: ${JSON.stringify(p)}`);
+  return p;
+}
+
+const canFormatToParts =
+  typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat.prototype.formatToParts === 'function';
+
+/**
+ * Wall-clock parts of an instant in a time zone. Uses `formatToParts` where the
+ * JS engine has it (Node, browsers), formats field by field where it doesn't
+ * (Hermes on Android), and falls back to the device's clock if the time zone
+ * can't be handled at all.
+ */
+export function zonedParts(instant: Date, tz: string): ZonedParts {
+  if (canFormatToParts) {
+    try {
+      return plausible(viaFormatToParts(instant, tz));
+    } catch {
+      // Fall through to the field-by-field path.
+    }
+  }
+  try {
+    return plausible(viaFields(instant, tz));
+  } catch {
+    return viaDeviceClock(instant);
+  }
+}
+
+/** The individual strategies, for tests. */
+export const zonedPartsStrategies = { viaFormatToParts, viaFields, viaDeviceClock };
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');

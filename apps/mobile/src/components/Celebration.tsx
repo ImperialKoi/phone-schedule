@@ -67,6 +67,7 @@ const styles = StyleSheet.create({
   burst: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   piece: { position: 'absolute', width: 9, height: 14, borderRadius: 2 },
   card: {
+    maxWidth: '86%',
     backgroundColor: colors.paper,
     borderRadius: 22,
     paddingVertical: 28,

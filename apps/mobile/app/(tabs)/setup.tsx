@@ -1,3 +1,4 @@
+import { formatTime } from '@reminder/shared';
 import Constants from 'expo-constants';
 import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
 import { useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const PACKAGE = Constants.expoConfig?.android?.package ?? 'com.reminderonphone.app';
 const constants = Platform.constants as { Brand?: string; Manufacturer?: string; Model?: string; Release?: string };
 const isXiaomi = /xiaomi|redmi|poco/i.test(`${constants.Brand ?? ''} ${constants.Manufacturer ?? ''}`);
+const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 const openAppInfo = () => startActivityAsync(ActivityAction.APPLICATION_DETAILS_SETTINGS, { data: `package:${PACKAGE}` });
 
@@ -155,6 +157,7 @@ export default function SetupScreen() {
 
         <Text style={styles.footer}>
           {constants.Brand ?? ''} {constants.Model ?? ''} · Android {constants.Release ?? ''}
+          {'\n'}Time zone {deviceTimeZone} · now {formatTime(new Date(), deviceTimeZone)}
         </Text>
       </ScrollView>
     </SafeAreaView>
