@@ -2,22 +2,22 @@
   "timezone": "America/Toronto",
   "calendars": [
     {
-      "id": "classroom114640949254520551228@group.calendar.google.com",
-      "name": "CN-Semi private writing 2021 summer",
-      "color": "#7627bb",
-      "accessRole": "reader",
-      "primary": false,
-      "timeZone": "UTC",
-      "selected": true
-    },
-    {
       "id": "classroom109419345182726450803@group.calendar.google.com",
       "name": "Academic Writing Extra",
       "color": "#1967d2",
       "accessRole": "reader",
       "primary": false,
       "timeZone": "UTC",
-      "selected": true
+      "selected": false
+    },
+    {
+      "id": "classroom114640949254520551228@group.calendar.google.com",
+      "name": "CN-Semi private writing 2021 summer",
+      "color": "#7627bb",
+      "accessRole": "reader",
+      "primary": false,
+      "timeZone": "UTC",
+      "selected": false
     },
     {
       "id": "en.canadian#holiday@group.v.calendar.google.com",
@@ -26,7 +26,7 @@
       "accessRole": "reader",
       "primary": false,
       "timeZone": "America/Toronto",
-      "selected": true
+      "selected": false
     },
     {
       "id": "diamond.pixals@gmail.com",
