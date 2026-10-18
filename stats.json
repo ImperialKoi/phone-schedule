@@ -1,0 +1,15 @@
+{
+  "days": [
+    {
+      "date": "2026-10-17",
+      "total": 0,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {}
+    }
+  ],
+  "currentStreak": 0,
+  "bestStreak": 0,
+  "rollovers": {}
+}
