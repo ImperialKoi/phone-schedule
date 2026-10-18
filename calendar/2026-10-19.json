@@ -1,5 +1,16 @@
 {
   "date": "2026-10-19",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "7k6g63fhah7gq62u3682fo3vvl",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Databricks Meeting",
+      "allDay": false,
+      "start": "2026-10-19T15:00:00-04:00",
+      "end": "2026-10-19T15:30:00-04:00",
+      "colorId": "5",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2s2ZzYzZmhhaDdncTYydTM2ODJmbzN2dmwgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
