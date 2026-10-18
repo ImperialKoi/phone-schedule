@@ -1,14 +1,18 @@
 /**
- * Generates the lock-screen background: white paper, slightly wrinkled.
+ * Generates the lock-screen background: white paper that was crumpled and
+ * smoothed flat again.
  *
- * The sheet is a height field: broad, gentle bending plus a network of
- * wrinkles from ridged Perlin noise (1 − |noise|), with domain warping so the
- * ridges meander like creases in paper that was crumpled and smoothed flat.
- * It's lit from the top left and computed in floating point, which avoids the
- * banding an 8-bit SVG lighting filter produces.
+ * Crumpled paper is a network of sharp, nearly straight creases: a few long
+ * ones across the sheet, shorter ones branching off them, finer ones off
+ * those, each fading out towards its end. Between creases the sheet is only
+ * gently bent. Each crease is a ridge or valley with a sharp peak whose slope
+ * dies away over its reach; their sum is a height field, lit from the top left
+ * in floating point (an 8-bit SVG lighting filter bands). Valleys get a little
+ * occlusion so creases still show where they run parallel to the light, and
+ * fibre mottling and grain go on top.
  *
  * Run once (or after tweaking) and commit the output:
- *   npm run texture -w @reminder/web [-- --seed 11 --strength 1]
+ *   npm run texture -w @reminder/web [-- --seed 7 --strength 1]
  */
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -16,7 +20,7 @@ import sharp from 'sharp';
 
 const { values } = parseArgs({
   options: {
-    seed: { type: 'string', default: '11' },
+    seed: { type: 'string', default: '7' },
     strength: { type: 'string', default: '1' },
     out: { type: 'string', default: 'assets/paper.jpg' },
     width: { type: 'string', default: '1440' },
@@ -27,6 +31,7 @@ const { values } = parseArgs({
 const W = Number(values.width);
 const H = Number(values.height);
 const STRENGTH = Number(values.strength);
+const SEED = Number(values.seed);
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -78,75 +83,232 @@ function perlin(seed: number) {
   };
 }
 
-const seed = Number(values.seed);
-const bendNoise = perlin(seed);
-const warpX = perlin(seed + 1);
-const warpY = perlin(seed + 2);
-const ridgeNoise = [perlin(seed + 3), perlin(seed + 4), perlin(seed + 5)];
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
-/**
- * Wrinkle layers: scale in pixels, relative depth, and the direction the
- * creases run (each layer is stretched along it, so creases cross like folds).
- */
-const WRINKLES = [
-  { scale: 480, depth: 1, angle: 0.5, stretch: 2.2 },
-  { scale: 260, depth: 0.45, angle: 2.1, stretch: 2.6 },
-  { scale: 130, depth: 0.14, angle: 1.2, stretch: 1.8 },
+interface Crease {
+  x: number;
+  y: number;
+  /** Unit direction from the start. */
+  ux: number;
+  uy: number;
+  len: number;
+  /** Steepness at the peak: positive for a ridge, negative for a valley. */
+  slope: number;
+  /** How far either side the sheet is bent by it. */
+  reach: number;
+  /** Strength along the crease, t in [0, 1]; zero at both ends so it emerges and fades smoothly. */
+  taper: (t: number) => number;
+}
+
+/** Long creases fade in and out; branches come off their parent at full strength and fade towards the tip. */
+const rootTaper = (t: number) => smoothstep(0, 0.3, t) * smoothstep(0, 0.3, 1 - t);
+const branchTaper = (t: number) => smoothstep(0, 0.05, t) * (1 - t ** 1.6);
+
+/** Branches per crease at each depth, and how each generation shrinks. */
+const BRANCHES = [
+  [6, 9],
+  [3, 5],
+  [2, 3],
 ];
 
-function height(x: number, y: number): number {
-  // Broad bending.
-  let h = (bendNoise(x / 1100, y / 1100) + 0.5 * bendNoise(x / 480, y / 480)) * 11;
-  // Meandering ridges.
-  const wx = x + warpX(x / 700, y / 700) * 120;
-  const wy = y + warpY(x / 700, y / 700) * 120;
-  for (let o = 0; o < WRINKLES.length; o++) {
-    const { scale, depth, angle, stretch } = WRINKLES[o]!;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
-    const u = (wx * c + wy * s) / (scale * stretch);
-    const v = (-wx * s + wy * c) / scale;
-    const n = 1 - Math.abs(ridgeNoise[o]!(u, v));
-    h += n * n * n * depth * 6;
+function creaseNetwork(): Crease[] {
+  const rand = rng(SEED * 7919 + 1);
+  const sign = () => (rand() < 0.5 ? -1 : 1);
+  const out: Crease[] = [];
+
+  const branch = (parent: Crease, depth: number) => {
+    const range = BRANCHES[depth];
+    if (!range) return;
+    const n = range[0]! + Math.floor(rand() * (range[1]! - range[0]! + 1));
+    for (let i = 0; i < n; i++) {
+      const t = 0.06 + rand() * 0.82;
+      const strength = parent.taper(t);
+      if (strength < 0.15) continue;
+      // Turn 35–145° off the parent, either side.
+      const angle = Math.atan2(parent.uy, parent.ux) + sign() * (0.2 + rand() * 0.6) * Math.PI;
+      const ux = Math.cos(angle);
+      const uy = Math.sin(angle);
+      const len = parent.len * (0.3 + rand() * 0.3);
+      // Start just behind the parent so the crease is at full strength where it leaves it.
+      const back = len * 0.03;
+      const child: Crease = {
+        x: parent.x + parent.ux * parent.len * t - ux * back,
+        y: parent.y + parent.uy * parent.len * t - uy * back,
+        ux,
+        uy,
+        len,
+        slope: sign() * Math.abs(parent.slope) * strength * (0.6 + rand() * 0.3),
+        reach: parent.reach * (0.55 + rand() * 0.2),
+        taper: branchTaper,
+      };
+      out.push(child);
+      branch(child, depth + 1);
+    }
+  };
+
+  // Long creases across the sheet, centred on it but free to run off the edges.
+  const ROOTS = 8;
+  for (let i = 0; i < ROOTS; i++) {
+    const angle = rand() * Math.PI;
+    const len = (0.3 + rand() * 0.3) * H;
+    const cx = rand() * W;
+    const cy = ((i + rand()) / ROOTS) * H;
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    const root: Crease = {
+      x: cx - (ux * len) / 2,
+      y: cy - (uy * len) / 2,
+      ux,
+      uy,
+      len,
+      slope: sign() * (0.035 + rand() * 0.025),
+      reach: 90 + rand() * 60,
+      taper: rootTaper,
+    };
+    out.push(root);
+    branch(root, 0);
   }
-  return h * STRENGTH;
+
+  // Stray small creases that don't join the network.
+  for (let i = 0; i < 260; i++) {
+    const angle = rand() * Math.PI * 2;
+    out.push({
+      x: rand() * W,
+      y: rand() * H,
+      ux: Math.cos(angle),
+      uy: Math.sin(angle),
+      len: 50 + rand() * 220,
+      slope: sign() * (0.008 + rand() * 0.014),
+      reach: 18 + rand() * 30,
+      taper: rootTaper,
+    });
+  }
+  return out;
+}
+
+/** Separable box blur, in place. */
+function boxBlur(a: Float32Array, r: number) {
+  const tmp = new Float32Array(a.length);
+  const norm = 1 / (2 * r + 1);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      let s = 0;
+      for (let k = -r; k <= r; k++) s += a[row + Math.min(W - 1, Math.max(0, x + k))]!;
+      tmp[row + x] = s * norm;
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let s = 0;
+      for (let k = -r; k <= r; k++) s += tmp[Math.min(H - 1, Math.max(0, y + k)) * W + x]!;
+      a[y * W + x] = s * norm;
+    }
+  }
 }
 
 async function main() {
   const t0 = Date.now();
-  const h = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h[y * W + x] = height(x, y);
 
-  // Light from the top left, fairly low so shallow wrinkles show.
-  const L = [-0.5, -0.62, 0.6];
+  // Creases are nearly straight: bend them gently over long distances, and roughen them a little.
+  const warpA = [perlin(SEED + 1), perlin(SEED + 2)];
+  const warpB = [perlin(SEED + 3), perlin(SEED + 4)];
+  const WARP_MAX = 12;
+  const wx = new Float32Array(W * H);
+  const wy = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      wx[i] = x + warpA[0]!(x / 650, y / 650) * 10 + warpB[0]!(x / 30, y / 30) * 1.2;
+      wy[i] = y + warpA[1]!(x / 650, y / 650) * 10 + warpB[1]!(x / 30, y / 30) * 1.2;
+    }
+  }
+
+  // Broad, gentle bending of the whole sheet.
+  const bend = perlin(SEED + 5);
+  const h = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) h[y * W + x] = (bend(x / 1000, y / 1000) + 0.4 * bend(x / 420 + 50, y / 420)) * 8;
+  }
+
+  // Each crease: height slope·reach/3·(1 − d/reach)³ at distance d, so the slope is `slope` at the
+  // peak and falls smoothly to nothing at `reach`.
+  const creases = creaseNetwork();
+  for (const c of creases) {
+    const pad = c.reach + WARP_MAX;
+    const ex = c.x + c.ux * c.len;
+    const ey = c.y + c.uy * c.len;
+    const x0 = Math.max(0, Math.floor(Math.min(c.x, ex) - pad));
+    const x1 = Math.min(W - 1, Math.ceil(Math.max(c.x, ex) + pad));
+    const y0 = Math.max(0, Math.floor(Math.min(c.y, ey) - pad));
+    const y1 = Math.min(H - 1, Math.ceil(Math.max(c.y, ey) + pad));
+    const amp = (c.slope * c.reach) / 3;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * W + x;
+        const px = wx[i]! - c.x;
+        const py = wy[i]! - c.y;
+        const t = Math.min(1, Math.max(0, (px * c.ux + py * c.uy) / c.len));
+        const d = Math.hypot(px - c.ux * c.len * t, py - c.uy * c.len * t);
+        if (d >= c.reach) continue;
+        const w = c.taper(t);
+        if (w === 0) continue;
+        const f = 1 - d / c.reach;
+        h[i]! += amp * w * f * f * f;
+      }
+    }
+  }
+  if (STRENGTH !== 1) for (let i = 0; i < h.length; i++) h[i]! *= STRENGTH;
+
+  // Curvature, softened to a few pixels: positive along valleys, negative along ridges.
+  const curv = new Float32Array(W * H);
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      curv[i] = h[i - 1]! + h[i + 1]! + h[i - W]! + h[i + W]! - 4 * h[i]!;
+    }
+  }
+  boxBlur(curv, 2);
+
+  // Light from the top left, fairly low so shallow creases show.
+  const L = [-0.45, -0.65, 0.6];
   const len = Math.hypot(L[0]!, L[1]!, L[2]!);
   const [lx, ly, lz] = L.map((v) => v / len) as [number, number, number];
-  const base = [252, 251, 248];
-  const grainRand = rng(seed * 31);
+  const base = [249, 248, 244];
+  const mottle = perlin(SEED + 6);
+  const grainRand = rng(SEED * 31);
   const pixels = Buffer.alloc(W * H * 3);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
       const gx = x > 0 && x < W - 1 ? (h[i + 1]! - h[i - 1]!) * 0.5 : 0;
       const gy = y > 0 && y < H - 1 ? (h[i + W]! - h[i - W]!) * 0.5 : 0;
-      const n = Math.hypot(gx, gy, 1);
-      const lit = (-gx * lx - gy * ly + lz) / n;
-      // Flat paper stays white; slopes facing away darken, slopes facing the light brighten a touch.
-      const shade = Math.min(1.012, Math.max(0.84, 1 + (lit - lz) * 1.1));
-      // Grain added directly: blend modes like soft-light leave white untouched.
-      const grain = (grainRand() + grainRand() - 1) * 3.2;
+      const lit = (-gx * lx - gy * ly + lz) / Math.hypot(gx, gy, 1) / lz;
+      let shade = 1 + (lit - 1) * 0.75;
+      // Valleys catch a little shadow whatever the light; ridges a touch of light.
+      const k = curv[i]!;
+      shade *= k > 0 ? 1 - Math.min(0.06, k * 1.4) : 1 + Math.min(0.01, -k * 0.4);
+      // The sheet is a little brighter towards the light.
+      shade *= 1 + 0.012 * (1 - x / W - y / H);
+      // Uneven fibre density, and grain.
+      shade *= 1 + 0.006 * (mottle(x / 55, y / 55) + 0.6 * mottle(x / 16 + 100, y / 16));
+      shade = Math.min(1.03, Math.max(0.86, shade));
+      const grain = (grainRand() + grainRand() - 1) * 2.6;
       for (let c = 0; c < 3; c++) pixels[i * 3 + c] = Math.max(0, Math.min(255, Math.round(base[c]! * shade + grain)));
     }
   }
 
   const out = path.resolve(process.cwd(), values.out!);
   await sharp(pixels, { raw: { width: W, height: H, channels: 3 } })
-    .blur(0.5)
+    .blur(0.4)
     .jpeg({ quality: 90, mozjpeg: true })
     .toFile(out);
   const stats = await sharp(out).stats();
   console.log(
-    `Wrote ${out} in ${((Date.now() - t0) / 1000).toFixed(1)}s (mean ${stats.channels.map((c) => c.mean.toFixed(0)).join('/')}, min ${stats.channels.map((c) => c.min).join('/')})`,
+    `Wrote ${out} (${creases.length} creases) in ${((Date.now() - t0) / 1000).toFixed(1)}s (mean ${stats.channels.map((c) => c.mean.toFixed(0)).join('/')}, min ${stats.channels.map((c) => c.min).join('/')})`,
   );
 }
 

@@ -9,8 +9,8 @@ import {
   type WallpaperSettings,
 } from '@reminder/shared';
 
-/** Bump when the layout changes, so phones re-download. */
-export const RENDERER_VERSION = 3;
+/** Bump when the layout or the paper texture changes, so phones re-download. */
+export const RENDERER_VERSION = 4;
 
 export type Mark = 'now' | 'next' | 'overdue';
 

@@ -210,7 +210,7 @@ permissions: { contents: write }
 - sharp composites it onto `assets/paper.jpg` and outputs a JPEG of about 0.5–1 MB. A PNG of paper grain would be several MB.
 - `next.config` sets `outputFileTracingIncludes` so fonts and the texture are bundled into the function.
 
-**Paper texture.** `scripts/make-paper-texture.ts` generates the texture once at 1440×3200 with sharp: an off-white base, an SVG `feTurbulence` → `feDiffuseLighting` filter at low relief, and fine grain. A CC0 photo texture can replace it.
+**Paper texture.** `scripts/make-paper-texture.ts` generates the texture once at 1440×3200: crumpled-and-flattened white paper, built as a height field from a branching network of sharp creases, lit in floating point, with fibre mottling and grain. A CC0 photo texture can replace it.
 
 **Fonts.** OFL-licensed: a handwriting face for titles (for example Kalam) and a clean face for times.
 
