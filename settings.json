@@ -39,7 +39,7 @@
     },
     {
       "colorKey": "event:7",
-      "name": "School",
+      "name": "",
       "order": 6,
       "onWallpaper": true
     },
@@ -69,7 +69,7 @@
     },
     {
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "name": "",
+      "name": "School",
       "order": 11,
       "onWallpaper": true
     }
