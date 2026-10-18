@@ -3,6 +3,15 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "5h2qmnkcna0eg0dof8dr2h0a9t",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Physics Lab Due",
+      "allDay": false,
+      "start": "2026-10-19T13:25:00-04:00",
+      "end": "2026-10-19T14:45:00-04:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NWgycW1ua2NuYTBlZzBkb2Y4ZHIyaDBhOXQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "7k6g63fhah7gq62u3682fo3vvl",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Databricks Meeting",
