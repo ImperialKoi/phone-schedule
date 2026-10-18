@@ -117,6 +117,10 @@ export interface WallpaperSettings {
   safeBottom: number;
   /** Multiplier on the base text size. */
   fontScale: number;
+  /** A light panel behind the list, for busy or dark backgrounds. */
+  panel: boolean;
+  /** Uploaded image (`background.jpg` on the data branch). Absent: the built-in paper. */
+  background?: { sha: string; uploadedAt: string };
 }
 
 /** `settings.json` — written only by the backend. */

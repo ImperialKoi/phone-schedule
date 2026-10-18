@@ -8,6 +8,7 @@ const INK_FADED = '#a2a7b3';
 const RED = '#c0392b';
 const GREEN = '#2e7d32';
 const HIGHLIGHTER = 'rgba(255, 214, 10, 0.42)';
+const PANEL = 'rgba(251, 250, 247, 0.86)';
 
 const HAND = 'Kalam';
 const TYPE = 'Courier Prime';
@@ -190,6 +191,8 @@ export function WallpaperLayout({ m }: { m: WallpaperModel }): ReactNode {
       style={{
         width: m.width,
         height: m.height,
+        // Satori defaults to content-box, which would add the padding outside the screen.
+        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         paddingTop: m.padTop,
@@ -199,36 +202,46 @@ export function WallpaperLayout({ m }: { m: WallpaperModel }): ReactNode {
         color: INK,
       }}
     >
-      {m.banner ? (
-        <div style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.bannerLine), color: GREEN, fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * 0.85) }}>
-          <Check size={Math.round(f * 0.85)} color={GREEN} />
-          <div style={{ width: Math.round(f * 0.25) }} />
-          {m.banner}
-        </div>
-      ) : null}
-      <div style={{ display: 'flex', fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * M.weekday), lineHeight: M.weekdayLine, color: INK }}>
-        {m.weekday}
-      </div>
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
-          height: Math.round(f * M.subline * M.sublineLine),
-          fontFamily: TYPE,
-          fontSize: Math.round(f * M.subline),
-          color: INK_SOFT,
-          letterSpacing: 1,
+          flexDirection: 'column',
+          ...(m.panel
+            ? { backgroundColor: PANEL, borderRadius: Math.round(f * M.panelRadius), padding: Math.round(f * M.panelPad) }
+            : {}),
         }}
       >
-        {m.subline}
+        {m.banner ? (
+          <div style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.bannerLine), color: GREEN, fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * 0.85) }}>
+            <Check size={Math.round(f * 0.85)} color={GREEN} />
+            <div style={{ width: Math.round(f * 0.25) }} />
+            {m.banner}
+          </div>
+        ) : null}
+        <div style={{ display: 'flex', fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * M.weekday), lineHeight: M.weekdayLine, color: INK }}>
+          {m.weekday}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            height: Math.round(f * M.subline * M.sublineLine),
+            fontFamily: TYPE,
+            fontSize: Math.round(f * M.subline),
+            color: INK_SOFT,
+            letterSpacing: 1,
+          }}
+        >
+          {m.subline}
+        </div>
+        <div style={{ height: Math.round(f * M.headerGap) }} />
+        {m.sections.map((s, i) => (
+          <SectionBlock key={i} s={s} f={f} timeColumn={m.timeColumn} />
+        ))}
+        {m.empty ? (
+          <div style={{ display: 'flex', marginTop: Math.round(f * M.sectionGap), fontFamily: HAND, fontSize: f, color: INK_SOFT }}>{m.empty}</div>
+        ) : null}
       </div>
-      <div style={{ height: Math.round(f * M.headerGap) }} />
-      {m.sections.map((s, i) => (
-        <SectionBlock key={i} s={s} f={f} timeColumn={m.timeColumn} />
-      ))}
-      {m.empty ? (
-        <div style={{ display: 'flex', marginTop: Math.round(f * M.sectionGap), fontFamily: HAND, fontSize: f, color: INK_SOFT }}>{m.empty}</div>
-      ) : null}
     </div>
   );
 }

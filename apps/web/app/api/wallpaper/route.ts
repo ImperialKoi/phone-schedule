@@ -30,6 +30,8 @@ function previewOverrides(q: URLSearchParams): Partial<WallpaperSettings> {
   if (fontScale !== undefined) out.fontScale = fontScale;
   const completed = q.get('completed');
   if (completed === 'strike' || completed === 'hide') out.completed = completed;
+  const panel = q.get('panel');
+  if (panel === '1' || panel === '0') out.panel = panel === '1';
   return out;
 }
 

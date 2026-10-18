@@ -78,10 +78,13 @@ export function settings(body: unknown, current: Settings): Settings {
   if (b.wallpaper) {
     const w = b.wallpaper;
     out.wallpaper = {
+      // The background only changes through /api/background.
+      ...out.wallpaper,
       completed: w.completed === 'hide' ? 'hide' : w.completed === 'strike' ? 'strike' : out.wallpaper.completed,
       safeTop: clamp(w.safeTop, 0, 0.6, out.wallpaper.safeTop),
       safeBottom: clamp(w.safeBottom, 0, 0.4, out.wallpaper.safeBottom),
       fontScale: clamp(w.fontScale, 0.6, 1.6, out.wallpaper.fontScale),
+      panel: typeof w.panel === 'boolean' ? w.panel : out.wallpaper.panel,
     };
   }
   return out;

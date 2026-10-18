@@ -11,11 +11,16 @@ export interface StoredFile<T = unknown> {
   sha: string | null;
 }
 
-/** JSON files on the `data` branch (or a local folder during development). */
+/** Files on the `data` branch (or a local folder during development). */
 export interface DataStore {
+  /** JSON files. */
   read(paths: string[]): Promise<Map<string, StoredFile>>;
-  /** Writes a file if it still has `sha` (null = must not exist yet). Returns the new sha. */
+  /** Writes a JSON file if it still has `sha` (null = must not exist yet). Returns the new sha. */
   write(path: string, data: unknown, sha: string | null, message: string): Promise<string>;
+  /** Raw bytes of a binary file, or null if there isn't one. */
+  readBinary(path: string): Promise<Buffer | null>;
+  /** Creates or replaces a binary file. Returns its new sha. */
+  writeBinary(path: string, bytes: Buffer, message: string): Promise<string>;
 }
 
 const serialize = (data: unknown) => `${JSON.stringify(data, null, 2)}\n`;
@@ -74,9 +79,12 @@ class GitHubStore implements DataStore {
     return out;
   }
 
+  private contentsUrl(filePath: string): string {
+    return `https://api.github.com/repos/${this.owner}/${this.repo}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
   async write(filePath: string, data: unknown, sha: string | null, message: string): Promise<string> {
-    const url = `https://api.github.com/repos/${this.owner}/${this.repo}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
-    const res = await fetch(url, {
+    const res = await fetch(this.contentsUrl(filePath), {
       method: 'PUT',
       headers: this.headers(),
       body: JSON.stringify({
@@ -92,6 +100,38 @@ class GitHubStore implements DataStore {
     if (!res.ok) throw new Error(`GitHub write of ${filePath} failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
     const body = (await res.json()) as { content: { sha: string } };
     return body.content.sha;
+  }
+
+  async readBinary(filePath: string): Promise<Buffer | null> {
+    // The raw media type works for files up to 100 MB (the JSON form stops at 1 MB).
+    const res = await fetch(`${this.contentsUrl(filePath)}?ref=${encodeURIComponent(this.branch)}`, {
+      headers: { ...this.headers(), accept: 'application/vnd.github.raw+json' },
+      cache: 'no-store',
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`GitHub read of ${filePath} failed: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+
+  async writeBinary(filePath: string, bytes: Buffer, message: string): Promise<string> {
+    for (let attempt = 0; ; attempt++) {
+      // Replacing a file needs its current sha; the object media type returns it for files over 1 MB too.
+      const head = await fetch(`${this.contentsUrl(filePath)}?ref=${encodeURIComponent(this.branch)}`, {
+        headers: { ...this.headers(), accept: 'application/vnd.github.object+json' },
+        cache: 'no-store',
+      });
+      if (!head.ok && head.status !== 404) throw new Error(`GitHub read of ${filePath} failed: ${head.status}`);
+      const sha = head.ok ? ((await head.json()) as { sha: string }).sha : null;
+      const res = await fetch(this.contentsUrl(filePath), {
+        method: 'PUT',
+        headers: this.headers(),
+        body: JSON.stringify({ message, branch: this.branch, content: bytes.toString('base64'), ...(sha ? { sha } : {}) }),
+        cache: 'no-store',
+      });
+      if ((res.status === 409 || res.status === 422) && attempt < 2) continue;
+      if (!res.ok) throw new Error(`GitHub write of ${filePath} failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
+      return ((await res.json()) as { content: { sha: string } }).content.sha;
+    }
   }
 }
 
@@ -128,6 +168,23 @@ class FsStore implements DataStore {
     await writeFile(`${file}.tmp`, text);
     await rename(`${file}.tmp`, file);
     return createHash('sha1').update(text).digest('hex');
+  }
+
+  async readBinary(p: string): Promise<Buffer | null> {
+    try {
+      return await readFile(path.join(this.root, p));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  async writeBinary(p: string, bytes: Buffer): Promise<string> {
+    const file = path.join(this.root, p);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(`${file}.tmp`, bytes);
+    await rename(`${file}.tmp`, file);
+    return createHash('sha1').update(bytes).digest('hex');
   }
 }
 

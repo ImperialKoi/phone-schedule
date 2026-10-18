@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import type { CategorySetting, Settings } from '@reminder/shared';
 import { api, fetcher } from '@/lib/client';
+import { fitToPhone } from '@/lib/image';
 import type { CategoryOption, SettingsPayload } from '@/lib/types';
 
 const NOT_TASKS = /#(holiday|contacts|weeknum)@group\.v\.calendar\.google\.com$/;
@@ -28,6 +29,8 @@ export function SettingsScreen() {
   const [rows, setRows] = useState<Row[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [status, setStatus] = useState<string>('');
+  const [uploading, setUploading] = useState(false);
+  const [backgroundError, setBackgroundError] = useState('');
 
   useEffect(() => {
     if (data && !draft) {
@@ -42,7 +45,16 @@ export function SettingsScreen() {
     if (!draft) return;
     const w = draft.wallpaper;
     const t = setTimeout(() => {
-      const q = new URLSearchParams({ w: '720', h: '1600', safeTop: String(w.safeTop), safeBottom: String(w.safeBottom), fontScale: String(w.fontScale), completed: w.completed, v: String(Date.now()) });
+      const q = new URLSearchParams({
+        w: '720',
+        h: '1600',
+        safeTop: String(w.safeTop),
+        safeBottom: String(w.safeBottom),
+        fontScale: String(w.fontScale),
+        completed: w.completed,
+        panel: w.panel ? '1' : '0',
+        v: String(Date.now()),
+      });
       setPreviewUrl(`/api/wallpaper?${q}`);
     }, 350);
     return () => clearTimeout(t);
@@ -81,6 +93,45 @@ export function SettingsScreen() {
       setPreviewUrl((u) => u.replace(/v=\d+/, `v=${Date.now()}`));
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Could not save');
+    }
+  }
+
+  /** Uploads take effect straight away; they don't wait for "Save settings". */
+  async function uploadBackground(file: File) {
+    setUploading(true);
+    setBackgroundError('');
+    try {
+      // Browsers can't decode every format (e.g. HEIC); the server gets a chance at those.
+      const image: Blob = await fitToPhone(file).catch(() => file);
+      if (image.size > 4 * 1024 * 1024) throw new Error('That image is too large. Use one under 4 MB.');
+      const res = await fetch('/api/background', {
+        method: 'POST',
+        headers: { 'content-type': image.type || 'image/jpeg' },
+        body: image,
+      });
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      const body = (await res.json().catch(() => ({}))) as { background?: Settings['wallpaper']['background']; error?: string };
+      if (!res.ok || !body.background) throw new Error(body.error ?? `Upload failed (${res.status})`);
+      set((s) => (s.wallpaper.background = body.background));
+      mutate();
+    } catch (err) {
+      setBackgroundError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function usePaper() {
+    setBackgroundError('');
+    try {
+      await api('/api/background', { method: 'DELETE' });
+      set((s) => delete s.wallpaper.background);
+      mutate();
+    } catch (err) {
+      setBackgroundError(err instanceof Error ? err.message : 'Could not switch back to the paper');
     }
   }
 
@@ -127,6 +178,48 @@ export function SettingsScreen() {
       <Card title="Lock screen" subtitle="How the list looks on your phone. The preview updates as you change things.">
         <div className="grid gap-6 sm:grid-cols-[1fr_auto]">
           <div className="space-y-5">
+            <div>
+              <p className="text-sm">Background</p>
+              <p className="mt-0.5 text-xs text-ink-soft">
+                {w.background ? `Your image, uploaded ${new Date(w.background.uploadedAt).toLocaleDateString()}` : 'The built-in paper'}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <label
+                  className={`cursor-pointer rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-paper focus-within:ring-2 focus-within:ring-ink-soft ${uploading ? 'pointer-events-none opacity-50' : ''}`}
+                >
+                  {uploading ? 'Uploading…' : w.background ? 'Replace image' : 'Upload image'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (file) uploadBackground(file);
+                    }}
+                  />
+                </label>
+                {w.background ? (
+                  <button type="button" onClick={usePaper} disabled={uploading} className="rounded-lg px-3 py-1.5 text-sm text-ink-soft hover:bg-line/60">
+                    Use the paper
+                  </button>
+                ) : null}
+              </div>
+              {backgroundError ? (
+                <p role="alert" className="mt-1.5 text-xs text-overdue">
+                  {backgroundError}
+                </p>
+              ) : null}
+              <p className="mt-1.5 text-xs text-ink-soft">
+                Cropped to your phone&apos;s shape around the middle. Applies straight away; the phone picks it up on its next check.
+              </p>
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={w.panel} onChange={(e) => set((s) => (s.wallpaper.panel = e.target.checked))} />
+                Light panel behind the list
+              </label>
+              <p className="mt-0.5 text-xs text-ink-soft">Keeps the list readable on busy or dark images.</p>
+            </div>
             <Slider label="Space for the clock (top)" value={w.safeTop} min={0.1} max={0.5} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((s) => (s.wallpaper.safeTop = v))} />
             <Slider label="Space for shortcuts (bottom)" value={w.safeBottom} min={0} max={0.3} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((s) => (s.wallpaper.safeBottom = v))} />
             <Slider label="Text size" value={w.fontScale} min={0.7} max={1.4} step={0.05} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((s) => (s.wallpaper.fontScale = v))} />

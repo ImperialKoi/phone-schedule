@@ -7,7 +7,7 @@ export function defaultSettings(): Settings {
     clock: '12h',
     categories: [],
     calendars: { excluded: [] },
-    wallpaper: { completed: 'strike', safeTop: 0.3, safeBottom: 0.12, fontScale: 1 },
+    wallpaper: { completed: 'strike', safeTop: 0.3, safeBottom: 0.12, fontScale: 1, panel: false },
   };
 }
 

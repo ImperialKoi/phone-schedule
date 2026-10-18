@@ -5,6 +5,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { createElement } from 'react';
 import satori, { type SatoriOptions } from 'satori';
 import sharp from 'sharp';
+import { loadBackground } from '../background';
 import { WallpaperLayout } from './layout';
 import { RENDERER_VERSION, type WallpaperModel } from './model';
 
@@ -30,14 +31,24 @@ function loadFonts() {
   return fonts;
 }
 
-const papers = new Map<string, Promise<Buffer>>();
-/** The paper texture at the requested size, cropped rather than stretched. */
-function paper(width: number, height: number): Promise<Buffer> {
-  const key = `${width}x${height}`;
-  let p = papers.get(key);
+const backgrounds = new Map<string, Promise<Buffer>>();
+
+/**
+ * The background at the requested size, cropped rather than stretched: the
+ * uploaded image if there is one (and it can still be read), else the paper.
+ */
+function background(source: string, width: number, height: number): Promise<Buffer> {
+  const key = `${source}:${width}x${height}`;
+  let p = backgrounds.get(key);
   if (!p) {
-    p = sharp(path.join(ASSETS, 'paper.jpg')).resize(width, height, { fit: 'cover' }).toBuffer();
-    papers.set(key, p);
+    p = (async () => {
+      const uploaded = source === 'paper' ? null : await loadBackground(source);
+      return sharp(uploaded ?? path.join(ASSETS, 'paper.jpg'))
+        .resize(width, height, { fit: 'cover' })
+        .toBuffer();
+    })();
+    p.catch(() => backgrounds.delete(key));
+    backgrounds.set(key, p);
   }
   return p;
 }
@@ -55,7 +66,7 @@ export async function renderWallpaper(model: WallpaperModel): Promise<Buffer> {
     fonts: await loadFonts(),
   });
   const overlay = new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng();
-  return sharp(await paper(model.width, model.height))
+  return sharp(await background(model.background, model.width, model.height))
     .composite([{ input: overlay }])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();

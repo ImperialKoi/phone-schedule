@@ -10,7 +10,7 @@ import {
 } from '@reminder/shared';
 
 /** Bump when the layout or the paper texture changes, so phones re-download. */
-export const RENDERER_VERSION = 4;
+export const RENDERER_VERSION = 6;
 
 export type Mark = 'now' | 'next' | 'overdue';
 
@@ -47,6 +47,10 @@ export interface WallpaperModel {
   subline: string;
   sections: WallpaperSection[];
   empty?: string;
+  /** "paper", or the sha of the uploaded image (so a new upload changes the ETag). */
+  background: string;
+  /** Light panel behind the list. */
+  panel: boolean;
 }
 
 // Layout metrics, in multiples of the base font size. Shared with layout.tsx.
@@ -63,6 +67,8 @@ export const M = {
   row: 1.42,
   more: 1.15,
   time: 0.68,
+  panelPad: 0.75,
+  panelRadius: 0.9,
 };
 
 interface Options {
@@ -74,8 +80,9 @@ interface Options {
   wallpaper: WallpaperSettings;
 }
 
-function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'empty'>, font: number): number {
+function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'empty' | 'panel'>, font: number): number {
   let h = font * (M.weekday * M.weekdayLine + M.subline * M.sublineLine + M.headerGap);
+  if (m.panel) h += 2 * font * M.panelPad;
   if (m.banner) h += font * M.bannerLine;
   if (m.empty) h += font * (M.sectionGap + M.row);
   for (const s of m.sections) {
@@ -131,13 +138,16 @@ export function buildWallpaperModel(focus: Focus, opts: Options): WallpaperModel
     font: 0,
     padTop: Math.round(opts.height * opts.wallpaper.safeTop),
     padBottom: Math.round(opts.height * opts.wallpaper.safeBottom),
-    padSide: Math.round(opts.width * 0.085),
+    // With a panel, its own padding provides the margin.
+    padSide: Math.round(opts.width * (opts.wallpaper.panel ? 0.055 : 0.085)),
     timeColumn: 0,
     banner: isToday ? undefined : focus.todayAllDone ? 'All done for today' : 'Nothing left today',
     weekday: weekdayOf(view.date),
     subline: parts.join('  ·  '),
     sections,
     empty: sections.length ? undefined : 'Nothing planned. Enjoy it.',
+    background: opts.wallpaper.background?.sha ?? 'paper',
+    panel: Boolean(opts.wallpaper.panel),
   };
 
   // Fit: shrink the text first, then drop ticked-off tasks, then cap each section.

@@ -42,6 +42,7 @@ Each file on the `data` branch has exactly one writer, so writes never conflict:
 | `stats.json` | Action | One summary per finished day, plus streaks |
 | `state/<date>.json` | Web app | Ticks, dismissals and tasks you added |
 | `settings.json` | Web app | Category names and order, lock-screen options |
+| `background.jpg` | Web app | Your uploaded lock-screen background, if you set one |
 
 ```
 packages/shared   types and the rules: merging a day, rollover, today/tomorrow, now/next, quick-add, stats
@@ -180,6 +181,7 @@ npm run dev                                    # http://localhost:3000
 - **Finishing the day.** When nothing is left today, the web app, the phone app and the lock screen all switch to tomorrow, with an "All done for today" banner. A task added today brings them back.
 - **Quick-add.** `call mum tomorrow 14:30`, `dentist 3-4pm #health`, `read 30m`, `pay rent fri #errands`. A bare hour from 1 to 7 means pm ("dinner at 7"). `#tag` matches a category name or a Google colour name (`#peacock`).
 - **Write-back.** Tasks you add become Google Calendar events in the category's colour: timed tasks are 30 minutes unless you give an end, untimed tasks are all-day events. Deleting the task deletes the event. The web app has a switch to keep a task local; tasks added on the phone always go to the calendar.
+- **Background.** In **Settings → Lock screen**, upload any image to use behind the list instead of the paper. It's cropped to the phone's shape around the centre and applies straight away; the phone picks it up on its next check, with no reinstall. On busy or dark images, turn on **Light panel behind the list** so the list stays readable. **Use the paper** switches back.
 - **Lock-screen refresh.** The phone sends the last image's ETag, so most checks are a tiny "not modified". It also refreshes when the app opens and right after you tick or add something.
 - **Streaks** count consecutive days where nothing rolled over. Days with no tasks don't break a streak.
 

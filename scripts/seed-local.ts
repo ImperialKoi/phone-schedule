@@ -56,7 +56,7 @@ const settings: Settings = {
     { colorKey: 'event:3', name: 'Personal', order: 3, onWallpaper: true },
   ],
   calendars: { excluded: [] },
-  wallpaper: { completed: 'strike', safeTop: 0.3, safeBottom: 0.12, fontScale: 1 },
+  wallpaper: { completed: 'strike', safeTop: 0.3, safeBottom: 0.12, fontScale: 1, panel: false },
 };
 
 const day = (date: string, events: CalendarEvent[]): CalendarSnapshot => ({ date, timezone: TZ, events });
