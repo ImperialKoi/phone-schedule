@@ -79,7 +79,7 @@
   },
   "wallpaper": {
     "completed": "strike",
-    "safeTop": 0.21,
+    "safeTop": 0.25,
     "safeBottom": 0.12,
     "fontScale": 1
   }
