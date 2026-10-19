@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-21",
+  "timezone": "America/Toronto",
+  "events": [
+    {
+      "id": "2ekrpq93h4mumkcevmge7n39ff",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Physics Unit Test",
+      "allDay": false,
+      "start": "2026-10-21T13:25:00-04:00",
+      "end": "2026-10-21T14:45:00-04:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MmVrcnBxOTNoNG11bWtjZXZtZ2U3bjM5ZmYgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "59n1o4sv83onaac7qedhcbfpcj",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "DECA",
+      "allDay": false,
+      "start": "2026-10-21T15:00:00-04:00",
+      "end": "2026-10-21T16:00:00-04:00",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NTluMW80c3Y4M29uYWFjN3FlZGhjYmZwY2ogZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
