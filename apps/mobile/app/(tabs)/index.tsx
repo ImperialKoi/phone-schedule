@@ -7,6 +7,7 @@ import { addTask, deleteTask, dismissTask, getFocus, setDone, type NewTask } fro
 import { Celebration } from '../../src/components/Celebration';
 import { QuickAdd } from '../../src/components/QuickAdd';
 import { TaskRow, type Mark } from '../../src/components/TaskRow';
+import { UpdateBanner } from '../../src/components/UpdateBanner';
 import { isConfigured, useConfig } from '../../src/config';
 import { card, colors, fonts } from '../../src/theme';
 import { refreshWallpaper } from '../../src/wallpaper';
@@ -182,6 +183,8 @@ export default function TodayScreen() {
           />
         }
       >
+        <UpdateBanner />
+
         {focus.mode === 'tomorrow' ? (
           <View style={styles.banner}>
             <Text style={styles.bannerText}>{focus.todayAllDone ? '✓ All done for today' : 'Nothing left today'}</Text>

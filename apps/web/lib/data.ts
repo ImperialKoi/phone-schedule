@@ -1,6 +1,7 @@
 import {
   DEFAULT_TIMEZONE,
   EVENT_COLORS,
+  LOOKAHEAD_DAYS,
   addDays,
   buildDayView,
   computeCarry,
@@ -11,6 +12,7 @@ import {
   isISODate,
   summarizeDay,
   todayIn,
+  upcomingTasks,
   withDefaults,
   type CalendarInfo,
   type CalendarSnapshot,
@@ -18,9 +20,11 @@ import {
   type CarryFile,
   type DayState,
   type DayView,
+  type Focus,
   type ISODate,
   type Settings,
   type StatsFile,
+  type UpcomingTask,
 } from '@reminder/shared';
 import { HttpError } from './http';
 import { ConflictError, getStore, type StoredFile } from './store';
@@ -56,6 +60,9 @@ export function resolveDay(ref: DayRef, today: ISODate): ISODate | null {
 
 const dayFiles = (d: ISODate) => [paths.calendar(d), paths.carry(d), paths.state(d)];
 
+/** The days after today that the lock screen's "Coming up" list covers. */
+const laterDays = (today: ISODate) => Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => addDays(today, i + 1));
+
 /** Files needed to build these days, including yesterday's for today's in-memory rollover. */
 function filesFor(dates: ISODate[], today: ISODate): string[] {
   const set = new Set([paths.settings, paths.calendars, paths.stats]);
@@ -70,11 +77,19 @@ function data<T>(files: Map<string, StoredFile>, p: string): T | null {
   return (files.get(p)?.data as T | null | undefined) ?? null;
 }
 
-/** Reads everything the given days need, normally in a single round trip. */
-export async function loadContext(refs: DayRef[], now = new Date()): Promise<Context> {
+/**
+ * Reads everything the given days need, normally in a single round trip.
+ * `upcoming` adds the days the lock screen's "Coming up" list covers.
+ */
+export async function loadContext(
+  refs: DayRef[],
+  { now = new Date(), upcoming = false }: { now?: Date; upcoming?: boolean } = {},
+): Promise<Context> {
   const store = getStore();
-  const resolveAll = (today: ISODate) =>
-    refs.map((r) => resolveDay(r, today)).filter((d): d is ISODate => d !== null);
+  const resolveAll = (today: ISODate) => [
+    ...refs.map((r) => resolveDay(r, today)).filter((d): d is ISODate => d !== null),
+    ...(upcoming ? laterDays(today) : []),
+  ];
 
   const guessTz = process.env.TIMEZONE || DEFAULT_TIMEZONE;
   let today = todayIn(guessTz, now);
@@ -150,6 +165,11 @@ export function categoryOptions(ctx: Context, views: DayView[] = []): CategoryOp
   for (const v of views) for (const s of v.sections) add(s.colorKey, s.name);
   for (const id of Object.keys(EVENT_COLORS)) add(`event:${id}`);
   return [...out.values()];
+}
+
+/** Unfinished tasks from the days after the one on the lock screen. Needs a context loaded with `upcoming`. */
+export function upcomingFor(ctx: Context, focus: Focus): UpcomingTask[] {
+  return upcomingTasks(focus.view, laterDays(ctx.today).map((d) => viewFor(ctx, d)));
 }
 
 export function focusPayload(ctx: Context): FocusPayload {

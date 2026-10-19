@@ -102,11 +102,20 @@ export interface DayState {
   added: AddedTask[];
 }
 
+/**
+ * How a category's later tasks show under "Coming up" on the lock screen:
+ * `priority` lists them before everything else, `once` shows only the next
+ * task of each name (for weekly things like clubs), `normal` lists them by date.
+ */
+export type UpcomingMode = 'normal' | 'priority' | 'once';
+
 export interface CategorySetting {
   colorKey: string;
   name: string;
   order: number;
   onWallpaper: boolean;
+  /** Absent: worked out from the name (see `defaultUpcoming`). */
+  upcoming?: UpcomingMode;
 }
 
 export interface WallpaperSettings {
@@ -196,6 +205,7 @@ export interface Section {
   color: string;
   order: number;
   onWallpaper: boolean;
+  upcoming: UpcomingMode;
   tasks: Task[];
 }
 

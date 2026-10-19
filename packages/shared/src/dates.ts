@@ -229,9 +229,18 @@ export function monthDay(date: ISODate): string {
   return `${MONTHS[m - 1]} ${d}`;
 }
 
+/** "Oct 9" */
+function shortMonthDay(date: ISODate): string {
+  const [, m, d] = date.split('-').map(Number) as [number, number, number];
+  return `${MONTHS[m - 1]!.slice(0, 3)} ${d}`;
+}
+
 /** "Thu", or "Oct 9" when more than six days ago. */
 export function sinceLabel(firstDate: ISODate, today: ISODate): string {
-  if (daysBetween(firstDate, today) <= 6) return shortWeekday(firstDate);
-  const [, m, d] = firstDate.split('-').map(Number) as [number, number, number];
-  return `${MONTHS[m - 1]!.slice(0, 3)} ${d}`;
+  return daysBetween(firstDate, today) <= 6 ? shortWeekday(firstDate) : shortMonthDay(firstDate);
+}
+
+/** "Mon", or "Oct 29" when more than six days away. */
+export function untilLabel(date: ISODate, today: ISODate): string {
+  return daysBetween(today, date) <= 6 ? shortWeekday(date) : shortMonthDay(date);
 }

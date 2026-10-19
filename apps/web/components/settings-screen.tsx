@@ -2,16 +2,23 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import type { CategorySetting, Settings } from '@reminder/shared';
+import { defaultUpcoming, type CategorySetting, type Settings, type UpcomingMode } from '@reminder/shared';
 import { api, fetcher } from '@/lib/client';
 import { fitToPhone } from '@/lib/image';
 import type { CategoryOption, SettingsPayload } from '@/lib/types';
 
 const NOT_TASKS = /#(holiday|contacts|weeknum)@group\.v\.calendar\.google\.com$/;
 
+const UPCOMING_OPTIONS: { value: UpcomingMode; label: string }[] = [
+  { value: 'normal', label: 'by date' },
+  { value: 'priority', label: 'first' },
+  { value: 'once', label: 'next only' },
+];
+
 interface Row extends CategoryOption {
   custom: string;
   onWallpaper: boolean;
+  upcoming: UpcomingMode;
 }
 
 function rowsFrom(payload: SettingsPayload): Row[] {
@@ -20,6 +27,7 @@ function rowsFrom(payload: SettingsPayload): Row[] {
     ...c,
     custom: saved.get(c.colorKey)?.name ?? '',
     onWallpaper: saved.get(c.colorKey)?.onWallpaper ?? true,
+    upcoming: saved.get(c.colorKey)?.upcoming ?? defaultUpcoming(c.name),
   }));
 }
 
@@ -83,7 +91,13 @@ export function SettingsScreen() {
 
   async function save() {
     setStatus('Saving…');
-    const categories: CategorySetting[] = rows.map((r, order) => ({ colorKey: r.colorKey, name: r.custom.trim(), order, onWallpaper: r.onWallpaper }));
+    const categories: CategorySetting[] = rows.map((r, order) => ({
+      colorKey: r.colorKey,
+      name: r.custom.trim(),
+      order,
+      onWallpaper: r.onWallpaper,
+      upcoming: r.upcoming,
+    }));
     try {
       const res = await api<SettingsPayload>('/api/settings', { method: 'PUT', json: { ...draft, categories } });
       await mutate(res, { revalidate: false });
@@ -142,12 +156,17 @@ export function SettingsScreen() {
     <main className="space-y-6">
       <h1 className="font-hand text-5xl font-bold">Settings</h1>
 
-      <Card title="Categories" subtitle="Name the Google Calendar colours you use. The order here is the order of sections.">
+      <Card
+        title="Categories"
+        subtitle={
+          'Name the Google Calendar colours you use. The order here is the order of sections. Under the day, the lock screen lists what’s coming up in the next two weeks: “first” puts a category ahead of the rest, and “next only” shows each of its tasks once, for weekly things like clubs.'
+        }
+      >
         <ul className="divide-y divide-line">
           {visibleRows.map((r) => {
             const i = rows.indexOf(r);
             return (
-              <li key={r.colorKey} className="flex items-center gap-2 py-2">
+              <li key={r.colorKey} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
                 <span className="size-4 shrink-0 rounded" style={{ background: r.color }} />
                 <input
                   value={r.custom}
@@ -156,10 +175,28 @@ export function SettingsScreen() {
                   onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, custom: e.target.value } : x)))}
                   className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 hover:border-line focus:border-ink-soft focus:bg-white"
                 />
-                <label className="flex items-center gap-1 font-type text-xs text-ink-soft" title="Show on the lock screen">
-                  <input type="checkbox" checked={r.onWallpaper} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, onWallpaper: e.target.checked } : x)))} />
-                  lock screen
-                </label>
+                {/* Under the name on a phone, beside it on wider screens. */}
+                <div className="order-last flex w-full items-center gap-4 pl-8 sm:order-none sm:w-auto sm:pl-0">
+                  <label className="flex items-center gap-1 font-type text-xs text-ink-soft" title="Show on the lock screen">
+                    <input type="checkbox" checked={r.onWallpaper} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, onWallpaper: e.target.checked } : x)))} />
+                    lock screen
+                  </label>
+                  <label className="flex items-center gap-1.5 font-type text-xs text-ink-soft" title="How its later tasks show under Coming up on the lock screen">
+                    coming up
+                    <select
+                      value={r.upcoming}
+                      disabled={!r.onWallpaper}
+                      onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, upcoming: e.target.value as UpcomingMode } : x)))}
+                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink disabled:opacity-40"
+                    >
+                      {UPCOMING_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
                 <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="rounded px-1.5 text-ink-soft hover:bg-line/60">
                   ↑
                 </button>

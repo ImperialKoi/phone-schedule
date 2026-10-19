@@ -1,6 +1,6 @@
 name: Sync calendar
 
-# Pulls today's and tomorrow's events from Google Calendar into the `data`
+# Pulls the next two weeks of events from Google Calendar into the `data`
 # branch. The first run after midnight also rolls unfinished tasks over to the
 # new day and adds the finished day to the stats.
 

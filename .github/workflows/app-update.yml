@@ -1,0 +1,57 @@
+name: Update phone app
+
+# Publishes the phone app's JavaScript to EAS Update whenever it changes on
+# main, so the installed app picks it up without a reinstall. Skipped until
+# the repo has an EXPO_TOKEN secret (see "Updating the phone app" in the
+# README). Fails, saying what to do, when a change needs a new APK instead.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/shared/**'
+  workflow_dispatch:
+
+concurrency:
+  group: app-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Skip without an Expo token
+        if: env.EXPO_TOKEN == ''
+        run: echo "::notice::Add an EXPO_TOKEN repository secret to publish app updates on push. See the README."
+
+      - uses: actions/checkout@v7
+        if: env.EXPO_TOKEN != ''
+
+      - uses: actions/setup-node@v7
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: expo/expo-github-action@v9
+        if: env.EXPO_TOKEN != ''
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - if: env.EXPO_TOKEN != ''
+        run: npm ci --no-audit --no-fund
+
+      - if: env.EXPO_TOKEN != ''
+        run: npm test
+
+      # Typechecks the app, checks a build can run the update, then publishes
+      # it with the commit message.
+      - name: Publish
+        if: env.EXPO_TOKEN != ''
+        run: npm run update-app -- --auto --non-interactive

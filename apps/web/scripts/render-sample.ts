@@ -6,10 +6,13 @@
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
+  addDays,
   atLocalTime,
   buildDayView,
   defaultSettings,
   focusDay,
+  localDateOf,
+  upcomingTasks,
   type CalendarEvent,
   type CarryFile,
   type DayState,
@@ -35,10 +38,10 @@ const tomorrow = '2026-10-18';
 const settings: Settings = {
   ...defaultSettings(),
   categories: [
-    { colorKey: 'event:9', name: 'Work', order: 1, onWallpaper: true },
+    { colorKey: 'event:9', name: 'Work', order: 1, onWallpaper: true, upcoming: 'priority' },
     { colorKey: 'event:10', name: 'Health', order: 2, onWallpaper: true },
     { colorKey: 'event:5', name: 'Errands', order: 3, onWallpaper: true },
-    { colorKey: 'event:3', name: 'Personal', order: 4, onWallpaper: true },
+    { colorKey: 'event:3', name: 'Personal', order: 4, onWallpaper: true, upcoming: 'once' },
   ],
 };
 
@@ -50,14 +53,19 @@ function ev(date: string, title: string, colorId: string, start?: string, end?: 
     : { id: `e${n}`, calendarId: 'me', title, colorId, allDay: true, start: date, end: date };
 }
 
+const daily = (date: string, title: string, colorId: string, start?: string, end?: string): CalendarEvent => ({
+  ...ev(date, title, colorId, start, end),
+  recurringEventId: title,
+});
+
 const busy = values.mode === 'busy';
 const todayEvents = [
-  ev(today, 'Standup', '9', '09:00', '09:15'),
+  daily(today, 'Standup', '9', '09:00', '09:15'),
   ev(today, 'Finish quarterly report draft', '9', '10:00', '12:00'),
   ev(today, 'Design review with Priya', '9', '14:00', '15:00'),
   ev(today, 'Reply to landlord email', '9'),
   ev(today, 'Gym — legs', '10', '18:00', '19:00'),
-  ev(today, 'Take vitamins', '10'),
+  daily(today, 'Take vitamins', '10'),
   ev(today, 'Pick up dry cleaning', '5', '16:30', '17:00'),
   ev(today, 'Call Mum', '3', '20:00', '20:30'),
   ...(busy
@@ -80,6 +88,21 @@ const tomorrowEvents = [
   ev(tomorrow, 'Brunch with Sam', '3', '11:00', '12:30'),
   ev(tomorrow, 'Water the plants', '5'),
   ev(tomorrow, 'Prep slides for Monday', '9', '16:00', '17:00'),
+  daily(tomorrow, 'Take vitamins', '10'),
+];
+
+// The two weeks after that, for "Coming up". Repeats show once.
+const day = (n: number) => addDays(today, n);
+const laterEvents = [
+  ...[2, 3, 4, 5, 6, 9, 10, 11, 12, 13].flatMap((n) => [daily(day(n), 'Standup', '9', '09:00', '09:15'), daily(day(n), 'Take vitamins', '10')]),
+  ev(day(2), 'Send the Acme invoice', '9'),
+  ev(day(3), 'Book club', '3', '19:00', '20:30'),
+  ev(day(4), 'Quarterly report due', '9'),
+  ev(day(5), 'Haircut', '5', '17:30', '18:00'),
+  ev(day(6), 'Dinner with Alex', '3', '19:00', '21:00'),
+  ev(day(10), 'Book club', '3', '19:00', '20:30'),
+  ev(day(11), 'Renew passport', '5'),
+  ev(day(12), 'Team offsite', '9'),
 ];
 
 const carry: CarryFile = {
@@ -101,7 +124,10 @@ const state: DayState =
     : { date: today, done: { 'gcal:e1': 'x', 'gcal:e2': 'x', 'gcal:e4': 'x', 'gcal:e6': 'x' }, dismissed: {}, added: [] };
 
 const todayView = buildDayView({ date: today, timezone: TZ, calendar: { date: today, timezone: TZ, events: todayEvents }, carry, state, settings });
-const tomorrowView = buildDayView({ date: tomorrow, timezone: TZ, calendar: { date: tomorrow, timezone: TZ, events: tomorrowEvents }, carry: null, state: null, settings });
+const viewOf = (date: string, events: CalendarEvent[]) =>
+  buildDayView({ date, timezone: TZ, calendar: { date, timezone: TZ, events }, carry: null, state: null, settings });
+const tomorrowView = viewOf(tomorrow, tomorrowEvents);
+const laterViews = Array.from({ length: 13 }, (_, i) => day(i + 2)).map((d) => viewOf(d, laterEvents.filter((e) => localDateOf(e.start, TZ) === d)));
 const focus = focusDay(todayView, tomorrowView);
 
 const model = buildWallpaperModel(focus, {
@@ -111,6 +137,7 @@ const model = buildWallpaperModel(focus, {
   streak: 4,
   clock: settings.clock,
   wallpaper: settings.wallpaper,
+  upcoming: upcomingTasks(focus.view, [tomorrowView, ...laterViews]),
 });
 
 async function main() {

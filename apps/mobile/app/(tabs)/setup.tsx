@@ -1,6 +1,7 @@
-import { formatTime } from '@reminder/shared';
+import { formatTime, localDateOf, monthDay } from '@reminder/shared';
 import Constants from 'expo-constants';
 import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
+import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +10,7 @@ import { getFocus } from '../../src/api';
 import { normalizeUrl, useConfig } from '../../src/config';
 import { forgetEtag } from '../../src/storage';
 import { card, colors, fonts } from '../../src/theme';
+import { checkForAppUpdate, restartIntoUpdate } from '../../src/updates';
 import { refreshWallpaper, setTestWallpaper } from '../../src/wallpaper';
 import { scheduleRefresh } from '../../src/wallpaperTask';
 
@@ -155,12 +157,73 @@ export default function SetupScreen() {
           </Pressable>
         </View>
 
+        <AppUpdates />
+
         <Text style={styles.footer}>
           {constants.Brand ?? ''} {constants.Model ?? ''} · Android {constants.Release ?? ''}
           {'\n'}Time zone {deviceTimeZone} · now {formatTime(new Date(), deviceTimeZone)}
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+const dateTime = (d: Date) => `${monthDay(localDateOf(d, deviceTimeZone))}, ${formatTime(d, deviceTimeZone)}`;
+
+function updateStatus(u: Updates.UseUpdatesReturnType): { text: string; error?: true } | null {
+  if (u.isUpdatePending) return { text: 'A new version has downloaded. Restart to use it.' };
+  if (u.isDownloading) return { text: `Downloading a new version… ${Math.round((u.downloadProgress ?? 0) * 100)}%` };
+  if (u.isChecking) return { text: 'Checking…' };
+  if (u.checkError) return { text: `Couldn't check: ${u.checkError.message}`, error: true };
+  if (u.isUpdateAvailable) {
+    return u.downloadError ? { text: `Couldn't download it: ${u.downloadError.message}`, error: true } : { text: 'A new version is available.' };
+  }
+  const checked = u.lastCheckForUpdateTimeSinceRestart;
+  return checked ? { text: `Up to date. Checked at ${formatTime(checked, deviceTimeZone)}.` } : null;
+}
+
+function AppUpdates() {
+  const updates = Updates.useUpdates();
+  if (!Updates.isEnabled) {
+    return (
+      <View style={card}>
+        <Text style={styles.heading}>App updates</Text>
+        <Text style={styles.muted}>Off in development builds, which load the app from your computer instead.</Text>
+      </View>
+    );
+  }
+
+  const { isEmbeddedLaunch, createdAt, channel, runtimeVersion } = updates.currentlyRunning;
+  const busy = updates.isChecking || updates.isDownloading || updates.isRestarting;
+  const status = updateStatus(updates);
+
+  return (
+    <View style={card}>
+      <Text style={styles.heading}>App updates</Text>
+      <Text style={styles.muted}>New versions you publish download on their own. Changes to native code still need a new APK.</Text>
+      <Text style={styles.body}>
+        {isEmbeddedLaunch || !createdAt ? 'Running the version this APK was built with.' : `Running the update from ${dateTime(createdAt)}.`}
+      </Text>
+      {status ? <Text style={status.error ? styles.warn : styles.muted}>{status.text}</Text> : null}
+      <Pressable
+        style={[styles.button, busy && { opacity: 0.5 }]}
+        onPress={() =>
+          updates.isUpdatePending
+            ? restartIntoUpdate().catch((e) => Alert.alert('Could not restart', message(e)))
+            : checkForAppUpdate().catch(() => {}) // useUpdates() reports the error
+        }
+        disabled={busy}
+      >
+        {busy ? (
+          <ActivityIndicator color={colors.paper} />
+        ) : (
+          <Text style={styles.buttonText}>{updates.isUpdatePending ? 'Restart to update' : 'Check for updates'}</Text>
+        )}
+      </Pressable>
+      <Text style={styles.label}>
+        {channel ?? 'no channel'} · runtime {runtimeVersion?.slice(0, 7) ?? 'unknown'}
+      </Text>
+    </View>
   );
 }
 

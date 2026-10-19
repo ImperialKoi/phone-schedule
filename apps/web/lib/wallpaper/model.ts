@@ -3,14 +3,16 @@ import {
   monthDay,
   nowNext,
   sinceLabel,
+  untilLabel,
   weekdayOf,
   type Focus,
   type Settings,
+  type UpcomingTask,
   type WallpaperSettings,
 } from '@reminder/shared';
 
 /** Bump when the layout or the paper texture changes, so phones re-download. */
-export const RENDERER_VERSION = 6;
+export const RENDERER_VERSION = 7;
 
 export type Mark = 'now' | 'next' | 'overdue';
 
@@ -33,6 +35,16 @@ export interface WallpaperSection {
   more: number;
 }
 
+/** A task from a later day, under "Coming up". */
+export interface WallpaperUpcoming {
+  title: string;
+  /** "Mon", or "Oct 29" when more than six days away. */
+  label: string;
+  color: string;
+  /** From a priority category; listed first, in darker ink. */
+  priority: boolean;
+}
+
 export interface WallpaperModel {
   width: number;
   height: number;
@@ -46,6 +58,8 @@ export interface WallpaperModel {
   weekday: string;
   subline: string;
   sections: WallpaperSection[];
+  /** As many later tasks as fit under the day's list. */
+  upcoming: WallpaperUpcoming[];
   empty?: string;
   /** "paper", or the sha of the uploaded image (so a new upload changes the ETag). */
   background: string;
@@ -78,9 +92,11 @@ interface Options {
   streak: number;
   clock: Settings['clock'];
   wallpaper: WallpaperSettings;
+  /** Later tasks, most important first. */
+  upcoming?: UpcomingTask[];
 }
 
-function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'empty' | 'panel'>, font: number): number {
+function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'upcoming' | 'empty' | 'panel'>, font: number): number {
   let h = font * (M.weekday * M.weekdayLine + M.subline * M.sublineLine + M.headerGap);
   if (m.panel) h += 2 * font * M.panelPad;
   if (m.banner) h += font * M.bannerLine;
@@ -89,6 +105,7 @@ function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'empty' | 'pan
     h += font * (M.sectionGap + M.sectionTitle * M.sectionTitleLine + s.tasks.length * M.row);
     if (s.more) h += font * M.more;
   }
+  if (m.upcoming.length) h += font * (M.sectionGap + M.sectionTitle * M.sectionTitleLine + m.upcoming.length * M.row);
   return h;
 }
 
@@ -145,6 +162,7 @@ export function buildWallpaperModel(focus: Focus, opts: Options): WallpaperModel
     weekday: weekdayOf(view.date),
     subline: parts.join('  ·  '),
     sections,
+    upcoming: [],
     empty: sections.length ? undefined : 'Nothing planned. Enjoy it.',
     background: opts.wallpaper.background?.sha ?? 'paper',
     panel: Boolean(opts.wallpaper.panel),
@@ -176,7 +194,22 @@ export function buildWallpaperModel(focus: Focus, opts: Options): WallpaperModel
   model.sections = model.sections.filter((s) => s.tasks.length || s.more);
 
   model.font = Math.round(font);
-  const longest = Math.max(0, ...model.sections.flatMap((s) => s.tasks.map((t) => (t.label ?? '').length + (t.carried ? 2 : 0))));
+  // Once the whole day fits, later tasks fill the room that's left, without shrinking the day.
+  if (model.sections.every((s) => !s.more)) {
+    for (const u of opts.upcoming ?? []) {
+      model.upcoming.push({ title: u.task.title, label: untilLabel(u.date, focus.today.date), color: u.color, priority: u.priority });
+      if (heightOf(model, model.font) > available) {
+        model.upcoming.pop();
+        break;
+      }
+    }
+  }
+
+  const longest = Math.max(
+    0,
+    ...model.sections.flatMap((s) => s.tasks.map((t) => (t.label ?? '').length + (t.carried ? 2 : 0))),
+    ...model.upcoming.map((u) => u.label.length),
+  );
   // Courier Prime is monospaced: each character is 0.6em wide.
   model.timeColumn = longest ? Math.round(model.font * (M.time * 0.6 * longest + 0.6)) : 0;
   return model;

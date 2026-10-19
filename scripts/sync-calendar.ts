@@ -1,7 +1,7 @@
 /**
- * Pulls today's and tomorrow's events from Google Calendar into a checkout of
- * the `data` branch. On the first run of a new day it also writes that day's
- * rollover file and adds the finished day to the stats.
+ * Pulls the events from today to two weeks ahead from Google Calendar into a
+ * checkout of the `data` branch. On the first run of a new day it also writes
+ * that day's rollover file and adds the finished day to the stats.
  *
  * Only writes files the sync owns (calendar/, calendars.json, carry/,
  * stats.json); the workflow commits and pushes them.
@@ -17,6 +17,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   DEFAULT_TIMEZONE,
+  LOOKAHEAD_DAYS,
   addDayToStats,
   addDays,
   buildDayView,
@@ -109,15 +110,17 @@ async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
   await writeJson('calendars.json', calendarsFile);
 
   const today = todayOverride ?? todayIn(timezone);
-  for (const date of [today, addDays(today, 1)]) {
+  // Today, tomorrow, and the days the lock screen's "Coming up" list covers.
+  const dates = Array.from({ length: LOOKAHEAD_DAYS + 1 }, (_, i) => addDays(today, i));
+  const from = dayBounds(today, timezone).start;
+  const to = dayBounds(dates.at(-1)!, timezone).end;
+  const perCalendar = await Promise.all(
+    included.map(async (cal) => ({ cal, items: await listEvents(token, cal.id, from, to, timezone) })),
+  );
+  for (const date of dates) {
     const bounds = dayBounds(date, timezone);
-    const perCalendar = await Promise.all(
-      included.map(async (cal) => {
-        const events = await listEvents(token, cal.id, bounds.start, bounds.end, timezone);
-        return events.flatMap((e) => normalizeEvent(e, cal.id, date, bounds) ?? []);
-      }),
-    );
-    const snapshot: CalendarSnapshot = { date, timezone, events: sortEvents(perCalendar.flat()) };
+    const events = perCalendar.flatMap(({ cal, items }) => items.flatMap((e) => normalizeEvent(e, cal.id, date, bounds) ?? []));
+    const snapshot: CalendarSnapshot = { date, timezone, events: sortEvents(events) };
     await writeJson(`calendar/${date}.json`, snapshot);
     console.log(`${date}: ${snapshot.events.length} events from ${included.length} calendars`);
     if (dryRun) for (const e of snapshot.events) console.log(`  ${e.allDay ? 'all day' : e.start.slice(11, 16)}  ${e.title}  [${e.colorId ?? 'calendar colour'}]`);

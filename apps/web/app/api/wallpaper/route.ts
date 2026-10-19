@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { focusPayload, loadContext } from '@/lib/data';
+import { focusPayload, loadContext, upcomingFor } from '@/lib/data';
 import { handle } from '@/lib/http';
 import { buildWallpaperModel } from '@/lib/wallpaper/model';
 import { renderWallpaper, wallpaperEtag } from '@/lib/wallpaper/render';
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     const q = req.nextUrl.searchParams;
     const width = int(q.get('w'), 1440, 360, 2160);
     const height = int(q.get('h'), 3200, 640, 4800);
-    const ctx = await loadContext(['today', 'tomorrow']);
+    const ctx = await loadContext(['today', 'tomorrow'], { upcoming: true });
     const { focus, streak } = focusPayload(ctx);
     const model = buildWallpaperModel(focus, {
       width,
@@ -53,6 +53,7 @@ export async function GET(req: NextRequest) {
       streak: streak.current,
       clock: ctx.settings.clock,
       wallpaper: { ...ctx.settings.wallpaper, ...previewOverrides(q) },
+      upcoming: upcomingFor(ctx, focus),
     });
 
     const etag = wallpaperEtag(model);

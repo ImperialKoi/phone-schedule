@@ -11,6 +11,7 @@ import {
   monthDay,
   sinceLabel,
   todayIn,
+  untilLabel,
   weekdayOf,
   zonedPartsStrategies,
 } from './dates';
@@ -60,6 +61,10 @@ describe('dates', () => {
     expect(monthDay('2026-10-17')).toBe('October 17');
     expect(sinceLabel('2026-10-15', '2026-10-17')).toBe('Thu');
     expect(sinceLabel('2026-10-01', '2026-10-17')).toBe('Oct 1');
+    expect(untilLabel('2026-10-19', '2026-10-17')).toBe('Mon');
+    expect(untilLabel('2026-10-23', '2026-10-17')).toBe('Fri');
+    // A week away would read as today's weekday.
+    expect(untilLabel('2026-10-24', '2026-10-17')).toBe('Oct 24');
   });
 
   it('validates and converts dates', () => {

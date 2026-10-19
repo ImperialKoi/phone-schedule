@@ -4,6 +4,12 @@
     "slug": "reminder-on-phone",
     "scheme": "reminderonphone",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/b77928cd-b163-40ef-9a39-0464936559a6"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

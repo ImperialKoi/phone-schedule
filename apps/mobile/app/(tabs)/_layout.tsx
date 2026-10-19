@@ -4,18 +4,22 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { isConfigured, loadConfig } from '../../src/config';
 import { colors, fonts } from '../../src/theme';
+import { checkForAppUpdate } from '../../src/updates';
 import { refreshWallpaper } from '../../src/wallpaper';
 import { ensureScheduled } from '../../src/wallpaperTask';
 
 export default function TabsLayout() {
-  // Check for a new lock screen whenever the app comes to the front.
+  // Check for a new lock screen whenever the app comes to the front, and for a
+  // new version of the app (expo-updates already checks by itself at launch).
   useEffect(() => {
     loadConfig().then((c) => {
       if (isConfigured(c)) ensureScheduled(c.autoUpdate, c.intervalMin).catch(() => {});
     });
     refreshWallpaper('app').catch(() => {});
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refreshWallpaper('app').catch(() => {});
+      if (state !== 'active') return;
+      refreshWallpaper('app').catch(() => {});
+      checkForAppUpdate().catch(() => {});
     });
     return () => sub.remove();
   }, []);

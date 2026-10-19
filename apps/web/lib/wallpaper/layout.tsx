@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { M, type WallpaperModel, type WallpaperSection, type WallpaperTask } from './model';
+import { M, type WallpaperModel, type WallpaperSection, type WallpaperTask, type WallpaperUpcoming } from './model';
 
 // Ink colours on white paper.
 const INK = '#1d2740';
@@ -184,6 +184,48 @@ function SectionBlock({ s, f, timeColumn }: { s: WallpaperSection; f: number; ti
   );
 }
 
+function UpcomingBlock({ items, f, timeColumn }: { items: WallpaperUpcoming[]; f: number; timeColumn: number }) {
+  const titleSize = Math.round(f * M.sectionTitle);
+  // Same footprint as a checkbox, so the titles line up with the day's list.
+  const box = Math.round(f * 0.72);
+  const dot = Math.round(f * 0.36);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', marginTop: Math.round(f * M.sectionGap) }}>
+      <div style={{ display: 'flex', alignItems: 'center', height: Math.round(titleSize * M.sectionTitleLine) }}>
+        <div
+          style={{
+            display: 'flex',
+            fontFamily: HAND,
+            fontWeight: 700,
+            fontSize: titleSize,
+            color: INK,
+            paddingLeft: Math.round(f * 0.15),
+            paddingRight: Math.round(f * 0.3),
+            backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 52%, ${INK_FADED}66 52%, ${INK_FADED}66 88%, rgba(0,0,0,0) 88%)`,
+          }}
+        >
+          Coming up
+        </div>
+      </div>
+      {items.map((u, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.row) }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: box, height: box, marginRight: Math.round(f * 0.42) }}>
+            <div style={{ display: 'flex', width: dot, height: dot, borderRadius: dot, backgroundColor: u.color }} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', width: timeColumn, fontFamily: TYPE, fontSize: Math.round(f * M.time), color: INK_SOFT }}>
+            {u.label}
+          </div>
+          <div style={{ display: 'flex', flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: HAND, fontSize: f, color: u.priority ? INK : INK_SOFT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {u.title}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function WallpaperLayout({ m }: { m: WallpaperModel }): ReactNode {
   const f = m.font;
   return (
@@ -241,6 +283,7 @@ export function WallpaperLayout({ m }: { m: WallpaperModel }): ReactNode {
         {m.empty ? (
           <div style={{ display: 'flex', marginTop: Math.round(f * M.sectionGap), fontFamily: HAND, fontSize: f, color: INK_SOFT }}>{m.empty}</div>
         ) : null}
+        {m.upcoming.length ? <UpcomingBlock items={m.upcoming} f={f} timeColumn={m.timeColumn} /> : null}
       </div>
     </div>
   );

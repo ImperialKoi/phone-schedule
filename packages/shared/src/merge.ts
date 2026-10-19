@@ -1,4 +1,5 @@
 import { colorKeyFor, describeColorKey } from './colors';
+import { defaultUpcoming } from './settings';
 import type {
   CalendarInfo,
   CalendarSnapshot,
@@ -45,7 +46,8 @@ function rank(t: Task): number {
   return 3;
 }
 
-function compareTasks(a: Task, b: Task): number {
+/** List order within a day: carried, all-day, timed by start, then untimed. */
+export function compareTasks(a: Task, b: Task): number {
   return (
     rank(a) - rank(b) ||
     (a.carriedFrom ?? '').localeCompare(b.carriedFrom ?? '') ||
@@ -158,12 +160,14 @@ export function buildDayView(input: DayInputs): DayView {
     if (!s) {
       const cat = categories.get(t.colorKey);
       const d = describeColorKey(t.colorKey, input.calendars);
+      const name = cat?.name.trim() || d.name;
       s = {
         colorKey: t.colorKey,
-        name: cat?.name.trim() || d.name,
+        name,
         color: d.color,
         order: cat?.order ?? unknownOrder,
         onWallpaper: cat?.onWallpaper ?? true,
+        upcoming: cat?.upcoming ?? defaultUpcoming(name),
         tasks: [],
       };
       sections.set(t.colorKey, s);

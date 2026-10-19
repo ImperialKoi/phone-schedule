@@ -1,5 +1,5 @@
 /**
- * Writes a made-up today and tomorrow into a local data folder, so the web app
+ * Writes a made-up two weeks into a local data folder, so the web app
  * can run without Google or GitHub (set DATA_DIR in apps/web/.env.local).
  *
  *   npx tsx scripts/seed-local.ts [--data-dir data-local]
@@ -85,6 +85,13 @@ async function main() {
       ev(tomorrow, 'Prep slides for Monday', '9', '16:00', '17:00'),
     ]),
   );
+
+  // Later days, for the lock screen's "Coming up". The book club repeats weekly, so it shows once.
+  const later = (n: number) => addDays(today, n);
+  const bookClub = (date: string) => ({ ...ev(date, 'Book club', '3', '19:00', '20:30'), recurringEventId: 'seed-book-club' });
+  await write(`calendar/${later(3)}.json`, day(later(3), [bookClub(later(3)), ev(later(3), 'Quarterly report due', '9')]));
+  await write(`calendar/${later(6)}.json`, day(later(6), [ev(later(6), 'Renew passport', '5')]));
+  await write(`calendar/${later(10)}.json`, day(later(10), [bookClub(later(10))]));
 }
 
 main();

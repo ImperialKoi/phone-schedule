@@ -2,6 +2,7 @@ import { isHHMM, type Settings } from '@reminder/shared';
 import { HttpError } from './http';
 
 const COLOR_KEY = /^(event:(1[01]?|[2-9])|calendar:.{1,200})$/;
+const UPCOMING_MODES = ['normal', 'priority', 'once'] as const;
 
 export function title(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) throw new HttpError(400, 'A task needs a title');
@@ -64,6 +65,7 @@ export function settings(body: unknown, current: Settings): Settings {
       name: typeof c?.name === 'string' ? c.name.trim().slice(0, 40) : '',
       order: typeof c?.order === 'number' ? c.order : i,
       onWallpaper: c?.onWallpaper !== false,
+      upcoming: UPCOMING_MODES.find((m) => m === c?.upcoming),
     }));
   }
 

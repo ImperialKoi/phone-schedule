@@ -4,5 +4,6 @@ export * from './colors';
 export * from './dates';
 export * from './settings';
 export * from './merge';
+export * from './upcoming';
 export * from './stats';
 export * from './api-types';

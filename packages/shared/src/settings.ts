@@ -1,6 +1,16 @@
-import type { Settings } from './types';
+import type { Settings, UpcomingMode } from './types';
 
 export const DEFAULT_TIMEZONE = 'America/Toronto';
+
+/**
+ * The "Coming up" mode of a category that hasn't been set in Settings: clubs
+ * show once, school work comes first, everything else goes by date.
+ */
+export function defaultUpcoming(name: string): UpcomingMode {
+  if (/\bclubs?\b/i.test(name)) return 'once';
+  if (/\b(school|homework|assignments?)\b/i.test(name)) return 'priority';
+  return 'normal';
+}
 
 export function defaultSettings(): Settings {
   return {

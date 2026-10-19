@@ -6,6 +6,7 @@
     "sync": "tsx sync-calendar.ts",
     "google-auth": "tsx google-auth.ts",
     "hash-password": "tsx hash-password.ts",
+    "update-app": "tsx update-app.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
