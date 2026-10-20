@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "akt1ldfjpcn8bm5c7284gpli54",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "EASA Release Volunteer Forms",
+      "allDay": true,
+      "start": "2026-10-21",
+      "end": "2026-10-22",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YWt0MWxkZmpwY244Ym01YzcyODRncGxpNTQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "2ekrpq93h4mumkcevmge7n39ff",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Physics Unit Test",
@@ -20,6 +30,16 @@
       "end": "2026-10-21T16:00:00-04:00",
       "colorId": "9",
       "htmlLink": "https://www.google.com/calendar/event?eid=NTluMW80c3Y4M29uYWFjN3FlZGhjYmZwY2ogZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "mcq6r1rcr36f27li3iqbt8cmb0",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Reply to ACES, ask for money, we alr have internships",
+      "allDay": false,
+      "start": "2026-10-21T18:00:00-04:00",
+      "end": "2026-10-21T18:30:00-04:00",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=bWNxNnIxcmNyMzZmMjdsaTNpcWJ0OGNtYjAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }
