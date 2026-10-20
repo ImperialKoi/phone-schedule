@@ -15,9 +15,28 @@
       "dismissed": 0,
       "carriedOut": 0,
       "perCategory": {}
+    },
+    {
+      "date": "2026-10-19",
+      "total": 2,
+      "done": 2,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 1,
+          "done": 1
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 0,
-  "bestStreak": 0,
+  "currentStreak": 1,
+  "bestStreak": 1,
   "rollovers": {}
 }

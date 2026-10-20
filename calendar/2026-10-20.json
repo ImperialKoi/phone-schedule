@@ -1,5 +1,15 @@
 {
   "date": "2026-10-20",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "pam8dmkr1cf7797j0ue1b0kj7c",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Data Quiz",
+      "allDay": true,
+      "start": "2026-10-20",
+      "end": "2026-10-21",
+      "htmlLink": "https://www.google.com/calendar/event?eid=cGFtOGRta3IxY2Y3Nzk3ajB1ZTFiMGtqN2MgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
