@@ -10,6 +10,16 @@
       "colorKey": "event:9",
       "createdAt": "2026-10-20T20:29:18.400Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:mcq6r1rcr36f27li3iqbt8cmb0",
+      "title": "Reply to ACES, ask for money, we alr have internships",
+      "allDay": false,
+      "colorKey": "event:2",
+      "createdAt": "2026-10-20T20:37:17.837Z",
+      "start": "2026-10-21T22:00:00.000Z",
+      "end": "2026-10-21T22:30:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
