@@ -1,17 +1,7 @@
 // Response shapes shared by the API routes and the client components.
-import type { CalendarInfo, CategoryOption, DaySummary, EVENT_COLORS, Settings } from '@reminder/shared';
+import type { CategoryOption, DaySummary } from '@reminder/shared';
 
-export type { CategoryOption, FocusPayload, MutationPayload } from '@reminder/shared';
-
-export interface SettingsPayload {
-  settings: Settings;
-  calendars: CalendarInfo[];
-  categories: CategoryOption[];
-  /** Colour keys on today's or tomorrow's list. */
-  inUse: string[];
-  timezone: string;
-  palette: typeof EVENT_COLORS;
-}
+export type { CategoryOption, FocusPayload, MutationPayload, SettingsPayload } from '@reminder/shared';
 
 export interface StatsPayload {
   today: DaySummary;

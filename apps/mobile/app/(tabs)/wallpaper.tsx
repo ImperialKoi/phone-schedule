@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { WallpaperTarget } from '../../modules/lockscreen-wallpaper';
+import { Segmented } from '../../src/components/Segmented';
 import { isConfigured, useConfig, type AppConfig } from '../../src/config';
 import { forgetEtag, readState, wallpaperFile, type RefreshState } from '../../src/storage';
 import { card, colors, fonts } from '../../src/theme';
@@ -153,28 +154,6 @@ export default function WallpaperScreen() {
   );
 }
 
-function Segmented<T extends string | number>({
-  options,
-  value,
-  format,
-  onChange,
-}: {
-  options: readonly T[];
-  value: T;
-  format: (v: T) => string;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <View style={styles.segmented}>
-      {options.map((o) => (
-        <Pressable key={String(o)} onPress={() => onChange(o)} style={[styles.segment, o === value && styles.segmentActive]}>
-          <Text style={[styles.segmentText, o === value && { color: colors.paper }]}>{format(o)}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.desk },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
@@ -200,10 +179,6 @@ const styles = StyleSheet.create({
   button: { marginTop: 'auto', backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 10, alignItems: 'center' },
   buttonText: { color: colors.paper, fontWeight: '600' },
   link: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
-  segmented: { flexDirection: 'row', backgroundColor: colors.desk, borderRadius: 999, padding: 3, marginTop: 6 },
-  segment: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
-  segmentActive: { backgroundColor: colors.ink },
-  segmentText: { fontFamily: fonts.type, fontSize: 13, color: colors.ink },
   logRow: { flexDirection: 'row', gap: 10, paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   logResult: { width: 72, fontSize: 13, fontWeight: '600', color: colors.ink },
   logMeta: { flex: 1, fontSize: 13, color: colors.inkSoft },

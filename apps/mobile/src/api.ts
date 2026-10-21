@@ -1,4 +1,4 @@
-import type { FocusPayload, MutationPayload } from '@reminder/shared';
+import type { CategorySetting, FocusPayload, MutationPayload, SettingsPayload } from '@reminder/shared';
 import type { AppConfig } from './config';
 
 async function call<T>(config: AppConfig, path: string, init: { method?: string; json?: unknown } = {}): Promise<T> {
@@ -39,3 +39,9 @@ export interface NewTask {
 /** Tasks added on the phone always go to Google Calendar too. */
 export const addTask = (config: AppConfig, date: string, task: NewTask) =>
   call<MutationPayload>(config, `/api/day/${date}/tasks`, { method: 'POST', json: { ...task, addToCalendar: true } });
+
+export const getSettings = (config: AppConfig) => call<SettingsPayload>(config, '/api/settings');
+
+/** Replaces the whole category list. The server leaves the other settings as they are. */
+export const saveCategories = (config: AppConfig, categories: CategorySetting[]) =>
+  call<SettingsPayload>(config, '/api/settings', { method: 'PUT', json: { categories } });

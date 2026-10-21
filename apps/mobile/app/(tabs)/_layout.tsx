@@ -43,6 +43,10 @@ export default function TabsLayout() {
         options={{ title: 'Lock screen', tabBarIcon: ({ color, size }) => <Ionicons name="phone-portrait-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
+        name="categories"
+        options={{ title: 'Categories', tabBarIcon: ({ color, size }) => <Ionicons name="color-palette-outline" color={color as string} size={size} /> }}
+      />
+      <Tabs.Screen
         name="setup"
         options={{ title: 'Setup', tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" color={color as string} size={size} /> }}
       />
