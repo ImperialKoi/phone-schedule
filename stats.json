@@ -34,9 +34,23 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-10-20",
+      "total": 1,
+      "done": 1,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 1,
-  "bestStreak": 1,
+  "currentStreak": 2,
+  "bestStreak": 2,
   "rollovers": {}
 }

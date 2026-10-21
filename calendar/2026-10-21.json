@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "17ktb60e5m4hopvdgluvilbf5q",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Apply for Online YC Startup School",
+      "allDay": true,
+      "start": "2026-10-21",
+      "end": "2026-10-22",
+      "colorId": "4",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MTdrdGI2MGU1bTRob3B2ZGdsdXZpbGJmNXEgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "akt1ldfjpcn8bm5c7284gpli54",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "EASA Release Volunteer Forms",
