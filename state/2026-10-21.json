@@ -20,6 +20,16 @@
       "start": "2026-10-21T22:00:00.000Z",
       "end": "2026-10-21T22:30:00.000Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "title": "SSOJet Sponsorship App. Outreach",
+      "allDay": false,
+      "colorKey": "event:5",
+      "createdAt": "2026-10-21T00:45:48.421Z",
+      "start": "2026-10-21T22:00:00.000Z",
+      "end": "2026-10-21T22:30:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
