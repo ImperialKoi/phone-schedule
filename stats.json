@@ -48,9 +48,74 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-10-21",
+      "total": 6,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 6,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 1,
+          "done": 0
+        },
+        "event:4": {
+          "name": "Flamingo",
+          "total": 1,
+          "done": 0
+        },
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 1,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 2,
+          "done": 0
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 1,
+          "done": 0
+        }
+      }
     }
   ],
-  "currentStreak": 2,
+  "currentStreak": 0,
   "bestStreak": 2,
-  "rollovers": {}
+  "rollovers": {
+    "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
+      "title": "Reply to ACES, ask for money, we alr have internships",
+      "colorKey": "event:2",
+      "count": 1
+    },
+    "gcal:17ktb60e5m4hopvdgluvilbf5q": {
+      "title": "Apply for Online YC Startup School",
+      "colorKey": "event:4",
+      "count": 1
+    },
+    "gcal:9fr8408p78d2vu3vdicijj1cc0": {
+      "title": "SSOJet Sponsorship App. Outreach",
+      "colorKey": "event:5",
+      "count": 1
+    },
+    "gcal:akt1ldfjpcn8bm5c7284gpli54": {
+      "title": "EASA Release Volunteer Forms",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:59n1o4sv83onaac7qedhcbfpcj": {
+      "title": "DECA",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:2ekrpq93h4mumkcevmge7n39ff": {
+      "title": "Physics Unit Test",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 1
+    }
+  }
 }
