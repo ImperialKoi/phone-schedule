@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-23",
+  "from": "2026-10-22",
+  "tasks": [
+    {
+      "id": "carry:gcal:mcq6r1rcr36f27li3iqbt8cmb0",
+      "originalId": "gcal:mcq6r1rcr36f27li3iqbt8cmb0",
+      "title": "Reply to ACES, ask for money, we alr have internships",
+      "colorKey": "event:2",
+      "firstDate": "2026-10-21",
+      "originalStart": "2026-10-21T18:00:00-04:00",
+      "eventId": "mcq6r1rcr36f27li3iqbt8cmb0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=bWNxNnIxcmNyMzZmMjdsaTNpcWJ0OGNtYjAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "originalId": "gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "title": "SSOJet Sponsorship App. Outreach",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-21",
+      "originalStart": "2026-10-21T18:00:00-04:00",
+      "eventId": "9fr8408p78d2vu3vdicijj1cc0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=OWZyODQwOHA3OGQydnUzdmRpY2lqajFjYzAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "originalId": "gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "title": "Set up new Incubator email",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-22",
+      "originalStart": "2026-10-22T21:00:00-04:00",
+      "eventId": "0gn89rkj8ur3t9ks5u2vjkpe74",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGduODlya2o4dXIzdDlrczV1MnZqa3BlNzQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:7jr5gc9rker7dldfq0kh5j42cm_20261022T190000Z",
+      "originalId": "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261022T190000Z",
+      "title": "EASA",
+      "colorKey": "event:9",
+      "firstDate": "2026-10-22",
+      "originalStart": "2026-10-22T15:00:00-04:00",
+      "eventId": "7jr5gc9rker7dldfq0kh5j42cm_20261022T190000Z",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjEwMjJUMTkwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:2ekrpq93h4mumkcevmge7n39ff",
+      "originalId": "gcal:2ekrpq93h4mumkcevmge7n39ff",
+      "title": "Physics Unit Test",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-21",
+      "originalStart": "2026-10-21T13:25:00-04:00",
+      "eventId": "2ekrpq93h4mumkcevmge7n39ff",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MmVrcnBxOTNoNG11bWtjZXZtZ2U3bjM5ZmYgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
