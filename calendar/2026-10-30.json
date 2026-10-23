@@ -12,6 +12,16 @@
       "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
       "colorId": "9",
       "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNjEwMzBUMTkwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "4k1kdnd2avp7upas21pb9628sc",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "International Business Presentation",
+      "allDay": false,
+      "start": "2026-10-30T23:00:00-04:00",
+      "end": "2026-10-31T00:00:00-04:00",
+      "colorId": "7",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NGsxa2RuZDJhdnA3dXBhczIxcGI5NjI4c2MgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }

@@ -1,5 +1,26 @@
 {
   "date": "2026-10-24",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "0m2buegga09t4qremicmslptti",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Waterloo Bus",
+      "allDay": false,
+      "start": "2026-10-24T11:00:00-04:00",
+      "end": "2026-10-24T12:00:00-04:00",
+      "colorId": "5",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MG0yYnVlZ2dhMDl0NHFyZW1pY21zbHB0dGkgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "4k99auei8j2bh0tlkiq09aaji2",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "GraffitiMarket + WYO Marketing",
+      "allDay": false,
+      "start": "2026-10-24T14:30:00-04:00",
+      "end": "2026-10-24T15:30:00-04:00",
+      "colorId": "5",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NGs5OWF1ZWk4ajJiaDB0bGtpcTA5YWFqaTIgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
