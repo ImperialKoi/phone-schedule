@@ -7,8 +7,8 @@
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Waterloo Bus",
       "allDay": false,
-      "start": "2026-10-24T11:00:00-04:00",
-      "end": "2026-10-24T12:00:00-04:00",
+      "start": "2026-10-24T13:00:00-04:00",
+      "end": "2026-10-24T14:00:00-04:00",
       "colorId": "5",
       "htmlLink": "https://www.google.com/calendar/event?eid=MG0yYnVlZ2dhMDl0NHFyZW1pY21zbHB0dGkgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     },
@@ -21,6 +21,33 @@
       "end": "2026-10-24T15:30:00-04:00",
       "colorId": "5",
       "htmlLink": "https://www.google.com/calendar/event?eid=NGs5OWF1ZWk4ajJiaDB0bGtpcTA5YWFqaTIgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "02lu04r295ma0ijcbesma0uvm3",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Data Project",
+      "allDay": false,
+      "start": "2026-10-24T17:00:00-04:00",
+      "end": "2026-10-24T18:00:00-04:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MDJsdTA0cjI5NW1hMGlqY2Jlc21hMHV2bTMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "4osu23q4csecf9fk64tkd6n34p",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Comp Eng Project",
+      "allDay": false,
+      "start": "2026-10-24T18:00:00-04:00",
+      "end": "2026-10-24T19:00:00-04:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NG9zdTIzcTRjc2VjZjlmazY0dGtkNm4zNHAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "26al448e3kdqd0q45lsrf08cj0",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "DECA Proposal",
+      "allDay": false,
+      "start": "2026-10-24T19:00:00-04:00",
+      "end": "2026-10-24T20:00:00-04:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MjZhbDQ0OGUza2RxZDBxNDVsc3JmMDhjajAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }
