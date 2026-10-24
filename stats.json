@@ -116,6 +116,35 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-10-23",
+      "total": 7,
+      "done": 3,
+      "dismissed": 0,
+      "carriedOut": 4,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 1,
+          "done": 0
+        },
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 2,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 3,
+          "done": 2
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -124,16 +153,21 @@
     "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
       "title": "Reply to ACES, ask for money, we alr have internships",
       "colorKey": "event:2",
-      "count": 2
+      "count": 3
     },
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
       "title": "SSOJet Sponsorship App. Outreach",
       "colorKey": "event:5",
-      "count": 2
+      "count": 3
     },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
       "title": "Physics Unit Test",
       "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 2
+    },
+    "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
+      "title": "Set up new Incubator email",
+      "colorKey": "event:5",
       "count": 2
     },
     "gcal:17ktb60e5m4hopvdgluvilbf5q": {
@@ -151,13 +185,13 @@
       "colorKey": "event:9",
       "count": 1
     },
-    "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
-      "title": "Set up new Incubator email",
-      "colorKey": "event:5",
-      "count": 1
-    },
     "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261022T190000Z": {
       "title": "EASA",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:1sca4gvicgcvljhrmq6lhb084r": {
+      "title": "VBC Due",
       "colorKey": "event:9",
       "count": 1
     }
