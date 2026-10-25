@@ -145,29 +145,58 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-10-24",
+      "total": 9,
+      "done": 4,
+      "dismissed": 0,
+      "carriedOut": 5,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 1,
+          "done": 1
+        },
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 4,
+          "done": 2
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 1
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 3,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
   "bestStreak": 2,
   "rollovers": {
+    "gcal:9fr8408p78d2vu3vdicijj1cc0": {
+      "title": "SSOJet Sponsorship App. Outreach",
+      "colorKey": "event:5",
+      "count": 4
+    },
     "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
       "title": "Reply to ACES, ask for money, we alr have internships",
       "colorKey": "event:2",
       "count": 3
     },
-    "gcal:9fr8408p78d2vu3vdicijj1cc0": {
-      "title": "SSOJet Sponsorship App. Outreach",
+    "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
+      "title": "Set up new Incubator email",
       "colorKey": "event:5",
       "count": 3
     },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
       "title": "Physics Unit Test",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 2
-    },
-    "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
-      "title": "Set up new Incubator email",
-      "colorKey": "event:5",
       "count": 2
     },
     "gcal:17ktb60e5m4hopvdgluvilbf5q": {
@@ -193,6 +222,21 @@
     "gcal:1sca4gvicgcvljhrmq6lhb084r": {
       "title": "VBC Due",
       "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:02lu04r295ma0ijcbesma0uvm3": {
+      "title": "Data Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 1
+    },
+    "gcal:4osu23q4csecf9fk64tkd6n34p": {
+      "title": "Comp Eng Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 1
+    },
+    "gcal:26al448e3kdqd0q45lsrf08cj0": {
+      "title": "DECA Proposal",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
       "count": 1
     }
   }
