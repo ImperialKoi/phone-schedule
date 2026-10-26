@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-26",
+  "from": "2026-10-25",
+  "tasks": [
+    {
+      "id": "carry:gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "originalId": "gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "title": "SSOJet Sponsorship App. Outreach",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-21",
+      "originalStart": "2026-10-21T18:00:00-04:00",
+      "eventId": "9fr8408p78d2vu3vdicijj1cc0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=OWZyODQwOHA3OGQydnUzdmRpY2lqajFjYzAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "originalId": "gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "title": "Set up new Incubator email",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-22",
+      "originalStart": "2026-10-22T21:00:00-04:00",
+      "eventId": "0gn89rkj8ur3t9ks5u2vjkpe74",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGduODlya2o4dXIzdDlrczV1MnZqa3BlNzQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:4osu23q4csecf9fk64tkd6n34p",
+      "originalId": "gcal:4osu23q4csecf9fk64tkd6n34p",
+      "title": "Comp Eng Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T18:00:00-04:00",
+      "eventId": "4osu23q4csecf9fk64tkd6n34p",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NG9zdTIzcTRjc2VjZjlmazY0dGtkNm4zNHAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:02lu04r295ma0ijcbesma0uvm3",
+      "originalId": "gcal:02lu04r295ma0ijcbesma0uvm3",
+      "title": "Data Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T17:00:00-04:00",
+      "eventId": "02lu04r295ma0ijcbesma0uvm3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MDJsdTA0cjI5NW1hMGlqY2Jlc21hMHV2bTMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:26al448e3kdqd0q45lsrf08cj0",
+      "originalId": "gcal:26al448e3kdqd0q45lsrf08cj0",
+      "title": "DECA Proposal",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T19:00:00-04:00",
+      "eventId": "26al448e3kdqd0q45lsrf08cj0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MjZhbDQ0OGUza2RxZDBxNDVsc3JmMDhjajAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
