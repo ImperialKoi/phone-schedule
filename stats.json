@@ -212,6 +212,25 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-10-27",
+      "total": 5,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 5,
+      "perCategory": {
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 2,
+          "done": 0
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 3,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -220,31 +239,31 @@
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
       "title": "SSOJet Sponsorship App. Outreach",
       "colorKey": "event:5",
-      "count": 6
+      "count": 7
     },
     "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
       "title": "Set up new Incubator email",
       "colorKey": "event:5",
-      "count": 5
-    },
-    "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
-      "title": "Reply to ACES, ask for money, we alr have internships",
-      "colorKey": "event:2",
-      "count": 3
+      "count": 6
     },
     "gcal:02lu04r295ma0ijcbesma0uvm3": {
       "title": "Data Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 3
+      "count": 4
     },
     "gcal:4osu23q4csecf9fk64tkd6n34p": {
       "title": "Comp Eng Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 3
+      "count": 4
     },
     "gcal:26al448e3kdqd0q45lsrf08cj0": {
       "title": "DECA Proposal",
       "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 4
+    },
+    "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
+      "title": "Reply to ACES, ask for money, we alr have internships",
+      "colorKey": "event:2",
       "count": 3
     },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
