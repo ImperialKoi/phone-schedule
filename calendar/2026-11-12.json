@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-12",
+  "timezone": "America/Toronto",
+  "events": [
+    {
+      "id": "7jr5gc9rker7dldfq0kh5j42cm_20261112T200000Z",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "EASA",
+      "allDay": false,
+      "start": "2026-11-12T15:00:00-05:00",
+      "end": "2026-11-12T16:00:00-05:00",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjExMTJUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
