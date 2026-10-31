@@ -279,6 +279,35 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-10-30",
+      "total": 10,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 10,
+      "perCategory": {
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 2,
+          "done": 0
+        },
+        "event:7": {
+          "name": "Peacock",
+          "total": 1,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 3,
+          "done": 0
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 4,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -287,31 +316,36 @@
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
       "title": "SSOJet Sponsorship App. Outreach",
       "colorKey": "event:5",
-      "count": 9
+      "count": 10
     },
     "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
       "title": "Set up new Incubator email",
       "colorKey": "event:5",
-      "count": 8
+      "count": 9
     },
     "gcal:02lu04r295ma0ijcbesma0uvm3": {
       "title": "Data Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 6
+      "count": 7
     },
     "gcal:4osu23q4csecf9fk64tkd6n34p": {
       "title": "Comp Eng Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 6
+      "count": 7
     },
     "gcal:26al448e3kdqd0q45lsrf08cj0": {
       "title": "DECA Proposal",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 6
+      "count": 7
     },
     "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
       "title": "Reply to ACES, ask for money, we alr have internships",
       "colorKey": "event:2",
+      "count": 3
+    },
+    "gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z": {
+      "title": "DECA",
+      "colorKey": "event:9",
       "count": 3
     },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
@@ -319,9 +353,14 @@
       "colorKey": "calendar:diamond.pixals@gmail.com",
       "count": 2
     },
-    "gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z": {
-      "title": "DECA",
+    "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261029T190000Z": {
+      "title": "EASA",
       "colorKey": "event:9",
+      "count": 2
+    },
+    "gcal:0mbn8d29ilgbordc8069io6f8d": {
+      "title": "Comp Eng ICU",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
       "count": 2
     },
     "gcal:17ktb60e5m4hopvdgluvilbf5q": {
@@ -349,14 +388,14 @@
       "colorKey": "event:9",
       "count": 1
     },
-    "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261029T190000Z": {
-      "title": "EASA",
-      "colorKey": "event:9",
+    "gcal:4k1kdnd2avp7upas21pb9628sc": {
+      "title": "International Business Presentation",
+      "colorKey": "event:7",
       "count": 1
     },
-    "gcal:0mbn8d29ilgbordc8069io6f8d": {
-      "title": "Comp Eng ICU",
-      "colorKey": "calendar:diamond.pixals@gmail.com",
+    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261030T190000Z": {
+      "title": "Ethics Bowl",
+      "colorKey": "event:9",
       "count": 1
     }
   }
