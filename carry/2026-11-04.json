@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-04",
+  "from": "2026-11-03",
+  "tasks": [
+    {
+      "id": "carry:gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "originalId": "gcal:9fr8408p78d2vu3vdicijj1cc0",
+      "title": "SSOJet Sponsorship App. Outreach",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-21",
+      "originalStart": "2026-10-21T18:00:00-04:00",
+      "eventId": "9fr8408p78d2vu3vdicijj1cc0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=OWZyODQwOHA3OGQydnUzdmRpY2lqajFjYzAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "originalId": "gcal:0gn89rkj8ur3t9ks5u2vjkpe74",
+      "title": "Set up new Incubator email",
+      "colorKey": "event:5",
+      "firstDate": "2026-10-22",
+      "originalStart": "2026-10-22T21:00:00-04:00",
+      "eventId": "0gn89rkj8ur3t9ks5u2vjkpe74",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGduODlya2o4dXIzdDlrczV1MnZqa3BlNzQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:4k1kdnd2avp7upas21pb9628sc",
+      "originalId": "gcal:4k1kdnd2avp7upas21pb9628sc",
+      "title": "International Business Presentation",
+      "colorKey": "event:7",
+      "firstDate": "2026-10-30",
+      "originalStart": "2026-10-30T23:00:00-04:00",
+      "eventId": "4k1kdnd2avp7upas21pb9628sc",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NGsxa2RuZDJhdnA3dXBhczIxcGI5NjI4c2MgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:4sgcsj3ebctffhsnber9pt6lid",
+      "originalId": "gcal:4sgcsj3ebctffhsnber9pt6lid",
+      "title": "Data Presentation Due",
+      "colorKey": "event:7",
+      "firstDate": "2026-11-02",
+      "originalStart": "2026-11-02T23:00:00-05:00",
+      "eventId": "4sgcsj3ebctffhsnber9pt6lid",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NHNnY3NqM2ViY3RmZmhzbmJlcjlwdDZsaWQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z",
+      "originalId": "gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z",
+      "title": "DECA",
+      "colorKey": "event:9",
+      "firstDate": "2026-10-28",
+      "originalStart": "2026-10-28T15:00:00-04:00",
+      "eventId": "0krldu31fu47g06feqev9gphfm_20261028T190000Z",
+      "recurringEventId": "0krldu31fu47g06feqev9gphfm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtybGR1MzFmdTQ3ZzA2ZmVxZXY5Z3BoZm1fMjAyNjEwMjhUMTkwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:7jr5gc9rker7dldfq0kh5j42cm_20261029T190000Z",
+      "originalId": "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261029T190000Z",
+      "title": "EASA",
+      "colorKey": "event:9",
+      "firstDate": "2026-10-29",
+      "originalStart": "2026-10-29T15:00:00-04:00",
+      "eventId": "7jr5gc9rker7dldfq0kh5j42cm_20261029T190000Z",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjEwMjlUMTkwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0kohvjcdvpnor37tl85vl3t1uk_20261030T190000Z",
+      "originalId": "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261030T190000Z",
+      "title": "Ethics Bowl",
+      "colorKey": "event:9",
+      "firstDate": "2026-10-30",
+      "originalStart": "2026-10-30T15:00:00-04:00",
+      "eventId": "0kohvjcdvpnor37tl85vl3t1uk_20261030T190000Z",
+      "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNjEwMzBUMTkwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:4osu23q4csecf9fk64tkd6n34p",
+      "originalId": "gcal:4osu23q4csecf9fk64tkd6n34p",
+      "title": "Comp Eng Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T18:00:00-04:00",
+      "eventId": "4osu23q4csecf9fk64tkd6n34p",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NG9zdTIzcTRjc2VjZjlmazY0dGtkNm4zNHAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:02lu04r295ma0ijcbesma0uvm3",
+      "originalId": "gcal:02lu04r295ma0ijcbesma0uvm3",
+      "title": "Data Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T17:00:00-04:00",
+      "eventId": "02lu04r295ma0ijcbesma0uvm3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MDJsdTA0cjI5NW1hMGlqY2Jlc21hMHV2bTMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:26al448e3kdqd0q45lsrf08cj0",
+      "originalId": "gcal:26al448e3kdqd0q45lsrf08cj0",
+      "title": "DECA Proposal",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-24",
+      "originalStart": "2026-10-24T19:00:00-04:00",
+      "eventId": "26al448e3kdqd0q45lsrf08cj0",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MjZhbDQ0OGUza2RxZDBxNDVsc3JmMDhjajAgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0mbn8d29ilgbordc8069io6f8d",
+      "originalId": "gcal:0mbn8d29ilgbordc8069io6f8d",
+      "title": "Comp Eng ICU",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "firstDate": "2026-10-29",
+      "originalStart": "2026-10-29T23:00:00-04:00",
+      "eventId": "0mbn8d29ilgbordc8069io6f8d",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MG1ibjhkMjlpbGdib3JkYzgwNjlpbzZmOGQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
