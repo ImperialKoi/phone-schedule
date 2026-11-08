@@ -9,5 +9,14 @@
     "carry:gcal:26al448e3kdqd0q45lsrf08cj0": "2026-11-08T03:37:39.895Z"
   },
   "dismissed": {},
-  "added": []
+  "added": [
+    {
+      "id": "gcal:5dvrhfl303686a70lnnd89c1p4",
+      "title": "EASA Performances",
+      "allDay": true,
+      "colorKey": "event:9",
+      "createdAt": "2026-11-08T03:39:45.502Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
 }
