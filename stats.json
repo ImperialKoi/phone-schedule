@@ -511,6 +511,35 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-11-07",
+      "total": 12,
+      "done": 7,
+      "dismissed": 0,
+      "carriedOut": 5,
+      "perCategory": {
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 2,
+          "done": 0
+        },
+        "event:7": {
+          "name": "Peacock",
+          "total": 2,
+          "done": 1
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 4,
+          "done": 4
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 4,
+          "done": 2
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -519,20 +548,20 @@
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
       "title": "SSOJet Sponsorship App. Outreach",
       "colorKey": "event:5",
-      "count": 17
+      "count": 18
     },
     "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
       "title": "Set up new Incubator email",
       "colorKey": "event:5",
-      "count": 16
-    },
-    "gcal:02lu04r295ma0ijcbesma0uvm3": {
-      "title": "Data Project",
-      "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 14
+      "count": 17
     },
     "gcal:4osu23q4csecf9fk64tkd6n34p": {
       "title": "Comp Eng Project",
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 15
+    },
+    "gcal:02lu04r295ma0ijcbesma0uvm3": {
+      "title": "Data Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
       "count": 14
     },
@@ -544,12 +573,12 @@
     "gcal:0mbn8d29ilgbordc8069io6f8d": {
       "title": "Comp Eng ICU",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 9
+      "count": 10
     },
     "gcal:4k1kdnd2avp7upas21pb9628sc": {
       "title": "International Business Presentation",
       "colorKey": "event:7",
-      "count": 8
+      "count": 9
     },
     "gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z": {
       "title": "DECA",

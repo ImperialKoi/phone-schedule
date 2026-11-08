@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "dr7225mm9v4fo4gdir0sj2gpo4",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "EASA Performances",
+      "allDay": true,
+      "start": "2026-11-09",
+      "end": "2026-11-10",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZHI3MjI1bW05djRmbzRnZGlyMHNqMmdwbzQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "79n0ehk7igsmi6so3fh90l7m1s",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "EXPORT ALL ZOHO MAIL",
