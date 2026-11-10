@@ -564,6 +564,35 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-11-09",
+      "total": 7,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 7,
+      "perCategory": {
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 3,
+          "done": 0
+        },
+        "event:7": {
+          "name": "Peacock",
+          "total": 1,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 0
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 2,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -572,17 +601,17 @@
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
       "title": "SSOJet Sponsorship App. Outreach",
       "colorKey": "event:5",
-      "count": 19
+      "count": 20
     },
     "gcal:0gn89rkj8ur3t9ks5u2vjkpe74": {
       "title": "Set up new Incubator email",
       "colorKey": "event:5",
-      "count": 18
+      "count": 19
     },
     "gcal:4osu23q4csecf9fk64tkd6n34p": {
       "title": "Comp Eng Project",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 16
+      "count": 17
     },
     "gcal:02lu04r295ma0ijcbesma0uvm3": {
       "title": "Data Project",
@@ -597,12 +626,12 @@
     "gcal:0mbn8d29ilgbordc8069io6f8d": {
       "title": "Comp Eng ICU",
       "colorKey": "calendar:diamond.pixals@gmail.com",
-      "count": 11
+      "count": 12
     },
     "gcal:4k1kdnd2avp7upas21pb9628sc": {
       "title": "International Business Presentation",
       "colorKey": "event:7",
-      "count": 10
+      "count": 11
     },
     "gcal:0krldu31fu47g06feqev9gphfm_20261028T190000Z": {
       "title": "DECA",
@@ -671,6 +700,16 @@
     },
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261106T200000Z": {
       "title": "Ethics Bowl",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:79n0ehk7igsmi6so3fh90l7m1s": {
+      "title": "EXPORT ALL ZOHO MAIL",
+      "colorKey": "event:5",
+      "count": 1
+    },
+    "gcal:dr7225mm9v4fo4gdir0sj2gpo4": {
+      "title": "EASA Performances",
       "colorKey": "event:9",
       "count": 1
     }
