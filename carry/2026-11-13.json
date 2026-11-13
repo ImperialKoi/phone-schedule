@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-13",
+  "from": "2026-11-12",
+  "tasks": [
+    {
+      "id": "carry:gcal:7jr5gc9rker7dldfq0kh5j42cm_20261112T200000Z",
+      "originalId": "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261112T200000Z",
+      "title": "EASA",
+      "colorKey": "event:9",
+      "firstDate": "2026-11-12",
+      "originalStart": "2026-11-12T15:00:00-05:00",
+      "eventId": "7jr5gc9rker7dldfq0kh5j42cm_20261112T200000Z",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjExMTJUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
