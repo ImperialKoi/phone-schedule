@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-19",
+  "from": "2026-11-18",
+  "tasks": [
+    {
+      "id": "carry:gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "originalId": "gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "title": "DECA",
+      "colorKey": "event:9",
+      "firstDate": "2026-11-18",
+      "originalStart": "2026-11-18T15:00:00-05:00",
+      "eventId": "0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "recurringEventId": "0krldu31fu47g06feqev9gphfm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtybGR1MzFmdTQ3ZzA2ZmVxZXY5Z3BoZm1fMjAyNjExMThUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
