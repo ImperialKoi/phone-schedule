@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-21",
+  "from": "2026-11-20",
+  "tasks": [
+    {
+      "id": "carry:gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "originalId": "gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "title": "DECA",
+      "colorKey": "event:9",
+      "firstDate": "2026-11-18",
+      "originalStart": "2026-11-18T15:00:00-05:00",
+      "eventId": "0krldu31fu47g06feqev9gphfm_20261118T200000Z",
+      "recurringEventId": "0krldu31fu47g06feqev9gphfm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtybGR1MzFmdTQ3ZzA2ZmVxZXY5Z3BoZm1fMjAyNjExMThUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:7jr5gc9rker7dldfq0kh5j42cm_20261119T200000Z",
+      "originalId": "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261119T200000Z",
+      "title": "EASA",
+      "colorKey": "event:9",
+      "firstDate": "2026-11-19",
+      "originalStart": "2026-11-19T15:00:00-05:00",
+      "eventId": "7jr5gc9rker7dldfq0kh5j42cm_20261119T200000Z",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjExMTlUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0kohvjcdvpnor37tl85vl3t1uk_20261120T200000Z",
+      "originalId": "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261120T200000Z",
+      "title": "Ethics Bowl",
+      "colorKey": "event:9",
+      "firstDate": "2026-11-20",
+      "originalStart": "2026-11-20T15:00:00-05:00",
+      "eventId": "0kohvjcdvpnor37tl85vl3t1uk_20261120T200000Z",
+      "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNjExMjBUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
