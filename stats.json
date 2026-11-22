@@ -759,6 +759,20 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-11-21",
+      "total": 3,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 3,
+      "perCategory": {
+        "event:9": {
+          "name": "Clubs",
+          "total": 3,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -819,6 +833,11 @@
       "colorKey": "event:7",
       "count": 5
     },
+    "gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z": {
+      "title": "DECA",
+      "colorKey": "event:9",
+      "count": 4
+    },
     "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
       "title": "Reply to ACES, ask for money, we alr have internships",
       "colorKey": "event:2",
@@ -829,8 +848,8 @@
       "colorKey": "event:9",
       "count": 3
     },
-    "gcal:0krldu31fu47g06feqev9gphfm_20261118T200000Z": {
-      "title": "DECA",
+    "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261119T200000Z": {
+      "title": "EASA",
       "colorKey": "event:9",
       "count": 3
     },
@@ -854,8 +873,8 @@
       "colorKey": "event:9",
       "count": 2
     },
-    "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261119T200000Z": {
-      "title": "EASA",
+    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261120T200000Z": {
+      "title": "Ethics Bowl",
       "colorKey": "event:9",
       "count": 2
     },
@@ -895,11 +914,6 @@
       "count": 1
     },
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261113T200000Z": {
-      "title": "Ethics Bowl",
-      "colorKey": "event:9",
-      "count": 1
-    },
-    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261120T200000Z": {
       "title": "Ethics Bowl",
       "colorKey": "event:9",
       "count": 1
