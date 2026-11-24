@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-25",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:3uc81r32u8dn6o70vsrrk7evu8",
+      "title": "Physics Lab Due",
+      "allDay": false,
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "createdAt": "2026-11-24T03:33:59.689Z",
+      "start": "2026-11-25T18:25:00.000Z",
+      "end": "2026-11-25T18:55:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
