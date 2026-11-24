@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-30",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:h38sai194okl8ur7hmsi5577r4",
+      "title": "Data Quiz",
+      "allDay": false,
+      "colorKey": "event:9",
+      "createdAt": "2026-11-24T03:37:56.810Z",
+      "start": "2026-11-30T15:45:00.000Z",
+      "end": "2026-11-30T16:15:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
