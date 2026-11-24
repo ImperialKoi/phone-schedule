@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-26",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:sqs6a275h71k7i49koa9he3l7g",
+      "title": "International Business Test",
+      "allDay": false,
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "createdAt": "2026-11-24T03:35:08.612Z",
+      "start": "2026-11-26T15:45:00.000Z",
+      "end": "2026-11-26T16:15:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
