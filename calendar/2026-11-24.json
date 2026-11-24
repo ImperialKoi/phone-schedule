@@ -1,5 +1,15 @@
 {
   "date": "2026-11-24",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "b6jac7clbe6r5sg2qfd0jtvvoc",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "International Business Presentation",
+      "allDay": false,
+      "start": "2026-11-24T10:45:00-05:00",
+      "end": "2026-11-24T11:15:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YjZqYWM3Y2xiZTZyNXNnMnFmZDBqdHZ2b2MgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }

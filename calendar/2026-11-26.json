@@ -3,6 +3,24 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "2qmocq4pidq0bevicfkfjhahms",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Comp Eng Cybersecurity Test",
+      "allDay": false,
+      "start": "2026-11-26T08:10:00-05:00",
+      "end": "2026-11-26T08:40:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MnFtb2NxNHBpZHEwYmV2aWNma2ZqaGFobXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "sqs6a275h71k7i49koa9he3l7g",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "International Business Test",
+      "allDay": false,
+      "start": "2026-11-26T10:45:00-05:00",
+      "end": "2026-11-26T11:15:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c3FzNmEyNzVoNzFrN2k0OWtvYTloZTNsN2cgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "7jr5gc9rker7dldfq0kh5j42cm_20261126T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "EASA",

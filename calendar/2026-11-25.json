@@ -3,6 +3,15 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "3uc81r32u8dn6o70vsrrk7evu8",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Physics Lab Due",
+      "allDay": false,
+      "start": "2026-11-25T13:25:00-05:00",
+      "end": "2026-11-25T13:55:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=M3VjODFyMzJ1OGRuNm83MHZzcnJrN2V2dTggZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "0krldu31fu47g06feqev9gphfm_20261125T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "DECA",
