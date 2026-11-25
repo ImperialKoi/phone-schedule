@@ -3,6 +3,25 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "u57lnldholh1lgdncgnee3hn98",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Data 5.2 and 5.3 HW",
+      "allDay": true,
+      "start": "2026-11-26",
+      "end": "2026-11-27",
+      "htmlLink": "https://www.google.com/calendar/event?eid=dTU3bG5sZGhvbGgxbGdkbmNnbmVlM2huOTggZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "t6a6ontdjojp5jmvt1cgb9qu2o",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Holiday Market",
+      "allDay": true,
+      "start": "2026-11-26",
+      "end": "2026-11-27",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=dDZhNm9udGRqb2pwNWptdnQxY2diOXF1Mm8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "2qmocq4pidq0bevicfkfjhahms",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Comp Eng Cybersecurity Test",
