@@ -30,6 +30,14 @@
       "colorKey": "calendar:diamond.pixals@gmail.com",
       "createdAt": "2026-11-25T20:59:26.633Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:t6a6ontdjojp5jmvt1cgb9qu2o",
+      "title": "Holiday Market",
+      "allDay": true,
+      "colorKey": "event:9",
+      "createdAt": "2026-11-25T21:01:00.983Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
