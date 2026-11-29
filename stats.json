@@ -867,6 +867,20 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-11-28",
+      "total": 2,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 2,
+      "perCategory": {
+        "event:9": {
+          "name": "Clubs",
+          "total": 2,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -952,6 +966,11 @@
       "colorKey": "event:9",
       "count": 3
     },
+    "gcal:t6a6ontdjojp5jmvt1cgb9qu2o": {
+      "title": "Holiday Market",
+      "colorKey": "event:9",
+      "count": 3
+    },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
       "title": "Physics Unit Test",
       "colorKey": "calendar:diamond.pixals@gmail.com",
@@ -972,8 +991,8 @@
       "colorKey": "event:9",
       "count": 2
     },
-    "gcal:t6a6ontdjojp5jmvt1cgb9qu2o": {
-      "title": "Holiday Market",
+    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261127T200000Z": {
+      "title": "Ethics Bowl",
       "colorKey": "event:9",
       "count": 2
     },
@@ -1013,11 +1032,6 @@
       "count": 1
     },
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261113T200000Z": {
-      "title": "Ethics Bowl",
-      "colorKey": "event:9",
-      "count": 1
-    },
-    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261127T200000Z": {
       "title": "Ethics Bowl",
       "colorKey": "event:9",
       "count": 1
