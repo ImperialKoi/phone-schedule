@@ -1,16 +1,5 @@
 {
   "date": "2026-11-30",
   "timezone": "America/Toronto",
-  "events": [
-    {
-      "id": "h38sai194okl8ur7hmsi5577r4",
-      "calendarId": "diamond.pixals@gmail.com",
-      "title": "Data Quiz",
-      "allDay": false,
-      "start": "2026-11-30T10:45:00-05:00",
-      "end": "2026-11-30T11:15:00-05:00",
-      "colorId": "9",
-      "htmlLink": "https://www.google.com/calendar/event?eid=aDM4c2FpMTk0b2tsOHVyN2htc2k1NTc3cjQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
-    }
-  ]
+  "events": []
 }
