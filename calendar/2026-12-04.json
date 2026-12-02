@@ -12,6 +12,16 @@
       "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
       "colorId": "9",
       "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNjEyMDRUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "2qke6a0qa6cp6cfccqdd6fjbq8",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Holiday Market",
+      "allDay": false,
+      "start": "2026-12-04T16:00:00-05:00",
+      "end": "2026-12-04T16:30:00-05:00",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MnFrZTZhMHFhNmNwNmNmY2NxZGQ2ZmpicTggZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }

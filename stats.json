@@ -909,9 +909,23 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-12-01",
+      "total": 3,
+      "done": 3,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "event:7": {
+          "name": "Peacock",
+          "total": 3,
+          "done": 3
+        }
+      }
     }
   ],
-  "currentStreak": 2,
+  "currentStreak": 3,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
