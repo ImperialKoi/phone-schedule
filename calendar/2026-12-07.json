@@ -1,5 +1,16 @@
 {
   "date": "2026-12-07",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "79b55gecs5kdp3qlf59nsmcado",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "LNY Rehearsal",
+      "allDay": false,
+      "start": "2026-12-07T15:00:00-05:00",
+      "end": "2026-12-07T17:00:00-05:00",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NzliNTVnZWNzNWtkcDNxbGY1OW5zbWNhZG8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
