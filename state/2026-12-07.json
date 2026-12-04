@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:79b55gecs5kdp3qlf59nsmcado",
+      "title": "LNY Rehearsal",
+      "allDay": false,
+      "colorKey": "event:9",
+      "createdAt": "2026-12-04T17:09:11.360Z",
+      "start": "2026-12-07T20:00:00.000Z",
+      "end": "2026-12-07T22:00:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
