@@ -951,9 +951,23 @@
           "done": 3
         }
       }
+    },
+    {
+      "date": "2026-12-04",
+      "total": 2,
+      "done": 1,
+      "dismissed": 0,
+      "carriedOut": 1,
+      "perCategory": {
+        "event:9": {
+          "name": "Clubs",
+          "total": 2,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 1,
+  "currentStreak": 0,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
@@ -1108,6 +1122,11 @@
     },
     "gcal:0krldu31fu47g06feqev9gphfm_20261202T200000Z": {
       "title": "DECA",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261204T200000Z": {
+      "title": "Ethics Bowl",
       "colorKey": "event:9",
       "count": 1
     }

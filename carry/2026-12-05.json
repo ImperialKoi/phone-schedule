@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-05",
+  "from": "2026-12-04",
+  "tasks": [
+    {
+      "id": "carry:gcal:0kohvjcdvpnor37tl85vl3t1uk_20261204T200000Z",
+      "originalId": "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261204T200000Z",
+      "title": "Ethics Bowl",
+      "colorKey": "event:9",
+      "firstDate": "2026-12-04",
+      "originalStart": "2026-12-04T15:00:00-05:00",
+      "eventId": "0kohvjcdvpnor37tl85vl3t1uk_20261204T200000Z",
+      "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNjEyMDRUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
