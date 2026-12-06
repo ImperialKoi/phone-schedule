@@ -1,5 +1,16 @@
 {
   "date": "2026-12-06",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "nrj48o0o7u1cta86im89anpdb8",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "EASA",
+      "allDay": true,
+      "start": "2026-12-06",
+      "end": "2026-12-07",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=bnJqNDhvMG83dTFjdGE4NmltODlhbnBkYjggZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
