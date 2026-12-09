@@ -3,6 +3,25 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "e7oh7qrj2sthqhtts6pqcpgv7o",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "EASA Announcement",
+      "allDay": true,
+      "start": "2026-12-09",
+      "end": "2026-12-10",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZTdvaDdxcmoyc3RocWh0dHM2cHFjcGd2N28gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "bgjrcai9s95csrt0l3l4g8p5es",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "International Business Place",
+      "allDay": false,
+      "start": "2026-12-09T11:59:00-05:00",
+      "end": "2026-12-09T12:29:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YmdqcmNhaTlzOTVjc3J0MGwzbDRnOHA1ZXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "0krldu31fu47g06feqev9gphfm_20261209T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "DECA",
@@ -12,6 +31,15 @@
       "recurringEventId": "0krldu31fu47g06feqev9gphfm",
       "colorId": "9",
       "htmlLink": "https://www.google.com/calendar/event?eid=MGtybGR1MzFmdTQ3ZzA2ZmVxZXY5Z3BoZm1fMjAyNjEyMDlUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "uvqmsbv60drns9auh4bgceccpo",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "BBB4M Place",
+      "allDay": false,
+      "start": "2026-12-09T23:58:00-05:00",
+      "end": "2026-12-09T23:59:00-05:00",
+      "htmlLink": "https://www.google.com/calendar/event?eid=dXZxbXNidjYwZHJuczlhdWg0YmdjZWNjcG8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }
