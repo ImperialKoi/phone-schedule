@@ -14,6 +14,16 @@
       "start": "2026-12-09T16:59:00.000Z",
       "end": "2026-12-09T17:29:00.000Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:uvqmsbv60drns9auh4bgceccpo",
+      "title": "BBB4M Place",
+      "allDay": false,
+      "colorKey": "calendar:diamond.pixals@gmail.com",
+      "createdAt": "2026-12-09T17:06:57.303Z",
+      "start": "2026-12-10T04:58:00.000Z",
+      "end": "2026-12-10T04:59:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
