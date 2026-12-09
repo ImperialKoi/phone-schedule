@@ -24,6 +24,14 @@
       "start": "2026-12-10T04:58:00.000Z",
       "end": "2026-12-10T04:59:00.000Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:e7oh7qrj2sthqhtts6pqcpgv7o",
+      "title": "EASA Announcement",
+      "allDay": true,
+      "colorKey": "event:9",
+      "createdAt": "2026-12-09T17:07:17.909Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
