@@ -1034,6 +1034,25 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-12-10",
+      "total": 2,
+      "done": 1,
+      "dismissed": 0,
+      "carriedOut": 1,
+      "perCategory": {
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 0
+        },
+        "calendar:diamond.pixals@gmail.com": {
+          "name": "School",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -1207,6 +1226,11 @@
     "gcal:uvqmsbv60drns9auh4bgceccpo": {
       "title": "BBB4M Place",
       "colorKey": "calendar:diamond.pixals@gmail.com",
+      "count": 1
+    },
+    "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261210T200000Z": {
+      "title": "EASA",
+      "colorKey": "event:9",
       "count": 1
     }
   }
