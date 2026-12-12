@@ -20,6 +20,16 @@
       "colorKey": "event:2",
       "createdAt": "2026-12-12T03:21:05.324Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:73v3q7l3hd5dejhsjaag7j1f0s",
+      "title": "Outreach Meeting",
+      "allDay": false,
+      "colorKey": "event:2",
+      "createdAt": "2026-12-12T03:23:16.240Z",
+      "start": "2026-12-13T02:00:00.000Z",
+      "end": "2026-12-13T02:30:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
