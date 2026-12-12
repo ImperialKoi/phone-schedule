@@ -10,6 +10,14 @@
       "colorKey": "event:2",
       "createdAt": "2026-12-12T03:20:56.273Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:0mv5s5omdpiqh8ac0cjuaguhe4",
+      "title": "Logistics Meeting",
+      "allDay": true,
+      "colorKey": "event:2",
+      "createdAt": "2026-12-12T03:21:05.324Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
