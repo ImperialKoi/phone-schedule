@@ -1,18 +1,10 @@
 {
   "date": "2026-12-12",
-  "done": {
-    "gcal:rghv6n67s40id34du39g1hvvmo": "2026-12-12T03:22:56.961Z"
+  "done": {},
+  "dismissed": {
+    "gcal:rghv6n67s40id34du39g1hvvmo": "2026-12-12T03:23:23.312Z"
   },
-  "dismissed": {},
   "added": [
-    {
-      "id": "gcal:rghv6n67s40id34du39g1hvvmo",
-      "title": "Outreach Meeting",
-      "allDay": true,
-      "colorKey": "event:2",
-      "createdAt": "2026-12-12T03:20:56.273Z",
-      "calendarId": "diamond.pixals@gmail.com"
-    },
     {
       "id": "gcal:0mv5s5omdpiqh8ac0cjuaguhe4",
       "title": "Logistics Meeting",
