@@ -1,5 +1,26 @@
 {
   "date": "2026-12-12",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "0mv5s5omdpiqh8ac0cjuaguhe4",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Logistics Meeting",
+      "allDay": true,
+      "start": "2026-12-12",
+      "end": "2026-12-13",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MG12NXM1b21kcGlxaDhhYzBjanVhZ3VoZTQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "73v3q7l3hd5dejhsjaag7j1f0s",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Outreach Meeting",
+      "allDay": false,
+      "start": "2026-12-12T21:00:00-05:00",
+      "end": "2026-12-12T21:30:00-05:00",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NzN2M3E3bDNoZDVkZWpoc2phYWc3ajFmMHMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
