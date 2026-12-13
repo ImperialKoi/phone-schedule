@@ -1067,9 +1067,23 @@
           "done": 2
         }
       }
+    },
+    {
+      "date": "2026-12-12",
+      "total": 2,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 2,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 2,
+          "done": 0
+        }
+      }
     }
   ],
-  "currentStreak": 1,
+  "currentStreak": 0,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
@@ -1245,6 +1259,16 @@
     "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261210T200000Z": {
       "title": "EASA",
       "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:0mv5s5omdpiqh8ac0cjuaguhe4": {
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
+      "count": 1
+    },
+    "gcal:73v3q7l3hd5dejhsjaag7j1f0s": {
+      "title": "Outreach Meeting",
+      "colorKey": "event:2",
       "count": 1
     }
   }

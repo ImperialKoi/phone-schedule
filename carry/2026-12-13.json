@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "from": "2026-12-12",
+  "tasks": [
+    {
+      "id": "carry:gcal:0mv5s5omdpiqh8ac0cjuaguhe4",
+      "originalId": "gcal:0mv5s5omdpiqh8ac0cjuaguhe4",
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-12",
+      "eventId": "0mv5s5omdpiqh8ac0cjuaguhe4",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MG12NXM1b21kcGlxaDhhYzBjanVhZ3VoZTQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:73v3q7l3hd5dejhsjaag7j1f0s",
+      "originalId": "gcal:73v3q7l3hd5dejhsjaag7j1f0s",
+      "title": "Outreach Meeting",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-12",
+      "originalStart": "2026-12-12T21:00:00-05:00",
+      "eventId": "73v3q7l3hd5dejhsjaag7j1f0s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NzN2M3E3bDNoZDVkZWpoc2phYWc3ajFmMHMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
