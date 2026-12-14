@@ -10,6 +10,14 @@
       "colorKey": "event:2",
       "createdAt": "2026-12-14T20:14:49.391Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:hc5pdpveolkc0lsds2cc14vl5o",
+      "title": "Email and Call UofT",
+      "allDay": true,
+      "colorKey": "event:2",
+      "createdAt": "2026-12-14T20:15:20.649Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
