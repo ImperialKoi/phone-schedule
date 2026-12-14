@@ -1,5 +1,26 @@
 {
   "date": "2026-12-15",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "hc5pdpveolkc0lsds2cc14vl5o",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Email and Call UofT",
+      "allDay": true,
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=aGM1cGRwdmVvbGtjMGxzZHMyY2MxNHZsNW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "do1v0ide4nktrj3agu7ssnq1sk",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Email Geotab",
+      "allDay": true,
+      "start": "2026-12-15",
+      "end": "2026-12-16",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZG8xdjBpZGU0bmt0cmozYWd1N3NzbnExc2sgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }

@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "atdq0mscjvar1hsfe53h484t5s",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Shopify Builder",
+      "allDay": true,
+      "start": "2026-12-16",
+      "end": "2026-12-17",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YXRkcTBtc2NqdmFyMWhzZmU1M2g0ODR0NXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "0krldu31fu47g06feqev9gphfm_20261216T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "DECA",
