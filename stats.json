@@ -1095,9 +1095,23 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-12-14",
+      "total": 2,
+      "done": 2,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 2,
+          "done": 2
+        }
+      }
     }
   ],
-  "currentStreak": 0,
+  "currentStreak": 1,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
