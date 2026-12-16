@@ -1109,9 +1109,23 @@
           "done": 2
         }
       }
+    },
+    {
+      "date": "2026-12-15",
+      "total": 2,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 2,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 2,
+          "done": 0
+        }
+      }
     }
   ],
-  "currentStreak": 1,
+  "currentStreak": 0,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
@@ -1297,6 +1311,16 @@
     "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261210T200000Z": {
       "title": "EASA",
       "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:hc5pdpveolkc0lsds2cc14vl5o": {
+      "title": "Email and Call UofT",
+      "colorKey": "event:2",
+      "count": 1
+    },
+    "gcal:do1v0ide4nktrj3agu7ssnq1sk": {
+      "title": "Email Geotab",
+      "colorKey": "event:2",
       "count": 1
     }
   }

@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-16",
+  "from": "2026-12-15",
+  "tasks": [
+    {
+      "id": "carry:gcal:hc5pdpveolkc0lsds2cc14vl5o",
+      "originalId": "gcal:hc5pdpveolkc0lsds2cc14vl5o",
+      "title": "Email and Call UofT",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-15",
+      "eventId": "hc5pdpveolkc0lsds2cc14vl5o",
+      "htmlLink": "https://www.google.com/calendar/event?eid=aGM1cGRwdmVvbGtjMGxzZHMyY2MxNHZsNW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:do1v0ide4nktrj3agu7ssnq1sk",
+      "originalId": "gcal:do1v0ide4nktrj3agu7ssnq1sk",
+      "title": "Email Geotab",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-15",
+      "eventId": "do1v0ide4nktrj3agu7ssnq1sk",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZG8xdjBpZGU0bmt0cmozYWd1N3NzbnExc2sgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
