@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-18",
+  "from": "2026-12-17",
+  "tasks": [
+    {
+      "id": "carry:gcal:hc5pdpveolkc0lsds2cc14vl5o",
+      "originalId": "gcal:hc5pdpveolkc0lsds2cc14vl5o",
+      "title": "Email and Call UofT",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-15",
+      "eventId": "hc5pdpveolkc0lsds2cc14vl5o",
+      "htmlLink": "https://www.google.com/calendar/event?eid=aGM1cGRwdmVvbGtjMGxzZHMyY2MxNHZsNW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:do1v0ide4nktrj3agu7ssnq1sk",
+      "originalId": "gcal:do1v0ide4nktrj3agu7ssnq1sk",
+      "title": "Email Geotab",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-15",
+      "eventId": "do1v0ide4nktrj3agu7ssnq1sk",
+      "htmlLink": "https://www.google.com/calendar/event?eid=ZG8xdjBpZGU0bmt0cmozYWd1N3NzbnExc2sgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:atdq0mscjvar1hsfe53h484t5s",
+      "originalId": "gcal:atdq0mscjvar1hsfe53h484t5s",
+      "title": "Shopify Builder",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-16",
+      "eventId": "atdq0mscjvar1hsfe53h484t5s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YXRkcTBtc2NqdmFyMWhzZmU1M2g0ODR0NXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "originalId": "gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "title": "Driving School",
+      "colorKey": "event:3",
+      "firstDate": "2026-12-16",
+      "originalStart": "2026-12-16T16:00:00-05:00",
+      "eventId": "sm3p2gjj0qg4icn9nd92msruek",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c20zcDJnamowcWc0aWNuOW5kOTJtc3J1ZWsgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:0krldu31fu47g06feqev9gphfm_20261216T200000Z",
+      "originalId": "gcal:0krldu31fu47g06feqev9gphfm_20261216T200000Z",
+      "title": "DECA",
+      "colorKey": "event:9",
+      "firstDate": "2026-12-16",
+      "originalStart": "2026-12-16T15:00:00-05:00",
+      "eventId": "0krldu31fu47g06feqev9gphfm_20261216T200000Z",
+      "recurringEventId": "0krldu31fu47g06feqev9gphfm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtybGR1MzFmdTQ3ZzA2ZmVxZXY5Z3BoZm1fMjAyNjEyMTZUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:7jr5gc9rker7dldfq0kh5j42cm_20261217T200000Z",
+      "originalId": "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261217T200000Z",
+      "title": "EASA",
+      "colorKey": "event:9",
+      "firstDate": "2026-12-17",
+      "originalStart": "2026-12-17T15:00:00-05:00",
+      "eventId": "7jr5gc9rker7dldfq0kh5j42cm_20261217T200000Z",
+      "recurringEventId": "7jr5gc9rker7dldfq0kh5j42cm",
+      "htmlLink": "https://www.google.com/calendar/event?eid=N2pyNWdjOXJrZXI3ZGxkZnEwa2g1ajQyY21fMjAyNjEyMTdUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}

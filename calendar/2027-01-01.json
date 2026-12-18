@@ -1,0 +1,17 @@
+{
+  "date": "2027-01-01",
+  "timezone": "America/Toronto",
+  "events": [
+    {
+      "id": "0kohvjcdvpnor37tl85vl3t1uk_20270101T200000Z",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Ethics Bowl",
+      "allDay": false,
+      "start": "2027-01-01T15:00:00-05:00",
+      "end": "2027-01-01T16:00:00-05:00",
+      "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNzAxMDFUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    }
+  ]
+}
