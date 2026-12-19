@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-19",
+  "from": "2026-12-18",
+  "tasks": [
+    {
+      "id": "carry:gcal:atdq0mscjvar1hsfe53h484t5s",
+      "originalId": "gcal:atdq0mscjvar1hsfe53h484t5s",
+      "title": "Shopify Builder",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-16",
+      "eventId": "atdq0mscjvar1hsfe53h484t5s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YXRkcTBtc2NqdmFyMWhzZmU1M2g0ODR0NXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "originalId": "gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "title": "Driving School",
+      "colorKey": "event:3",
+      "firstDate": "2026-12-16",
+      "originalStart": "2026-12-16T16:00:00-05:00",
+      "eventId": "sm3p2gjj0qg4icn9nd92msruek",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c20zcDJnamowcWc0aWNuOW5kOTJtc3J1ZWsgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}

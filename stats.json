@@ -1171,6 +1171,30 @@
           "done": 0
         }
       }
+    },
+    {
+      "date": "2026-12-18",
+      "total": 7,
+      "done": 5,
+      "dismissed": 0,
+      "carriedOut": 2,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 3,
+          "done": 2
+        },
+        "event:3": {
+          "name": "Grape",
+          "total": 1,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 3,
+          "done": 3
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -1271,6 +1295,16 @@
       "colorKey": "event:2",
       "count": 3
     },
+    "gcal:atdq0mscjvar1hsfe53h484t5s": {
+      "title": "Shopify Builder",
+      "colorKey": "event:2",
+      "count": 3
+    },
+    "gcal:sm3p2gjj0qg4icn9nd92msruek": {
+      "title": "Driving School",
+      "colorKey": "event:3",
+      "count": 3
+    },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
       "title": "Physics Unit Test",
       "colorKey": "calendar:diamond.pixals@gmail.com",
@@ -1304,16 +1338,6 @@
     "gcal:73v3q7l3hd5dejhsjaag7j1f0s": {
       "title": "Outreach Meeting",
       "colorKey": "event:2",
-      "count": 2
-    },
-    "gcal:atdq0mscjvar1hsfe53h484t5s": {
-      "title": "Shopify Builder",
-      "colorKey": "event:2",
-      "count": 2
-    },
-    "gcal:sm3p2gjj0qg4icn9nd92msruek": {
-      "title": "Driving School",
-      "colorKey": "event:3",
       "count": 2
     },
     "gcal:0krldu31fu47g06feqev9gphfm_20261216T200000Z": {

@@ -1,5 +1,36 @@
 {
   "date": "2026-12-19",
   "timezone": "America/Toronto",
-  "events": []
+  "events": [
+    {
+      "id": "5kra8kbljfmfjh4q3hglddm1ee",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Incubator Hacks Game Night",
+      "allDay": false,
+      "start": "2026-12-19T08:00:00-05:00",
+      "end": "2026-12-19T09:00:00-05:00",
+      "colorId": "5",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NWtyYThrYmxqZm1mamg0cTNoZ2xkZG0xZWUgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "3qmrpl4gootp3vn969jukm62tr",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Logistics Meeting",
+      "allDay": false,
+      "start": "2026-12-19T14:00:00-05:00",
+      "end": "2026-12-19T15:00:00-05:00",
+      "colorId": "2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=M3FtcnBsNGdvb3RwM3ZuOTY5anVrbTYydHIgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "29g9slrua4k66i7vifnvinsc3g",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Finish Introduction MC Script",
+      "allDay": false,
+      "start": "2026-12-19T15:00:00-05:00",
+      "end": "2026-12-19T16:00:00-05:00",
+      "colorId": "9",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MjlnOXNscnVhNGs2Nmk3dmlmbnZpbnNjM2cgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
 }
