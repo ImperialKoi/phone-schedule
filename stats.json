@@ -1195,6 +1195,35 @@
           "done": 3
         }
       }
+    },
+    {
+      "date": "2026-12-19",
+      "total": 5,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 5,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 2,
+          "done": 0
+        },
+        "event:3": {
+          "name": "Grape",
+          "total": 1,
+          "done": 0
+        },
+        "event:5": {
+          "name": "IncubatorHacks",
+          "total": 1,
+          "done": 0
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 0
+        }
+      }
     }
   ],
   "currentStreak": 0,
@@ -1265,6 +1294,16 @@
       "colorKey": "event:9",
       "count": 4
     },
+    "gcal:atdq0mscjvar1hsfe53h484t5s": {
+      "title": "Shopify Builder",
+      "colorKey": "event:2",
+      "count": 4
+    },
+    "gcal:sm3p2gjj0qg4icn9nd92msruek": {
+      "title": "Driving School",
+      "colorKey": "event:3",
+      "count": 4
+    },
     "gcal:mcq6r1rcr36f27li3iqbt8cmb0": {
       "title": "Reply to ACES, ask for money, we alr have internships",
       "colorKey": "event:2",
@@ -1293,16 +1332,6 @@
     "gcal:do1v0ide4nktrj3agu7ssnq1sk": {
       "title": "Email Geotab",
       "colorKey": "event:2",
-      "count": 3
-    },
-    "gcal:atdq0mscjvar1hsfe53h484t5s": {
-      "title": "Shopify Builder",
-      "colorKey": "event:2",
-      "count": 3
-    },
-    "gcal:sm3p2gjj0qg4icn9nd92msruek": {
-      "title": "Driving School",
-      "colorKey": "event:3",
       "count": 3
     },
     "gcal:2ekrpq93h4mumkcevmge7n39ff": {
@@ -1412,6 +1441,21 @@
     },
     "gcal:7jr5gc9rker7dldfq0kh5j42cm_20261217T200000Z": {
       "title": "EASA",
+      "colorKey": "event:9",
+      "count": 1
+    },
+    "gcal:3qmrpl4gootp3vn969jukm62tr": {
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
+      "count": 1
+    },
+    "gcal:5kra8kbljfmfjh4q3hglddm1ee": {
+      "title": "Incubator Hacks Game Night",
+      "colorKey": "event:5",
+      "count": 1
+    },
+    "gcal:29g9slrua4k66i7vifnvinsc3g": {
+      "title": "Finish Introduction MC Script",
       "colorKey": "event:9",
       "count": 1
     }

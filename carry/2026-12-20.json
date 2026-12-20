@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-20",
+  "from": "2026-12-19",
+  "tasks": [
+    {
+      "id": "carry:gcal:atdq0mscjvar1hsfe53h484t5s",
+      "originalId": "gcal:atdq0mscjvar1hsfe53h484t5s",
+      "title": "Shopify Builder",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-16",
+      "eventId": "atdq0mscjvar1hsfe53h484t5s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YXRkcTBtc2NqdmFyMWhzZmU1M2g0ODR0NXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:3qmrpl4gootp3vn969jukm62tr",
+      "originalId": "gcal:3qmrpl4gootp3vn969jukm62tr",
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-19",
+      "originalStart": "2026-12-19T14:00:00-05:00",
+      "eventId": "3qmrpl4gootp3vn969jukm62tr",
+      "htmlLink": "https://www.google.com/calendar/event?eid=M3FtcnBsNGdvb3RwM3ZuOTY5anVrbTYydHIgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "originalId": "gcal:sm3p2gjj0qg4icn9nd92msruek",
+      "title": "Driving School",
+      "colorKey": "event:3",
+      "firstDate": "2026-12-16",
+      "originalStart": "2026-12-16T16:00:00-05:00",
+      "eventId": "sm3p2gjj0qg4icn9nd92msruek",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c20zcDJnamowcWc0aWNuOW5kOTJtc3J1ZWsgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:5kra8kbljfmfjh4q3hglddm1ee",
+      "originalId": "gcal:5kra8kbljfmfjh4q3hglddm1ee",
+      "title": "Incubator Hacks Game Night",
+      "colorKey": "event:5",
+      "firstDate": "2026-12-19",
+      "originalStart": "2026-12-19T08:00:00-05:00",
+      "eventId": "5kra8kbljfmfjh4q3hglddm1ee",
+      "htmlLink": "https://www.google.com/calendar/event?eid=NWtyYThrYmxqZm1mamg0cTNoZ2xkZG0xZWUgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:29g9slrua4k66i7vifnvinsc3g",
+      "originalId": "gcal:29g9slrua4k66i7vifnvinsc3g",
+      "title": "Finish Introduction MC Script",
+      "colorKey": "event:9",
+      "firstDate": "2026-12-19",
+      "originalStart": "2026-12-19T15:00:00-05:00",
+      "eventId": "29g9slrua4k66i7vifnvinsc3g",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MjlnOXNscnVhNGs2Nmk3dmlmbnZpbnNjM2cgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
