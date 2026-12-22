@@ -1253,6 +1253,14 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-12-21",
+      "total": 0,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {}
     }
   ],
   "currentStreak": 1,
