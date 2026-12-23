@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 const monorepoRoot = path.join(process.cwd(), '..', '..');
 
 const config: NextConfig = {
+  typescript: { tsconfigPath: 'tsconfig.build.json' },
   transpilePackages: ['@reminder/shared'],
   // Native modules used by the wallpaper renderer.
   serverExternalPackages: ['@resvg/resvg-js', 'sharp'],

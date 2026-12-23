@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  // Vercel only installs this app's packages, which don't include vitest. `npm run typecheck` covers the tests.
+  "exclude": ["node_modules", "**/*.test.ts"]
+}
