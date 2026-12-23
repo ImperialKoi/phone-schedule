@@ -4,6 +4,7 @@
  *
  *   npx tsx tools/scenes.ts preview [out.html]          a page that plays every scene
  *   npx tsx tools/scenes.ts thumbs                      regenerates assets/scenes/*.webp
+ *   npx tsx tools/scenes.ts headers                     regenerates assets/headers/*.webp, and the web app's
  *   npx tsx tools/scenes.ts check [--scene id]          compiles every scene, checks the list stays readable
  *   npx tsx tools/scenes.ts shots <dir> [--scene id] [--times 4,12] [--list x.webp --rect l,t,r,b] [--width 1080]
  */
@@ -14,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildPackage, SCENES, type ScenePackage } from '../src/scenes';
+import { colors } from '../src/theme';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -131,6 +133,64 @@ async function thumbs() {
   });
 }
 
+interface Crop {
+  tall: number;
+  x: number;
+  y: number;
+  w: number;
+  /** Darken a daytime scene. */
+  dusk?: boolean;
+}
+
+/**
+ * The part of each scene behind the app's title: how tall it's drawn (the
+ * landscape follows the shape), then the crop's left, top and width.
+ * All in widths of the scene.
+ */
+const HEADER_CROP: Record<string, Crop> = {
+  aurora: { tall: 1.05, x: 0, y: 0, w: 1 },
+  cabin: { tall: 2.22, x: 0, y: 1.85, w: 0.84 },
+  forest: { tall: 2.22, x: 0.1, y: 1.82, w: 0.9, dusk: true },
+  frost: { tall: 2.22, x: 0, y: 1.8, w: 1 },
+  lake: { tall: 0.5, x: 0, y: 0.0, w: 1 },
+};
+
+/** Stills for the app's header. The fade into the app's background is part of the picture, so the phone has nothing to blend. */
+async function headers() {
+  const dir = path.join(here, '../assets/headers');
+  await mkdir(dir, { recursive: true });
+  const night = colors.desk;
+  type Header = { file: string; scene: string; crop?: Crop; W: number; H: number };
+  const wide: Header = { file: '../../web/assets/aurora.webp', scene: 'aurora', crop: { tall: 0.62, x: 0, y: 0, w: 1 }, W: 1600, H: 440 };
+  const all: Header[] = [...SCENES.map((s) => ({ file: `../assets/headers/${s.id}.webp`, scene: s.id, crop: HEADER_CROP[s.id], W: 824, H: 320 })), wide];
+  await withPage(1236, 2747, async (page) => {
+    for (const { file, scene, crop, W, H } of all) {
+      if (!crop) throw new Error(`Add ${scene} to HEADER_CROP`);
+      const s = SCENES.find((x) => x.id === scene)!;
+      const url = await page.run<string>(`
+        const w = ${Math.max(1236, W)}, h = Math.round(w * ${crop.tall});
+        const { c, p } = open_(${JSON.stringify(buildPackage(s))}, w, h);
+        p.draw(9, 9);
+        const t = document.createElement('canvas');
+        t.width = ${W}; t.height = ${H};
+        const x = t.getContext('2d');
+        x.imageSmoothingQuality = 'high';
+        const cw = w * ${crop.w};
+        x.drawImage(c, w * ${crop.x}, w * ${crop.y}, cw, cw * ${H / W}, 0, 0, ${W}, ${H});
+        const fill = (style, mode = 'source-over') => { x.globalCompositeOperation = mode; x.fillStyle = style; x.fillRect(0, 0, ${W}, ${H}); };
+        // The app is dark: a daytime scene gets the light of the same place after sunset.
+        ${crop.dusk ? `fill('#4a628f', 'multiply');` : ''}
+        const fade = (x1, y1, stops) => { const g = x.createLinearGradient(0, 0, x1, y1); for (const [at, a] of stops) g.addColorStop(at, '${night}' + Math.round(a * 255).toString(16).padStart(2, '0')); fill(g); };
+        // Quieter where the title is: on the left on the phone, anywhere on the web.
+        fade(${W}, 0, ${W > 1000 ? '[[0, 0.42], [1, 0.42]]' : '[[0, 0.72], [0.35, 0.5], [0.75, 0]]'});
+        fade(0, ${H}, [[0, 0.1], [0.45, 0.12], [0.8, 0.72], [0.97, 1], [1, 1]]);
+        return t.toDataURL('image/webp', 0.8);`);
+      await writeFile(path.join(here, file), bytes(url));
+      console.log(`${file.slice(3)}: ${(bytes(url).length / 1024).toFixed(1)} KB`);
+    }
+  });
+}
+
 interface Check {
   brightest: number;
   darkest: number;
@@ -241,11 +301,12 @@ async function main() {
   const [command, arg] = positionals;
   if (command === 'preview') await preview(arg ?? 'scenes.html');
   else if (command === 'thumbs') await thumbs();
+  else if (command === 'headers') await headers();
   else if (command === 'check') await check(values.scene);
   else if (command === 'shots' && arg) {
     await shots(arg, { scene: values.scene, times: numbers(values.times), list: values.list, rect: values.rect ? numbers(values.rect) : [0, 0, 1, 1], width: Number(values.width) });
   } else {
-    console.error('Usage: npx tsx tools/scenes.ts preview | thumbs | check | shots <dir>');
+    console.error('Usage: npx tsx tools/scenes.ts preview | thumbs | headers | check | shots <dir>');
     process.exit(1);
   }
 }

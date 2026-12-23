@@ -27,9 +27,9 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-paper p-8 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.06)]">
-        <h1 className="font-hand text-4xl font-bold">Today</h1>
-        <p className="mt-1 font-type text-sm text-ink-soft">Sign in to see your list.</p>
+      <form onSubmit={submit} className="card w-full max-w-sm p-8">
+        <h1 className="text-3xl font-bold tracking-tight">Today</h1>
+        <p className="mt-1 text-sm text-ink-soft">Sign in to see your list.</p>
         <label className="mt-8 block text-sm font-medium" htmlFor="password">
           Password
         </label>
@@ -40,7 +40,7 @@ export default function LoginPage() {
           autoFocus
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-2 w-full rounded-lg border border-line bg-white px-3 py-2.5 outline-none focus:border-ink-soft"
+          className="field mt-2 w-full"
         />
         {error ? (
           <p role="alert" className="mt-3 text-sm text-overdue">
@@ -50,7 +50,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy || !password}
-          className="mt-6 w-full rounded-lg bg-ink py-2.5 font-medium text-paper transition disabled:opacity-40"
+          className="button button-main mt-6 w-full"
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>

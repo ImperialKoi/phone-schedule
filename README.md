@@ -166,7 +166,7 @@ On the app's **Lock screen** tab, pick a scene, tap **Turn on the animation**, a
 The list only shows while the phone is locked, unless you turn on **Show the list on the home screen too**.
 
 **What it costs.**
-- **Storage:** the scenes are drawn by a few KB of code each. There are no videos or image files behind them, only small thumbnails for the picker.
+- **Storage:** the scenes are drawn by a few KB of code each. There are no videos or image files behind them, only small stills: thumbnails for the picker, and one behind the title of the app's tabs.
 - **Battery:** nothing is drawn while the screen is off or an app covers the wallpaper. It moves at 30 frames a second for 20 seconds after the screen comes on, then rests until the next time, or until you tap an empty part of the home screen. In Battery saver it stays still.
 - **Memory:** it runs in its own small process without React Native, draws at 1080 pixels wide, and gives its screen buffers back when it rests.
 
@@ -176,7 +176,10 @@ The list only shows while the phone is locked, unless you turn on **Show the lis
 npx tsx tools/scenes.ts preview scenes.html   # a page that plays every scene
 npx tsx tools/scenes.ts check                 # do they compile, and does the list stay readable
 npx tsx tools/scenes.ts thumbs                # the picker's thumbnails, after changing a scene
+npx tsx tools/scenes.ts headers               # the stills behind the app's titles, and the web app's
 ```
+
+A new scene also needs a line in `src/scenes/thumbnails.ts` and `src/scenes/headers.ts`, and its crop in `HEADER_CROP` in `tools/scenes.ts`.
 
 ## Updating the phone app
 
@@ -187,7 +190,7 @@ npm run update-app                        # asks for a message
 npm run update-app -- -m "Bigger font"
 ```
 
-This typechecks the app, then uploads its JavaScript and images. The phone does the rest by itself: it looks for an update when the app opens, when it comes back to the front, and in the background along with the lock-screen check, and downloads it. The new version takes over the next time the app starts, or when you come back to it after five minutes or more. If you're using the app when an update arrives, a yellow **A new version is ready** banner on Today lets you restart straight away. **Setup → App updates** shows which version is running and has **Check for updates**.
+This typechecks the app, then uploads its JavaScript and images. The phone does the rest by itself: it looks for an update when the app opens, when it comes back to the front, and in the background along with the lock-screen check, and downloads it. The new version takes over the next time the app starts, or when you come back to it after five minutes or more. If you're using the app when an update arrives, an **A new version is ready** banner on Today lets you restart straight away. **Setup → App updates** shows which version is running and has **Check for updates**.
 
 If a new version crashes while starting, the app goes back to the previous one by itself. To take a bad update back for good, run `eas update:rollback` in `apps/mobile`.
 

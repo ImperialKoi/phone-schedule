@@ -1,13 +1,13 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { defaultUpcoming, describeColorKey, type CategorySetting, type Importance, type SettingsPayload, type UpcomingMode } from '@reminder/shared';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getSettings, saveCategories } from '../../src/api';
 import { ImportanceChoice, TypeChoice } from '../../src/components/Choices';
+import { Button, NotConnected, Placeholder, Screen, Toggle } from '../../src/components/ui';
 import { isConfigured, useConfig } from '../../src/config';
-import { card, colors, fonts } from '../../src/theme';
+import { card, colors, input, inputColors, onNight, type } from '../../src/theme';
 import { refreshWallpaper } from '../../src/wallpaper';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -41,12 +41,27 @@ function rowsFrom(payload: SettingsPayload): Row[] {
   }));
 }
 
+/** What's been chosen for a category, for its closed row. */
+function summary(r: Row, name: string): string {
+  return (
+    [
+      r.importance && `${r.importance} importance`,
+      r.ongoing === null ? null : r.ongoing ? 'ongoing' : 'one-off',
+      (r.upcoming ?? defaultUpcoming(name)) === 'once' && 'next one only',
+      !r.onWallpaper && 'not on the lock screen',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'automatic'
+  );
+}
+
 export default function CategoriesScreen() {
   const { config } = useConfig();
   const [data, setData] = useState<SettingsPayload | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
@@ -88,34 +103,9 @@ export default function CategoriesScreen() {
     return () => clearTimeout(t);
   }, [justSaved]);
 
-  if (!config) return <Centered><ActivityIndicator color={colors.ink} /></Centered>;
-  if (!isConfigured(config)) {
-    return (
-      <Centered>
-        <Text style={styles.emptyTitle}>Connect to your list</Text>
-        <Text style={styles.emptyBody}>Enter your server address and device token to get started.</Text>
-        <Pressable style={styles.button} onPress={() => router.navigate('/setup')}>
-          <Text style={styles.buttonText}>Open Setup</Text>
-        </Pressable>
-      </Centered>
-    );
-  }
-  if (!data) {
-    return (
-      <Centered>
-        {error ? (
-          <>
-            <Text style={styles.emptyBody}>{error}</Text>
-            <Pressable style={styles.button} onPress={load}>
-              <Text style={styles.buttonText}>Try again</Text>
-            </Pressable>
-          </>
-        ) : (
-          <ActivityIndicator color={colors.ink} />
-        )}
-      </Centered>
-    );
-  }
+  if (!config) return <Placeholder />;
+  if (!isConfigured(config)) return <NotConnected />;
+  if (!data) return <Placeholder error={error} onRetry={load} />;
 
   const filtered = relevant.size ? rows.filter((r) => relevant.has(r.colorKey) || r.custom.trim()) : rows;
   const visible = showAll ? rows : filtered;
@@ -153,143 +143,130 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Categories</Text>
-        <Text style={styles.note}>Name the Google Calendar colours you use. The order here is the order of the buttons when you add a task.</Text>
+    <Screen
+      title="Categories"
+      after={
+        dirty ? (
+          <View style={styles.saveBar}>
+            <Text style={[type.note, styles.grow]}>Unsaved changes</Text>
+            <Button kind="quiet" label="Discard" onPress={() => setRows(savedRows)} disabled={saving} />
+            <Button label="Save" onPress={save} busy={saving} />
+          </View>
+        ) : justSaved ? (
+          <View style={styles.saveBar} accessibilityLiveRegion="polite">
+            <Text style={styles.saved}>✓ Saved</Text>
+          </View>
+        ) : null
+      }
+    >
+      <Text style={type.note}>Name the Google Calendar colours you use. The order here is the order of the buttons when you add a task.</Text>
 
-        <View style={[card, { paddingVertical: 4 }]}>
-          {visible.map((r, i) => {
-            const name = r.custom.trim() || r.colorName;
-            return (
-              <View key={r.colorKey} style={[styles.row, i > 0 && styles.divider]}>
-                <View style={styles.rowHead}>
-                  <View style={[styles.swatch, { backgroundColor: r.color }]} />
-                  <Text style={styles.colorName} numberOfLines={1}>
-                    {r.colorKey.startsWith('calendar:') ? `Calendar colour · ${r.colorName}` : r.colorName}
+      <View style={[card, styles.list]}>
+        {visible.map((r, i) => {
+          const name = r.custom.trim() || r.colorName;
+          const open = r.colorKey === openKey;
+          return (
+            <View key={r.colorKey} style={i > 0 && styles.divider}>
+              <Pressable
+                onPress={() => setOpenKey(open ? null : r.colorKey)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                style={({ pressed }) => [styles.head, pressed && { opacity: 0.6 }]}
+              >
+                <View style={[styles.swatch, { backgroundColor: onNight(r.color) }]} />
+                <View style={styles.grow}>
+                  <Text style={type.body} numberOfLines={1}>
+                    {name}
                   </Text>
-                  <MoveButton icon="chevron-up" label={`Move ${name} up`} disabled={i === 0} onPress={() => swap(r, visible[i - 1])} />
-                  <MoveButton icon="chevron-down" label={`Move ${name} down`} disabled={i === visible.length - 1} onPress={() => swap(r, visible[i + 1])} />
+                  <Text style={type.note}>{summary(r, name)}</Text>
                 </View>
-                <TextInput
-                  value={r.custom}
-                  onChangeText={(custom) => edit(r, { custom })}
-                  placeholder={r.colorName}
-                  placeholderTextColor={colors.inkFaded}
-                  accessibilityLabel={`Name for ${r.colorName}`}
-                  maxLength={40}
-                  returnKeyType="done"
-                  style={styles.input}
-                />
-                <View style={styles.switchRow}>
-                  <Text style={styles.label}>On the lock screen</Text>
-                  <Switch
-                    value={r.onWallpaper}
-                    onValueChange={(onWallpaper) => edit(r, { onWallpaper })}
-                    accessibilityLabel={`Show ${name} on the lock screen`}
-                  />
-                </View>
-                <View style={styles.switchRow}>
-                  <Text style={styles.label}>Show only the next one</Text>
-                  <Switch
-                    value={(r.upcoming ?? defaultUpcoming(name)) === 'once'}
-                    onValueChange={(once) => edit(r, { upcoming: once ? 'once' : 'normal' })}
-                    accessibilityLabel={`Show only the next ${name} task of each name`}
-                  />
-                </View>
-                <ImportanceChoice value={r.importance} onChange={(importance) => edit(r, { importance })} />
-                <TypeChoice label="Tasks are" value={r.ongoing} onChange={(ongoing) => edit(r, { ongoing })} />
-              </View>
-            );
-          })}
-          {hiddenCount > 0 ? (
-            <Pressable onPress={() => setShowAll(!showAll)} hitSlop={8} style={[styles.toggle, styles.divider]}>
-              <Text style={styles.link}>{showAll ? 'Show only colours in use' : `Show every colour (${hiddenCount} more)`}</Text>
-            </Pressable>
-          ) : null}
-        </View>
+                <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.inkSoft} />
+              </Pressable>
 
-        <Text style={styles.note}>
-          A task&apos;s priority comes from its importance and the time left. Ticking off an ongoing task only clears it for the day, until the
-          day before it&apos;s due. Auto decides from each task&apos;s title and category. To choose for a single task, long-press it on the Today
-          tab.
-          {'\n\n'}&quot;Show only the next one&quot; lists tasks with the same name once, for weekly things like clubs.
-        </Text>
-      </ScrollView>
-
-      {dirty ? (
-        <View style={styles.saveBar}>
-          <Text style={[styles.note, { flex: 1 }]}>Unsaved changes</Text>
-          <Pressable onPress={() => setRows(savedRows)} disabled={saving} hitSlop={8}>
-            <Text style={styles.link}>Discard</Text>
-          </Pressable>
-          <Pressable style={[styles.button, saving && { opacity: 0.5 }]} onPress={save} disabled={saving}>
-            {saving ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.buttonText}>Save</Text>}
-          </Pressable>
-        </View>
-      ) : justSaved ? (
-        <View style={styles.saveBar}>
-          <Text style={[styles.note, { paddingVertical: 11 }]}>✓ Saved</Text>
-        </View>
+              {open ? (
+                <View style={styles.settings}>
+                  <View>
+                    <Text style={type.note}>
+                      {r.colorKey.startsWith('calendar:') ? `Name for the calendar “${r.colorName}”` : `Name for ${r.colorName}`}
+                    </Text>
+                    <TextInput
+                      value={r.custom}
+                      onChangeText={(custom) => edit(r, { custom })}
+                      placeholder={r.colorName}
+                      {...inputColors}
+                      accessibilityLabel={`Name for ${r.colorName}`}
+                      maxLength={40}
+                      returnKeyType="done"
+                      style={styles.input}
+                    />
+                  </View>
+                  <View style={styles.switchRow}>
+                    <Text style={[type.body, styles.grow]}>On the lock screen</Text>
+                    <Toggle
+                      value={r.onWallpaper}
+                      onValueChange={(onWallpaper) => edit(r, { onWallpaper })}
+                      accessibilityLabel={`Show ${name} on the lock screen`}
+                    />
+                  </View>
+                  <View style={styles.switchRow}>
+                    <Text style={[type.body, styles.grow]}>Show only the next one</Text>
+                    <Toggle
+                      value={(r.upcoming ?? defaultUpcoming(name)) === 'once'}
+                      onValueChange={(once) => edit(r, { upcoming: once ? 'once' : 'normal' })}
+                      accessibilityLabel={`Show only the next ${name} task of each name`}
+                    />
+                  </View>
+                  <ImportanceChoice value={r.importance} onChange={(importance) => edit(r, { importance })} />
+                  <TypeChoice label="Tasks are" value={r.ongoing} onChange={(ongoing) => edit(r, { ongoing })} />
+                  <View style={styles.switchRow}>
+                    <Button small kind="quiet" label="Move up" accessibilityLabel={`Move ${name} up`} disabled={i === 0} onPress={() => swap(r, visible[i - 1])} style={styles.grow} />
+                    <Button
+                      small
+                      kind="quiet"
+                      label="Move down"
+                      accessibilityLabel={`Move ${name} down`}
+                      disabled={i === visible.length - 1}
+                      onPress={() => swap(r, visible[i + 1])}
+                      style={styles.grow}
+                    />
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+      {hiddenCount > 0 ? (
+        <Button small kind="quiet" label={showAll ? 'Show only colours in use' : `Show every colour (${hiddenCount} more)`} onPress={() => setShowAll(!showAll)} />
       ) : null}
-    </SafeAreaView>
-  );
-}
 
-function MoveButton({ icon, label, disabled, onPress }: { icon: 'chevron-up' | 'chevron-down'; label: string; disabled: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} disabled={disabled} hitSlop={4} accessibilityLabel={label} style={styles.move}>
-      <Ionicons name={icon} size={18} color={disabled ? colors.line : colors.inkSoft} />
-    </Pressable>
-  );
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <SafeAreaView style={[styles.screen, styles.centered]}>
-      <View style={{ alignItems: 'center', gap: 12, paddingHorizontal: 32 }}>{children}</View>
-    </SafeAreaView>
+      <Text style={type.note}>
+        A task&apos;s priority comes from its importance and the time left. Ticking off an ongoing task only clears it for the day, until the day
+        before it&apos;s due. Automatic decides from each task&apos;s title and category. To choose for a single task, hold it on the Today tab.
+        {'\n\n'}&quot;Show only the next one&quot; lists tasks with the same name once, for weekly things like clubs.
+      </Text>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.desk },
-  centered: { alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontFamily: fonts.handBold, fontSize: 40, lineHeight: 50, color: colors.ink },
-  note: { fontSize: 13, color: colors.inkSoft, lineHeight: 18 },
-  row: { paddingVertical: 12, gap: 8 },
+  grow: { flex: 1 },
+  list: { paddingVertical: 2 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  swatch: { width: 16, height: 16, borderRadius: 4 },
-  colorName: { flex: 1, fontFamily: fonts.type, fontSize: 13, color: colors.inkSoft },
-  move: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.desk },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft },
-  toggle: { paddingVertical: 12 },
-  link: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  swatch: { width: 14, height: 14, borderRadius: 7 },
+  settings: { gap: 10, paddingBottom: 14 },
+  input: { ...input, marginTop: 5 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   saveBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     backgroundColor: colors.paper,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
   },
-  emptyTitle: { fontFamily: fonts.handBold, fontSize: 28, color: colors.ink },
-  emptyBody: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
-  button: { backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 11 },
-  buttonText: { color: colors.paper, fontWeight: '600' },
+  saved: { ...type.body, fontWeight: '600', lineHeight: 44, color: colors.done },
 });

@@ -10,9 +10,10 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, fonts } from '../theme';
+import { colors, type } from '../theme';
 
-const CONFETTI = ['#7986CB', '#33B679', '#F6BF26', '#E67C73', '#039BE5', '#8E24AA'];
+/** Snow, lit by the aurora and the cabin's windows. */
+const SNOW = [colors.ink, colors.inkSoft, colors.ink, colors.done, colors.ink, colors.now];
 
 function Piece({ index }: { index: number }) {
   const angle = useMemo(() => (index / 28) * Math.PI * 2 + Math.random() * 0.4, [index]);
@@ -27,10 +28,9 @@ function Piece({ index }: { index: number }) {
       { translateX: Math.cos(angle) * distance * progress.value },
       // Drifts down as it flies out.
       { translateY: Math.sin(angle) * distance * progress.value + 90 * progress.value * progress.value },
-      { rotate: `${progress.value * 540}deg` },
     ],
   }));
-  return <Animated.View style={[styles.piece, { backgroundColor: CONFETTI[index % CONFETTI.length] }, style]} />;
+  return <Animated.View style={[styles.piece, { backgroundColor: SNOW[index % SNOW.length] }, style]} />;
 }
 
 /** The "all done" moment, for a day with nothing left that's due. */
@@ -58,27 +58,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(241, 238, 230, 0.88)',
+    backgroundColor: 'rgba(8, 15, 30, 0.88)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
   },
   burst: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  piece: { position: 'absolute', width: 9, height: 14, borderRadius: 2 },
-  card: {
-    maxWidth: '86%',
-    backgroundColor: colors.paper,
-    borderRadius: 22,
-    paddingVertical: 28,
-    paddingHorizontal: 36,
-    alignItems: 'center',
-    transform: [{ rotate: '-1.5deg' }],
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
-    elevation: 6,
-  },
-  title: { fontFamily: fonts.handBold, fontSize: 46, color: colors.done },
-  body: { fontFamily: fonts.hand, fontSize: 18, color: colors.ink, marginTop: 4, textAlign: 'center' },
-  streak: { fontFamily: fonts.type, fontSize: 14, color: colors.inkSoft, marginTop: 10 },
+  piece: { position: 'absolute', width: 9, height: 9, borderRadius: 5 },
+  card: { maxWidth: '86%', backgroundColor: colors.paper, borderRadius: 20, paddingVertical: 26, paddingHorizontal: 34, alignItems: 'center' },
+  title: { ...type.title, fontSize: 34, lineHeight: 42, color: colors.done },
+  body: { ...type.body, marginTop: 2, textAlign: 'center' },
+  streak: { ...type.note, marginTop: 8 },
 });

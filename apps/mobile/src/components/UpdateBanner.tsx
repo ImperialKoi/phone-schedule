@@ -1,6 +1,6 @@
 import { useUpdates } from 'expo-updates';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fonts } from '../theme';
+import { colors, type } from '../theme';
 import { restartIntoUpdate } from '../updates';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -26,11 +26,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.highlight,
-    borderRadius: 14,
+    backgroundColor: colors.field,
+    borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
   },
-  text: { fontFamily: fonts.handBold, fontSize: 18, color: colors.ink },
-  link: { fontFamily: fonts.type, fontSize: 12, color: colors.ink, textDecorationLine: 'underline' },
+  text: type.body,
+  link: { ...type.body, fontWeight: '600', color: colors.now },
 });

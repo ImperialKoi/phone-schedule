@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WallpaperModel } from './model';
-import { NIGHT, PAPER } from './palette';
+import { DAY, NIGHT, PAPER } from './palette';
 import { wallpaperEtag } from './render';
 
 const model = { width: 1080, height: 2400, weekday: 'Saturday', background: 'paper', panel: false } as WallpaperModel;
@@ -27,6 +27,7 @@ describe('palettes', () => {
     for (const hex of ['#3f51b5', '#8E24AA', '#000000', '#ffffff']) {
       expect(NIGHT.tint(hex)).toMatch(/^#[0-9a-f]{6}$/i);
       expect(PAPER.tint(hex)).toBe(hex);
+      expect(DAY.heading!(hex)).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
 });

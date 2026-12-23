@@ -38,7 +38,7 @@ export function SyncBar({ onSynced }: { onSynced: () => void }) {
 
   if (!data) return null;
   if (!data.configured) {
-    return <p className="font-type text-xs text-ink-faded">Calendar sync runs on GitHub Actions (not connected in development).</p>;
+    return <p className="text-sm text-ink-faded">Calendar sync runs on GitHub Actions (not connected in development).</p>;
   }
 
   async function syncNow() {
@@ -57,7 +57,7 @@ export function SyncBar({ onSynced }: { onSynced: () => void }) {
   return (
     <div className="space-y-2">
       {failed ? (
-        <div role="alert" className="rounded-lg border border-overdue/30 bg-overdue/5 px-3 py-2 text-sm text-overdue">
+        <div role="alert" className="rounded-xl bg-overdue/10 px-3 py-2 text-sm text-overdue">
           The last calendar sync failed.{' '}
           {data.url ? (
             <a href={data.url} target="_blank" rel="noreferrer" className="underline">
@@ -66,13 +66,13 @@ export function SyncBar({ onSynced }: { onSynced: () => void }) {
           ) : null}
         </div>
       ) : null}
-      <div className="flex items-center gap-2 font-type text-xs text-ink-soft">
+      <div className="flex items-center gap-2 text-sm text-ink-soft">
         <span>{busy ? 'Syncing with Google Calendar…' : `Synced ${ago(data.updatedAt)}`}</span>
         <button
           type="button"
           onClick={syncNow}
           disabled={busy}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-line/70 disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-ink hover:bg-ink/10 disabled:opacity-50"
         >
           <SyncIcon className={`size-3.5 ${busy ? 'animate-spin' : ''}`} />
           Sync now

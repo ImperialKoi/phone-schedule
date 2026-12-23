@@ -1,6 +1,6 @@
 import type { Importance } from '@reminder/shared';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts } from '../theme';
+import { Text, View } from 'react-native';
+import { type } from '../theme';
 import { Segmented } from './Segmented';
 
 const IMPORTANCE = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
@@ -10,7 +10,7 @@ const TYPE = { auto: 'Auto', ongoing: 'Ongoing', once: 'One-off' };
 export function ImportanceChoice({ value, onChange }: { value: Importance | null; onChange: (value: Importance | null) => void }) {
   return (
     <View>
-      <Text style={styles.label}>Importance</Text>
+      <Text style={type.note}>Importance</Text>
       <Segmented
         options={['auto', 'high', 'medium', 'low'] as const}
         value={value ?? 'auto'}
@@ -25,7 +25,7 @@ export function ImportanceChoice({ value, onChange }: { value: Importance | null
 export function TypeChoice({ label, value, onChange }: { label: string; value: boolean | null; onChange: (ongoing: boolean | null) => void }) {
   return (
     <View>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={type.note}>{label}</Text>
       <Segmented
         options={['auto', 'ongoing', 'once'] as const}
         value={value === null ? 'auto' : value ? 'ongoing' : 'once'}
@@ -35,7 +35,3 @@ export function TypeChoice({ label, value, onChange }: { label: string; value: b
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft },
-});

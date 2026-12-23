@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { loadBackground } from '../background';
 import { WallpaperLayout } from './layout';
 import { RENDERER_VERSION, type WallpaperModel } from './model';
-import { NIGHT, PAPER, type Palette } from './palette';
+import { DAY, NIGHT, PAPER, type Palette } from './palette';
 
 const ASSETS = path.join(process.cwd(), 'assets');
 
@@ -19,6 +19,9 @@ function loadFonts() {
       [
         ['Kalam', 'Kalam-Regular.ttf', 400],
         ['Kalam', 'Kalam-Bold.ttf', 700],
+        ['Inter', 'Inter-Regular.woff', 400],
+        ['Inter', 'Inter-Bold.woff', 700],
+        // Last, because its box is the one drawn for characters that none of them have.
         ['Courier Prime', 'CourierPrime-Regular.ttf', 400],
         ['Courier Prime', 'CourierPrime-Bold.ttf', 700],
       ] as const
@@ -58,7 +61,7 @@ function background(source: string, width: number, height: number): Promise<Buff
 export type OverlayTone = 'dark' | 'light';
 
 /** Bump when only the overlay's look changes. */
-const OVERLAY_VERSION = 1;
+const OVERLAY_VERSION = 2;
 
 export function wallpaperEtag(model: WallpaperModel, overlay?: OverlayTone): string {
   // An overlay has no background of its own, so a new upload doesn't change it.
@@ -100,7 +103,7 @@ export interface Overlay {
  * scene. Cropped, because the phone keeps it in memory uncompressed.
  */
 export async function renderOverlay(model: WallpaperModel, tone: OverlayTone): Promise<Overlay> {
-  const list = await renderList(model, tone === 'dark' ? NIGHT : PAPER);
+  const list = await renderList(model, tone === 'dark' ? NIGHT : DAY);
   const { data, info } = await sharp(list)
     .trim({ background: '#00000000', threshold: 1 })
     .webp({ lossless: true, effort: 4 })

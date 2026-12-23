@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts } from '../theme';
+import { colors } from '../theme';
 
 export function Segmented<T extends string | number>({
   options,
@@ -13,19 +13,30 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View style={styles.segmented}>
-      {options.map((o) => (
-        <Pressable key={String(o)} onPress={() => onChange(o)} style={[styles.segment, o === value && styles.segmentActive]}>
-          <Text style={[styles.segmentText, o === value && { color: colors.paper }]}>{format(o)}</Text>
-        </Pressable>
-      ))}
+    <View style={styles.segmented} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const selected = o === value;
+        return (
+          <Pressable
+            key={String(o)}
+            onPress={() => onChange(o)}
+            hitSlop={{ top: 6, bottom: 6 }}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            style={[styles.segment, selected && styles.selected]}
+          >
+            <Text style={[styles.text, selected && styles.selectedText]}>{format(o)}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  segmented: { flexDirection: 'row', backgroundColor: colors.desk, borderRadius: 999, padding: 3, marginTop: 6 },
-  segment: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
-  segmentActive: { backgroundColor: colors.ink },
-  segmentText: { fontFamily: fonts.type, fontSize: 13, color: colors.ink },
+  segmented: { flexDirection: 'row', backgroundColor: colors.field, borderRadius: 12, padding: 3, marginTop: 5 },
+  segment: { flex: 1, paddingVertical: 7, borderRadius: 9, alignItems: 'center' },
+  selected: { backgroundColor: colors.chosen },
+  text: { fontSize: 14, lineHeight: 19, color: colors.inkSoft },
+  selectedText: { color: colors.ink, fontWeight: '600' },
 });

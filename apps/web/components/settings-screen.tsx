@@ -6,6 +6,7 @@ import { defaultUpcoming, type CategorySetting, type Importance, type Settings, 
 import { api, fetcher } from '@/lib/client';
 import { fitToPhone } from '@/lib/image';
 import type { CategoryOption, SettingsPayload } from '@/lib/types';
+import { onNight } from './night';
 
 const NOT_TASKS = /#(holiday|contacts|weeknum)@group\.v\.calendar\.google\.com$/;
 
@@ -33,6 +34,8 @@ function rowsFrom(payload: SettingsPayload): Row[] {
 
 export function SettingsScreen() {
   const { data, mutate } = useSWR<SettingsPayload>('/api/settings', fetcher, { revalidateOnFocus: false });
+  /** What the draft was made from. */
+  const [base, setBase] = useState<SettingsPayload | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -40,12 +43,21 @@ export function SettingsScreen() {
   const [uploading, setUploading] = useState(false);
   const [backgroundError, setBackgroundError] = useState('');
 
+  const dirty = base !== null && JSON.stringify([draft, rows]) !== JSON.stringify([base.settings, rowsFrom(base)]);
+
+  // Changes made elsewhere, such as on the phone, show here too, but never over unsaved ones.
   useEffect(() => {
-    if (data && !draft) {
-      setDraft(structuredClone(data.settings));
-      setRows(rowsFrom(data));
-    }
-  }, [data, draft]);
+    if (!data || data === base || dirty) return;
+    setBase(data);
+    setDraft(structuredClone(data.settings));
+    setRows(rowsFrom(data));
+  }, [data, base, dirty]);
+
+  useEffect(() => {
+    if (status !== 'Saved') return;
+    const t = setTimeout(() => setStatus(''), 3000);
+    return () => clearTimeout(t);
+  }, [status]);
 
   // Live preview of the lock screen with the unsaved wallpaper options.
   const [previewUrl, setPreviewUrl] = useState('');
@@ -79,14 +91,19 @@ export function SettingsScreen() {
     const next = structuredClone(draft);
     change(next);
     setDraft(next);
+    setStatus('');
   };
-  const update = (row: Row, change: Partial<Row>) => setRows(rows.map((r) => (r === row ? { ...r, ...change } : r)));
+  const update = (row: Row, change: Partial<Row>) => {
+    setRows(rows.map((r) => (r === row ? { ...r, ...change } : r)));
+    setStatus('');
+  };
   const move = (i: number, by: number) => {
     const next = [...rows];
     const j = i + by;
     if (j < 0 || j >= next.length) return;
     [next[i], next[j]] = [next[j]!, next[i]!];
     setRows(next);
+    setStatus('');
   };
 
   async function save() {
@@ -110,6 +127,7 @@ export function SettingsScreen() {
       };
       const res = await api<SettingsPayload>('/api/settings', { method: 'PUT', json });
       await mutate(res, { revalidate: false });
+      setBase(res);
       // Unless they were changed again while saving.
       setDraft((d) => (d === draft ? structuredClone(res.settings) : d));
       setRows((r) => (r === rows ? rowsFrom(res) : r));
@@ -118,6 +136,14 @@ export function SettingsScreen() {
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Could not save');
     }
+  }
+
+  /** The server already has the new background, so it doesn't count as unsaved. */
+  function showBackground(background: Settings['wallpaper']['background']) {
+    const change = (s: Settings): Settings => ({ ...s, wallpaper: { ...s.wallpaper, background } });
+    setDraft((d) => d && change(d));
+    setBase((b) => b && { ...b, settings: change(b.settings) });
+    mutate((d) => d && { ...d, settings: change(d.settings) }, { revalidate: false });
   }
 
   /** Uploads take effect straight away; they don't wait for "Save settings". */
@@ -139,8 +165,7 @@ export function SettingsScreen() {
       }
       const body = (await res.json().catch(() => ({}))) as { background?: Settings['wallpaper']['background']; error?: string };
       if (!res.ok || !body.background) throw new Error(body.error ?? `Upload failed (${res.status})`);
-      set((s) => (s.wallpaper.background = body.background));
-      mutate();
+      showBackground(body.background);
     } catch (err) {
       setBackgroundError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
@@ -152,8 +177,7 @@ export function SettingsScreen() {
     setBackgroundError('');
     try {
       await api('/api/background', { method: 'DELETE' });
-      set((s) => delete s.wallpaper.background);
-      mutate();
+      showBackground(undefined);
     } catch (err) {
       setBackgroundError(err instanceof Error ? err.message : 'Could not switch back to the paper');
     }
@@ -164,34 +188,41 @@ export function SettingsScreen() {
 
   return (
     <main className="space-y-6">
-      <h1 className="font-hand text-5xl font-bold">Settings</h1>
+      <h1 className="text-4xl font-bold tracking-tight">Settings</h1>
 
       <Card
         title="Categories"
-        subtitle={
-          'Name the Google Calendar colours you use. A task’s priority comes from its importance and the time left. Ticking off an ongoing task clears it for the day, until the day before it’s due; a one-off is finished. “Auto” works both out from each task’s name. “Next only” lists just the next of each repeating name, for weekly things like clubs. The order here is the order in the category pickers.'
-        }
+        subtitle="Name the Google Calendar colours you use. The order here is the order in the category pickers."
       >
+        <details className="mb-3 text-xs text-ink-soft">
+          <summary className="font-medium text-ink">What the options do</summary>
+          <ul className="mt-1 list-disc pl-4">
+            <li>A task’s priority comes from its importance and the time left.</li>
+            <li>Ticking off an ongoing task clears it for the day, until the day before it’s due. A one-off is finished.</li>
+            <li>“Auto” works both out from each task’s name.</li>
+            <li>“Next only” lists just the next of each repeating name, for weekly things like clubs.</li>
+          </ul>
+        </details>
         <ul className="divide-y divide-line">
           {visibleRows.map((r) => {
             const i = rows.indexOf(r);
             return (
               <li key={r.colorKey} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
-                <span className="size-4 shrink-0 rounded" style={{ background: r.color }} />
+                <span className="size-3.5 shrink-0 rounded-full" style={{ background: onNight(r.color) }} />
                 <input
                   value={r.custom}
                   placeholder={r.name}
                   aria-label={`Name for ${r.name}`}
                   onChange={(e) => update(r, { custom: e.target.value })}
-                  className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 hover:border-line focus:border-ink-soft focus:bg-white"
+                  className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1 font-medium placeholder:font-normal placeholder:text-ink-soft hover:bg-field focus:bg-field"
                 />
-                <div className="order-last flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 font-type text-xs text-ink-soft sm:gap-x-4 sm:pl-8">
+                <div className="order-last flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft sm:gap-x-4 sm:pl-7.5">
                   <label className="flex items-center gap-1.5" title="How much its tasks matter, whatever their deadline">
                     importance
                     <select
                       value={r.importance ?? ''}
                       onChange={(e) => update(r, { importance: (e.target.value || null) as Importance | null })}
-                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink"
+                      className="rounded-lg bg-field px-1.5 py-0.5 text-ink"
                     >
                       <option value="">auto</option>
                       <option value="high">high</option>
@@ -204,7 +235,7 @@ export function SettingsScreen() {
                     <select
                       value={r.ongoing === null ? '' : String(r.ongoing)}
                       onChange={(e) => update(r, { ongoing: e.target.value ? e.target.value === 'true' : null })}
-                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink"
+                      className="rounded-lg bg-field px-1.5 py-0.5 text-ink"
                     >
                       <option value="">auto</option>
                       <option value="true">ongoing</option>
@@ -220,17 +251,17 @@ export function SettingsScreen() {
                     lock screen
                   </label>
                 </div>
-                <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="rounded px-1.5 text-ink-soft hover:bg-line/60">
+                <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="size-8 rounded-lg text-ink-soft hover:bg-field hover:text-ink">
                   ↑
                 </button>
-                <button type="button" aria-label="Move down" onClick={() => move(i, 1)} className="rounded px-1.5 text-ink-soft hover:bg-line/60">
+                <button type="button" aria-label="Move down" onClick={() => move(i, 1)} className="size-8 rounded-lg text-ink-soft hover:bg-field hover:text-ink">
                   ↓
                 </button>
               </li>
             );
           })}
         </ul>
-        <button type="button" onClick={() => setShowAll(!showAll)} className="mt-2 font-type text-xs text-ink-soft underline">
+        <button type="button" onClick={() => setShowAll(!showAll)} className="mt-2 text-xs text-ink-soft underline">
           {showAll ? 'Show only colours in use' : 'Show every colour'}
         </button>
       </Card>
@@ -245,7 +276,7 @@ export function SettingsScreen() {
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <label
-                  className={`cursor-pointer rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-paper focus-within:ring-2 focus-within:ring-ink-soft ${uploading ? 'pointer-events-none opacity-50' : ''}`}
+                  className={`button cursor-pointer text-sm focus-within:ring-2 focus-within:ring-done ${uploading ? 'pointer-events-none opacity-50' : ''}`}
                 >
                   {uploading ? 'Uploading…' : w.background ? 'Replace image' : 'Upload image'}
                   <input
@@ -261,7 +292,7 @@ export function SettingsScreen() {
                   />
                 </label>
                 {w.background ? (
-                  <button type="button" onClick={usePaper} disabled={uploading} className="rounded-lg px-3 py-1.5 text-sm text-ink-soft hover:bg-line/60">
+                  <button type="button" onClick={usePaper} disabled={uploading} className="rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-field hover:text-ink">
                     Use the paper
                   </button>
                 ) : null}
@@ -295,14 +326,14 @@ export function SettingsScreen() {
               </div>
             </fieldset>
           </div>
-          <div className="relative mx-auto w-[180px] overflow-hidden rounded-[26px] border-[6px] border-ink shadow-lg" style={{ aspectRatio: '9 / 20' }}>
+          <div className="relative mx-auto w-[180px] overflow-hidden rounded-[26px] border-[6px] border-line" style={{ aspectRatio: '9 / 20' }}>
             {previewUrl ? <img src={previewUrl} alt="Lock screen preview" className="size-full object-cover" /> : null}
             {/* Where the HyperOS clock sits, to check nothing hides behind it. */}
-            <div className="pointer-events-none absolute inset-x-0 top-[9%] text-center font-semibold text-ink/25" style={{ fontSize: 34 }}>
+            <div className="pointer-events-none absolute inset-x-0 top-[9%] text-center font-semibold text-desk/25" style={{ fontSize: 34 }}>
               9:41
             </div>
-            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-overdue/40" style={{ top: `${w.safeTop * 100}%` }} />
-            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-overdue/40" style={{ top: `${(1 - w.safeBottom) * 100}%` }} />
+            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-red-700/50" style={{ top: `${w.safeTop * 100}%` }} />
+            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-red-700/50" style={{ top: `${(1 - w.safeBottom) * 100}%` }} />
           </div>
         </div>
         <p className="mt-3 text-xs text-ink-soft">Changes to categories show in the preview after you save.</p>
@@ -328,25 +359,25 @@ export function SettingsScreen() {
                       })
                     }
                   />
-                  <span className="size-3 shrink-0 rounded-sm" style={{ background: c.color }} />
+                  <span className="size-3 shrink-0 rounded-full" style={{ background: onNight(c.color) }} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{c.name}</span>
-                    {skipped ? <span className="block font-type text-xs text-ink-faded">Holidays and birthdays are skipped</span> : null}
-                    {!skipped && hidden ? <span className="block font-type text-xs text-ink-faded">Hidden in Google Calendar</span> : null}
+                    {skipped ? <span className="block text-ink-faded">Holidays and birthdays are skipped</span> : null}
+                    {!skipped && hidden ? <span className="block text-ink-faded">Hidden in Google Calendar</span> : null}
                   </span>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink-soft">Your calendars appear here after the first sync.</p>
+          <p className="text-xs text-ink-soft">Your calendars appear here after the first sync.</p>
         )}
         <label className="mt-4 block text-sm">
           New tasks go to
           <select
             value={draft.calendars.writeTo ?? ''}
             onChange={(e) => set((s) => (s.calendars.writeTo = e.target.value || undefined))}
-            className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2"
+            className="field mt-1 block w-full"
           >
             <option value="">Primary calendar</option>
             {writable.map((c) => (
@@ -362,7 +393,7 @@ export function SettingsScreen() {
             value={draft.timezone ?? ''}
             placeholder={data.timezone}
             onChange={(e) => set((s) => (s.timezone = e.target.value.trim() || undefined))}
-            className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2"
+            className="field mt-1 block w-full"
           />
           <span className="text-xs text-ink-soft">Leave empty to use your primary calendar&apos;s time zone.</span>
         </label>
@@ -372,7 +403,7 @@ export function SettingsScreen() {
         <dl className="space-y-2 text-sm">
           <div>
             <dt className="text-ink-soft">Server URL</dt>
-            <dd className="font-type">{typeof window === 'undefined' ? '' : window.location.origin}</dd>
+            <dd>{typeof window === 'undefined' ? '' : window.location.origin}</dd>
           </div>
           <div>
             <dt className="text-ink-soft">Device token</dt>
@@ -381,20 +412,26 @@ export function SettingsScreen() {
         </dl>
       </Card>
 
-      <div className="sticky bottom-4 flex items-center justify-end gap-3">
-        {status ? <span className="font-type text-xs text-ink-soft">{status}</span> : null}
-        <button type="button" onClick={save} className="rounded-full bg-ink px-6 py-2.5 font-medium text-paper shadow-lg">
-          Save settings
-        </button>
-      </div>
+      {dirty || status ? (
+        <div className="fixed inset-x-0 bottom-4 z-30 mx-auto flex w-[min(40rem,calc(100vw-2rem))] items-center gap-3 rounded-2xl bg-field p-2 pl-4">
+          <span role="status" className="flex-1 text-sm">
+            {status && !(dirty && status === 'Saved') ? status : 'Unsaved changes'}
+          </span>
+          {dirty ? (
+            <button type="button" onClick={save} className="button button-main">
+              Save settings
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </main>
   );
 }
 
 function Card({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-      <h2 className="font-hand text-2xl font-bold">{title}</h2>
+    <section className="card p-5">
+      <h2 className="text-lg font-semibold">{title}</h2>
       <p className="mb-4 text-xs text-ink-soft">{subtitle}</p>
       {children}
     </section>
@@ -406,9 +443,9 @@ function Slider(p: { label: string; value: number; min: number; max: number; ste
     <label className="block text-sm">
       <span className="flex justify-between">
         {p.label}
-        <span className="font-type text-xs text-ink-soft">{p.format(p.value)}</span>
+        <span className="text-ink-soft tabular-nums">{p.format(p.value)}</span>
       </span>
-      <input type="range" min={p.min} max={p.max} step={p.step} value={p.value} onChange={(e) => p.onChange(Number(e.target.value))} className="mt-1 w-full accent-ink" />
+      <input type="range" min={p.min} max={p.max} step={p.step} value={p.value} onChange={(e) => p.onChange(Number(e.target.value))} className="mt-1 w-full" />
     </label>
   );
 }

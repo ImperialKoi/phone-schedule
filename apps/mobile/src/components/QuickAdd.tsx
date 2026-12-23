@@ -2,10 +2,11 @@ import type { CategoryOption, Importance } from '@reminder/shared';
 import { monthDay, shortWeekday } from '@reminder/shared';
 import { defaultEnd, parseQuickAdd } from '@reminder/shared/quick-add';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NewTask } from '../api';
-import { card, colors, fonts } from '../theme';
+import { card, colors, input, inputColors, onNight, type } from '../theme';
 import { ImportanceChoice } from './Choices';
+import { Button } from './ui';
 
 interface Props {
   today: string;
@@ -26,6 +27,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Importance | null>(null);
   const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   const parsed = useMemo(
     () => (text.trim() ? parseQuickAdd(text, { now: new Date(), timezone, categories }) : null),
@@ -52,21 +54,24 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
     }
   }
 
+  const adding = focused || Boolean(text);
+
   return (
-    <View style={styles.card}>
+    <View style={adding && styles.adding}>
       <View style={styles.inputRow}>
         <TextInput
           value={text}
           onChangeText={setText}
           onSubmitEditing={submit}
-          placeholder='Add a task: "essay fri !high"'
-          placeholderTextColor={colors.inkFaded}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder='Add a task, like "essay fri !high"'
+          {...inputColors}
+          accessibilityLabel="New task"
           returnKeyType="done"
           style={styles.input}
         />
-        <Pressable onPress={submit} disabled={!parsed?.title || busy} style={[styles.add, (!parsed?.title || busy) && { opacity: 0.4 }]}>
-          {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.addText}>Add</Text>}
-        </Pressable>
+        {text ? <Button label="Add" onPress={submit} busy={busy} disabled={!parsed?.title} style={styles.add} /> : null}
       </View>
       {parsed?.title ? (
         <>
@@ -85,54 +90,52 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
           <ImportanceChoice value={importance} onChange={setChosen} />
         </>
       ) : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {categories.map((c) => {
-          const active = c.colorKey === colorKey;
-          return (
-            <Pressable
-              key={c.colorKey}
-              onPress={() => setPicked(c.colorKey)}
-              disabled={Boolean(parsed?.colorKey)}
-              style={[styles.chip, active && { backgroundColor: `${c.color}33`, borderColor: c.color }]}
-            >
-              <View style={[styles.dot, { backgroundColor: c.color }]} />
-              <Text style={styles.chipText}>{c.name}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {/* Only while adding: the rest of the time it's room for the list. */}
+      {adding ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.chipScroller} contentContainerStyle={styles.chips}>
+          {categories.map((c) => {
+            const selected = c.colorKey === colorKey;
+            const color = onNight(c.color);
+            return (
+              <Pressable
+                key={c.colorKey}
+                onPress={() => setPicked(c.colorKey)}
+                disabled={Boolean(parsed?.colorKey)}
+                hitSlop={{ top: 6, bottom: 6 }}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={[styles.chip, selected && { backgroundColor: `${color}33`, borderColor: color }]}
+              >
+                <View style={[styles.dot, { backgroundColor: color }]} />
+                <Text style={styles.chipText}>{c.name}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { ...card, padding: 12, gap: 8 },
-  inputRow: { flexDirection: 'row', gap: 8 },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  add: { backgroundColor: colors.ink, borderRadius: 10, paddingHorizontal: 16, justifyContent: 'center' },
-  addText: { color: colors.paper, fontWeight: '600', fontSize: 16 },
-  preview: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft },
-  chips: { gap: 6 },
+  adding: { ...card, paddingHorizontal: 6, paddingVertical: 6, gap: 8 },
+  inputRow: { flexDirection: 'row', gap: 6 },
+  input: { ...input, flex: 1, minHeight: 44 },
+  add: { paddingHorizontal: 20 },
+  preview: type.note,
+  // Room to tap above and below them, which has to be inside the scroller.
+  chipScroller: { marginVertical: -6 },
+  chips: { gap: 6, paddingVertical: 6 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 999,
+    borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  chipText: { fontFamily: fonts.type, fontSize: 12, color: colors.ink },
+  chipText: { fontSize: 13, lineHeight: 18, color: colors.ink },
 });

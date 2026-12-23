@@ -16,17 +16,18 @@ export function Nav() {
     window.location.href = '/login';
   }
   return (
-    <nav className="mb-6 flex items-center gap-1 font-type text-sm">
+    <nav className="mb-5 flex items-center gap-1 text-sm font-medium">
       {LINKS.map((l) => (
         <Link
           key={l.href}
           href={l.href}
-          className={`rounded-full px-3 py-1.5 transition ${path === l.href ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-line/60'}`}
+          aria-current={path === l.href ? 'page' : undefined}
+          className={`rounded-xl px-3 py-1.5 transition ${path === l.href ? 'bg-ink text-desk' : 'text-ink hover:bg-ink/10'}`}
         >
           {l.label}
         </Link>
       ))}
-      <button onClick={signOut} className="ml-auto rounded-full px-3 py-1.5 text-ink-soft hover:bg-line/60">
+      <button onClick={signOut} className="ml-auto rounded-xl px-3 py-1.5 text-ink hover:bg-ink/10">
         Sign out
       </button>
     </nav>

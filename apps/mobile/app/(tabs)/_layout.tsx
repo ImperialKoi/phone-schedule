@@ -1,17 +1,24 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useUpdates } from 'expo-updates';
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, type ColorValue } from 'react-native';
 import { askForNotifications, syncAlarms } from '../../src/alarms';
 import { isConfigured, loadConfig } from '../../src/config';
-import { colors, fonts } from '../../src/theme';
+import { colors } from '../../src/theme';
 import { checkForAppUpdate, restartIntoUpdate } from '../../src/updates';
 import { refreshWallpaper } from '../../src/wallpaper';
 import { ensureScheduled } from '../../src/wallpaperTask';
 
 /** Away for this long, nobody minds the app restarting into a new version when they're back. Sooner, a banner offers it. */
 const AWAY_MS = 5 * 60_000;
+
+/** Filled in on the tab that's open. */
+const icon =
+  (name: 'checkbox' | 'phone-portrait' | 'color-palette' | 'settings') =>
+  ({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) => (
+    <Ionicons name={focused ? name : `${name}-outline`} color={color as string} size={size} />
+  );
 
 function refresh() {
   refreshWallpaper('app').catch(() => {});
@@ -51,28 +58,17 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.ink,
+        sceneStyle: { backgroundColor: colors.desk },
+        tabBarActiveTintColor: colors.done,
         tabBarInactiveTintColor: colors.inkFaded,
         tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.line },
-        tabBarLabelStyle: { fontFamily: fonts.type, fontSize: 12 },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '500' },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Today', tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="wallpaper"
-        options={{ title: 'Lock screen', tabBarIcon: ({ color, size }) => <Ionicons name="phone-portrait-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="categories"
-        options={{ title: 'Categories', tabBarIcon: ({ color, size }) => <Ionicons name="color-palette-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="setup"
-        options={{ title: 'Setup', tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" color={color as string} size={size} /> }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('checkbox') }} />
+      <Tabs.Screen name="wallpaper" options={{ title: 'Lock screen', tabBarIcon: icon('phone-portrait') }} />
+      <Tabs.Screen name="categories" options={{ title: 'Categories', tabBarIcon: icon('color-palette') }} />
+      <Tabs.Screen name="setup" options={{ title: 'Setup', tabBarIcon: icon('settings') }} />
     </Tabs>
   );
 }

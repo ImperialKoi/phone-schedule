@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { monthDay, shortWeekday, type Importance } from '@reminder/shared';
 import { defaultEnd, parseQuickAdd } from '@reminder/shared/quick-add';
 import type { CategoryOption } from '@/lib/types';
+import { onNight } from './night';
 
 export interface NewTask {
   date: string;
@@ -90,25 +91,25 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl bg-paper p-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+    <form onSubmit={submit} className="card p-2">
       <div className="flex gap-2">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder='Add a task: "essay fri !high"'
+          placeholder='Add a task, like "essay fri !high"'
           aria-label="New task"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 outline-none focus:border-ink-soft"
+          className="field min-w-0 flex-1"
         />
         <button
           type="submit"
           disabled={busy || !parsed?.title}
-          className="rounded-lg bg-ink px-4 font-medium text-paper transition disabled:opacity-40"
+          className="button button-main"
         >
           {busy ? 'Adding…' : 'Add'}
         </button>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2 font-type text-xs text-ink-soft">
+      <div className="mt-2 flex flex-wrap items-center gap-2 px-1 text-sm text-ink-soft">
         {parsed?.title ? (
           <>
             <Chip>{date === today ? 'Today' : `${shortWeekday(date)} ${monthDay(date).split(' ')[1]}`}</Chip>
@@ -119,13 +120,13 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
           </>
         ) : null}
         <label className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full" style={{ background: chosenCat?.color }} />
+          <span className="size-2.5 rounded-full" style={{ background: chosenCat && onNight(chosenCat.color) }} />
           <select
             value={chosen}
             onChange={(e) => setCategory(e.target.value)}
             disabled={Boolean(parsed?.colorKey)}
             aria-label="Category"
-            className="rounded bg-transparent py-0.5 outline-none disabled:opacity-100"
+            className="rounded bg-paper py-0.5 disabled:opacity-100"
           >
             {categories.map((c) => (
               <option key={c.colorKey} value={c.colorKey}>
@@ -139,7 +140,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
             value={importance}
             onChange={(e) => setImportance(e.target.value as Importance | '')}
             aria-label="Importance"
-            className="rounded bg-transparent py-0.5 outline-none"
+            className="rounded bg-paper py-0.5"
           >
             <option value="">auto importance</option>
             <option value="high">high importance</option>
@@ -164,5 +165,5 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
 }
 
 function Chip({ children, warn }: { children: React.ReactNode; warn?: boolean }) {
-  return <span className={`rounded-full px-2 py-0.5 ${warn ? 'bg-overdue/10 text-overdue' : 'bg-line/70'}`}>{children}</span>;
+  return <span className={`rounded-lg px-2 py-0.5 ${warn ? 'bg-overdue/10 text-overdue' : 'bg-field text-ink'}`}>{children}</span>;
 }

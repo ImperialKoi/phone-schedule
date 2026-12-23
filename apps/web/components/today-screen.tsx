@@ -8,6 +8,7 @@ import type { FocusPayload, MutationPayload } from '@/lib/types';
 import { Celebration } from './celebration';
 import { EditDialog, type TaskEdits } from './edit-dialog';
 import { CheckIcon } from './icons';
+import { PRIORITY_TEXT } from './night';
 import { QuickAdd, type NewTask } from './quick-add';
 import { SyncBar } from './sync-bar';
 import { TaskItem, type Mark } from './task-item';
@@ -162,9 +163,8 @@ export function TodayScreen() {
       {celebrating ? <Celebration streak={streak.current} /> : null}
 
       <header key={today.date} className="animate-slide-up">
-        <p className="font-type text-xs uppercase tracking-widest text-ink-soft">Today</p>
-        <h1 className="font-hand text-5xl font-bold leading-tight">{weekdayOf(today.date)}</h1>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-type text-sm text-ink-soft">
+        <h1 className="text-4xl font-bold tracking-tight">{weekdayOf(today.date)}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span>{monthDay(today.date)}</span>
           <span>{boardSummary(boardTasks(board))}</span>
           {streak.current > 1 ? <span>{streak.current}-day streak</span> : null}
@@ -172,7 +172,7 @@ export function TodayScreen() {
         {counts.total ? (
           <div className="mt-3 flex items-center gap-3">
             <div
-              className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/15"
               role="progressbar"
               aria-label="Today's tasks"
               aria-valuenow={pct}
@@ -181,8 +181,8 @@ export function TodayScreen() {
             >
               <div className="h-full rounded-full bg-done transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
-            <span className="font-type text-xs text-ink-soft">
-              {counts.done}/{counts.total} today
+            <span className="text-sm text-ink-soft tabular-nums">
+              {counts.done} of {counts.total} today
             </span>
           </div>
         ) : null}
@@ -191,43 +191,38 @@ export function TodayScreen() {
       <QuickAdd today={today.date} timezone={timezone} categories={categories} onAdd={add} />
 
       {today.allDone ? (
-        <p className="flex items-center gap-2 rounded-xl bg-done/10 px-4 py-2.5 font-hand text-lg font-bold text-done">
+        <p className="flex items-center gap-2 rounded-xl bg-done/10 px-4 py-2.5 font-semibold text-done">
           <CheckIcon className="size-5" /> All done for today
         </p>
       ) : null}
 
       <div key={`list-${today.date}`} className="animate-slide-up space-y-4">
         {groups.length === 0 ? (
-          <p className="rounded-2xl bg-paper p-6 text-center font-hand text-xl text-ink-soft">Nothing planned. Enjoy it.</p>
+          <p className="card p-6 text-center text-ink-soft">Nothing planned. Enjoy it.</p>
         ) : null}
         {groups.map((g) => {
-          const { name, color } = PRIORITY_STYLE[g.priority];
           return (
-            <section key={g.priority} className="rounded-2xl bg-paper px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-              <div className="mb-1 flex items-baseline justify-between">
-                <h2
-                  className="px-1 font-hand text-2xl font-bold"
-                  style={{ background: `linear-gradient(transparent 55%, ${color}55 55%, ${color}55 90%, transparent 90%)` }}
-                >
-                  {name}
-                </h2>
-                <span className="font-type text-xs text-ink-soft">{g.tasks.length}</span>
-              </div>
-              <ul>{g.tasks.map(item)}</ul>
+            <section key={g.priority}>
+              <h2 className={`mb-1.5 px-0.5 text-sm font-semibold ${PRIORITY_TEXT[g.priority]}`}>
+                {PRIORITY_STYLE[g.priority].name} <span className="ml-1 font-normal text-ink-soft">{g.tasks.length}</span>
+              </h2>
+              <ul className="card divide-y divide-line px-4 py-1">{g.tasks.map(item)}</ul>
             </section>
           );
         })}
       </div>
 
       {board.done.length ? (
-        <details className="rounded-2xl bg-paper px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-          <summary className="cursor-pointer px-1 font-hand text-lg font-bold text-ink-soft">Ticked off today ({board.done.length})</summary>
-          <ul className="mt-1">{board.done.map(item)}</ul>
+        <details className="card px-4 py-3">
+          <summary className="font-semibold">
+            Ticked off today <span className="ml-1 text-sm font-normal text-ink-soft">{board.done.length}</span>
+          </summary>
+          <ul className="mt-1 divide-y divide-line">{board.done.map(item)}</ul>
         </details>
       ) : null}
 
       {board.dismissed.length ? (
-        <div className="font-type text-xs text-ink-soft">
+        <div className="text-sm text-ink-soft">
           <button type="button" onClick={() => setShowDismissed(!showDismissed)} className="underline">
             {showDismissed ? 'Hide' : 'Show'} {board.dismissed.length} dismissed
           </button>
@@ -253,7 +248,7 @@ export function TodayScreen() {
       {toast ? (
         <div
           role="status"
-          className="fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[90vw] rounded-3xl bg-ink px-4 py-2 text-center text-sm text-paper shadow-lg"
+          className="fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink px-4 py-2.5 text-center text-sm font-medium text-desk"
         >
           {toast}
         </div>
@@ -265,8 +260,7 @@ export function TodayScreen() {
 function Skeleton() {
   return (
     <div className="animate-pulse space-y-4" aria-label="Loading">
-      <div className="h-4 w-20 rounded bg-line" />
-      <div className="h-12 w-56 rounded bg-line" />
+      <div className="h-10 w-56 rounded-xl bg-paper" />
       <div className="h-14 rounded-2xl bg-paper" />
       <div className="h-40 rounded-2xl bg-paper" />
     </div>

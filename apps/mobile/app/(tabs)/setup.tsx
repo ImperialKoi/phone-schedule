@@ -1,19 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatTime, localDateOf, monthDay } from '@reminder/shared';
 import Constants from 'expo-constants';
 import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
 import { useFocusEffect } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, AppState, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LockscreenWallpaper } from '../../modules/lockscreen-wallpaper';
 import { TaskAlarms, type AlarmStatus } from '../../modules/task-alarms';
 import { ALARM_BEFORE_MIN, askForNotifications, NOTIFY_BEFORE_MIN, syncAlarms } from '../../src/alarms';
 import { getFocus } from '../../src/api';
-import { normalizeUrl, useConfig } from '../../src/config';
+import { Button, Fold, Screen, Toggle } from '../../src/components/ui';
+import { isConfigured, normalizeUrl, useConfig } from '../../src/config';
 import { forgetEtag } from '../../src/storage';
-import { card, colors, fonts } from '../../src/theme';
+import { card, colors, input, inputColors, type } from '../../src/theme';
 import { checkForAppUpdate, restartIntoUpdate } from '../../src/updates';
 import { refreshWallpaper, setTestWallpaper } from '../../src/wallpaper';
 import { scheduleRefresh } from '../../src/wallpaperTask';
@@ -84,94 +84,89 @@ export default function SetupScreen() {
   async function test(target: 'lock' | 'both') {
     try {
       await setTestWallpaper(target);
-      Alert.alert('Test image set', 'Lock your phone and check the lock screen. See the checklist below for what to look for.');
+      Alert.alert('Test image set', 'Lock your phone and check the lock screen against the list in Setup.');
     } catch (e) {
       Alert.alert('Could not set the test image', message(e));
     }
   }
 
-  return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Setup</Text>
+  if (!config) return <Screen title="Setup">{null}</Screen>;
+  const connected = isConfigured(config);
 
-        <View style={card}>
-          <Text style={styles.heading}>Server</Text>
-          <Text style={styles.muted}>Both are on the web app&apos;s Settings page.</Text>
-          <Text style={styles.label}>Server address</Text>
+  return (
+    <Screen title="Setup">
+      {/* Opens by itself until there's a server. */}
+      <Fold key={String(connected)} title="Server" note={connected ? config.serverUrl.replace(/^https?:\/\//, '') : undefined} startOpen={!connected}>
+        <Text style={type.note}>Both are on the web app&apos;s Settings page.</Text>
+        <View>
+          <Text style={type.note}>Server address</Text>
           <TextInput
             value={url}
             onChangeText={setUrl}
             placeholder="https://your-app.vercel.app"
-            placeholderTextColor={colors.inkFaded}
+            {...inputColors}
+            accessibilityLabel="Server address"
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
             style={styles.input}
           />
-          <Text style={styles.label}>Device token</Text>
+        </View>
+        <View>
+          <Text style={type.note}>Device token</Text>
           <TextInput
             value={token}
             onChangeText={setToken}
             placeholder="DEVICE_TOKEN"
-            placeholderTextColor={colors.inkFaded}
+            {...inputColors}
+            accessibilityLabel="Device token"
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
             style={styles.input}
           />
-          <Pressable style={[styles.button, busy && { opacity: 0.5 }]} onPress={connect} disabled={busy}>
-            {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.buttonText}>Save and connect</Text>}
-          </Pressable>
         </View>
+        <Button label="Save and connect" onPress={connect} busy={busy} />
+      </Fold>
 
-        <View style={card}>
-          <Text style={styles.heading}>Test the lock screen</Text>
-          <Text style={styles.body}>
-            Sets a sample list as the wallpaper, to check this phone lets apps change the lock screen. Then lock the phone and check:
-          </Text>
-          <Text style={styles.body}>• the sample list shows on the lock screen{'\n'}• your home screen didn&apos;t change{'\n'}• the image isn&apos;t dimmed or darkened</Text>
-          <Text style={styles.muted}>
-            If &quot;Lock screen only&quot; doesn&apos;t show up, try &quot;Lock + home&quot;. Choose which one to keep on the Lock screen tab.
-          </Text>
-          <View style={styles.buttonRow}>
-            <Pressable style={[styles.outline, !LockscreenWallpaper.available && { opacity: 0.4 }]} onPress={() => test('lock')} disabled={!LockscreenWallpaper.available}>
-              <Text style={styles.outlineText}>Lock screen only</Text>
-            </Pressable>
-            <Pressable style={[styles.outline, !LockscreenWallpaper.available && { opacity: 0.4 }]} onPress={() => test('both')} disabled={!LockscreenWallpaper.available}>
-              <Text style={styles.outlineText}>Lock + home</Text>
-            </Pressable>
-          </View>
-          {!LockscreenWallpaper.available ? <Text style={styles.warn}>Needs the development or preview build (not Expo Go).</Text> : null}
-        </View>
+      <Alarms />
 
-        <Alarms />
-
-        <View style={card}>
-          <Text style={styles.heading}>{isXiaomi ? 'Keep it running on Xiaomi' : 'Keep it running'}</Text>
-          <Text style={styles.muted}>
-            {isXiaomi
-              ? 'HyperOS stops background apps aggressively. Without these, the lock screen stops updating and new tasks get no alarm.'
-              : 'Some phones stop background apps. These keep the lock screen and the alarms up to date.'}
-          </Text>
+      <Fold title={isXiaomi ? 'Keep it running on Xiaomi' : 'Keep it running'} note="5 steps">
+        <Text style={type.note}>
+          {isXiaomi
+            ? 'HyperOS stops background apps aggressively. Without these, the lock screen stops updating and new tasks get no alarm.'
+            : 'Some phones stop background apps. These keep the lock screen and the alarms up to date.'}
+        </Text>
+        <View>
           <Step n={1} title="Turn on Autostart" detail="Lets Android start the app to refresh the lock screen." action="Open" onPress={openAutostart} />
           <Step n={2} title="Allow background activity" detail='Then in App info → Battery saver, choose "No restrictions".' action="Open" onPress={allowBackground} />
           <Step n={3} title="Lock the app in Recents" detail="Open Recents, press and hold this app's card (or pull it down) and tap the lock. Swiping the app away stops refreshes." />
           <Step n={4} title="Turn off Wallpaper carousel" detail="Settings → Lock screen → Wallpaper carousel (or Glance) → off. It replaces the lock-screen image." action="Settings" onPress={() => startActivityAsync('android.settings.SETTINGS')} />
-          <Step n={5} title="Check dark mode dimming" detail="Settings → Display → Dark mode → turn off wallpaper dimming, so the paper stays white." />
-          <Pressable onPress={openAppInfo} style={{ marginTop: 6 }}>
-            <Text style={styles.link}>Open App info</Text>
-          </Pressable>
+          <Step n={5} title="Check dark mode dimming" detail="Settings → Display → Dark mode → turn off wallpaper dimming, so the picture keeps its brightness." />
         </View>
+        <Button small kind="quiet" label="Open App info" onPress={openAppInfo} />
+      </Fold>
 
-        <AppUpdates />
-
-        <Text style={styles.footer}>
-          {constants.Brand ?? ''} {constants.Model ?? ''} · Android {constants.Release ?? ''}
-          {'\n'}Time zone {deviceTimeZone} · now {formatTime(new Date(), deviceTimeZone)}
+      <Fold title="Test the lock screen">
+        <Text style={type.note}>Sets a sample list as the wallpaper, to check this phone lets apps change the lock screen. Then lock the phone and check:</Text>
+        <Text style={type.body}>• the sample list shows on the lock screen{'\n'}• your home screen didn&apos;t change{'\n'}• the image isn&apos;t dimmed or darkened</Text>
+        <Text style={type.note}>
+          If &quot;Lock screen only&quot; doesn&apos;t show up, try &quot;Lock + home&quot;. Choose which one to keep on the Lock screen tab.
         </Text>
-      </ScrollView>
-    </SafeAreaView>
+        <View style={styles.buttonRow}>
+          <Button kind="quiet" label="Lock screen only" onPress={() => test('lock')} disabled={!LockscreenWallpaper.available} style={styles.grow} />
+          <Button kind="quiet" label="Lock + home" onPress={() => test('both')} disabled={!LockscreenWallpaper.available} style={styles.grow} />
+        </View>
+        {!LockscreenWallpaper.available ? <Text style={styles.warn}>Needs the development or preview build (not Expo Go).</Text> : null}
+      </Fold>
+
+      <AppUpdates />
+
+      <Text style={styles.footer}>
+        {constants.Brand ?? ''} {constants.Model ?? ''} · Android {constants.Release ?? ''}
+        {'\n'}Time zone {deviceTimeZone} · now {formatTime(new Date(), deviceTimeZone)}
+      </Text>
+    </Screen>
   );
 }
 
@@ -194,8 +189,8 @@ function AppUpdates() {
   if (!Updates.isEnabled) {
     return (
       <View style={card}>
-        <Text style={styles.heading}>App updates</Text>
-        <Text style={styles.muted}>Off in development builds, which load the app from your computer instead.</Text>
+        <Text style={type.heading}>App updates</Text>
+        <Text style={type.note}>Off in development builds, which load the app from your computer instead.</Text>
       </View>
     );
   }
@@ -205,29 +200,24 @@ function AppUpdates() {
   const status = updateStatus(updates);
 
   return (
-    <View style={card}>
-      <Text style={styles.heading}>App updates</Text>
-      <Text style={styles.muted}>New versions you publish download on their own, also while the app is closed, and take over the next time you open it. Changes to native code still need a new APK.</Text>
-      <Text style={styles.body}>
+    <View style={[card, styles.stack]}>
+      <Text style={type.heading}>App updates</Text>
+      <Text style={type.note}>New versions you publish download on their own, also while the app is closed, and take over the next time you open it. Changes to native code still need a new APK.</Text>
+      <Text style={type.body}>
         {isEmbeddedLaunch || !createdAt ? 'Running the version this APK was built with.' : `Running the update from ${dateTime(createdAt)}.`}
       </Text>
-      {status ? <Text style={status.error ? styles.warn : styles.muted}>{status.text}</Text> : null}
-      <Pressable
-        style={[styles.button, busy && { opacity: 0.5 }]}
+      {status ? <Text style={status.error ? styles.warn : type.note}>{status.text}</Text> : null}
+      <Button
+        kind={updates.isUpdatePending ? 'main' : 'quiet'}
+        label={updates.isUpdatePending ? 'Restart to update' : 'Check for updates'}
+        busy={busy}
         onPress={() =>
           updates.isUpdatePending
             ? restartIntoUpdate().catch((e) => Alert.alert('Could not restart', message(e)))
             : checkForAppUpdate().catch(() => {}) // useUpdates() reports the error
         }
-        disabled={busy}
-      >
-        {busy ? (
-          <ActivityIndicator color={colors.paper} />
-        ) : (
-          <Text style={styles.buttonText}>{updates.isUpdatePending ? 'Restart to update' : 'Check for updates'}</Text>
-        )}
-      </Pressable>
-      <Text style={styles.label}>
+      />
+      <Text style={styles.build}>
         {channel ?? 'no channel'} · runtime {runtimeVersion?.slice(0, 7) ?? 'unknown'}
       </Text>
     </View>
@@ -274,19 +264,19 @@ function Alarms() {
   }
 
   return (
-    <View style={card}>
+    <View style={[card, styles.stack]}>
       <View style={styles.headingRow}>
-        <Text style={styles.heading}>Alarms and reminders</Text>
-        {TaskAlarms.available ? <Switch value={config?.alarms ?? false} onValueChange={toggle} accessibilityLabel="Alarms and reminders" /> : null}
+        <Text style={[type.heading, styles.grow]}>Alarms and reminders</Text>
+        {TaskAlarms.available ? <Toggle value={config?.alarms ?? false} onValueChange={toggle} accessibilityLabel="Alarms and reminders" /> : null}
       </View>
-      <Text style={styles.muted}>
+      <Text style={type.note}>
         For each task with a time: a notification {NOTIFY_BEFORE_MIN} minutes before, with a Check off button, and an alarm that rings{' '}
         {ALARM_BEFORE_MIN} minutes before.
       </Text>
       {!TaskAlarms.available ? <Text style={styles.warn}>Needs the new APK. The version on this phone was built before there were alarms.</Text> : null}
 
       {config?.alarms && status ? (
-        <View style={{ marginTop: 8 }}>
+        <View>
           <Permission
             ok={status.notifications}
             title="Notifications"
@@ -317,10 +307,8 @@ function Alarms() {
 
       {TaskAlarms.available ? (
         <>
-          <Pressable style={[styles.outline, styles.testButton]} onPress={test}>
-            <Text style={styles.outlineText}>Test the alarm</Text>
-          </Pressable>
-          <Text style={styles.muted}>A notification comes after 5 seconds and the alarm after 15. Lock the phone to see it over the lock screen.</Text>
+          <Button kind="quiet" label="Test the alarm" onPress={test} />
+          <Text style={type.note}>A notification comes after 5 seconds and the alarm after 15. Lock the phone to see it over the lock screen.</Text>
         </>
       ) : null}
     </View>
@@ -333,18 +321,14 @@ function Permission({ ok, title, detail, onOpen }: { ok?: boolean; title: string
     <View style={styles.step}>
       <Ionicons
         name={ok ? 'checkmark-circle' : ok === false ? 'alert-circle' : 'help-circle-outline'}
-        size={18}
+        size={20}
         color={ok ? colors.done : ok === false ? colors.overdue : colors.inkSoft}
       />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.value}>{title}</Text>
-        <Text style={styles.muted}>{ok ? 'Allowed' : detail}</Text>
-      </View>
-      {ok ? null : (
-        <Pressable onPress={onOpen} style={styles.smallButton} accessibilityLabel={`Open settings for ${title}`}>
-          <Text style={styles.smallButtonText}>Open</Text>
-        </Pressable>
-      )}
+      <Text style={[type.body, styles.grow]}>
+        {title}
+        <Text style={type.note}>{ok ? '   Allowed' : `\n${detail}`}</Text>
+      </Text>
+      {ok ? null : <Button small kind="quiet" label="Open" onPress={onOpen} accessibilityLabel={`Open settings for ${title}`} />}
     </View>
   );
 }
@@ -353,50 +337,24 @@ function Step({ n, title, detail, action, onPress }: { n: number; title: string;
   return (
     <View style={styles.step}>
       <Text style={styles.stepNumber}>{n}</Text>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.value}>{title}</Text>
-        <Text style={styles.muted}>{detail}</Text>
-      </View>
-      {action && onPress ? (
-        <Pressable onPress={onPress} style={styles.smallButton}>
-          <Text style={styles.smallButtonText}>{action}</Text>
-        </Pressable>
-      ) : null}
+      <Text style={[type.body, styles.grow]}>
+        {title}
+        <Text style={type.note}>{`\n${detail}`}</Text>
+      </Text>
+      {action && onPress ? <Button small kind="quiet" label={action} accessibilityLabel={`${action}: ${title}`} onPress={onPress} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.desk },
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontFamily: fonts.handBold, fontSize: 40, lineHeight: 50, color: colors.ink },
-  heading: { fontFamily: fonts.handBold, fontSize: 22, color: colors.ink, marginBottom: 2 },
-  headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, marginTop: 12, marginBottom: 4 },
-  body: { fontSize: 14, color: colors.ink, marginTop: 6, lineHeight: 20 },
-  value: { fontSize: 15, color: colors.ink, fontWeight: '500' },
-  muted: { fontSize: 13, color: colors.inkSoft, marginTop: 4, lineHeight: 18 },
-  warn: { fontSize: 13, color: colors.overdue, marginTop: 8 },
-  link: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  button: { marginTop: 16, backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
-  buttonText: { color: colors.paper, fontWeight: '600', fontSize: 15 },
-  buttonRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  outline: { flex: 1, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 999, paddingVertical: 10, alignItems: 'center' },
-  testButton: { flex: 0, marginTop: 14 },
-  outlineText: { color: colors.ink, fontWeight: '600' },
-  step: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  stepNumber: { fontFamily: fonts.typeBold, fontSize: 14, color: colors.inkSoft, width: 18 },
-  smallButton: { backgroundColor: colors.desk, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  smallButtonText: { fontFamily: fonts.type, fontSize: 12, color: colors.ink },
-  footer: { fontFamily: fonts.type, fontSize: 11, color: colors.inkFaded, textAlign: 'center' },
+  grow: { flex: 1 },
+  stack: { gap: 10 },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  buttonRow: { flexDirection: 'row', gap: 8 },
+  input: { ...input, marginTop: 5 },
+  warn: { ...type.note, color: colors.overdue },
+  step: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  stepNumber: { ...type.body, fontWeight: '600', color: colors.inkSoft, width: 16 },
+  build: { fontSize: 12, lineHeight: 16, color: colors.inkFaded },
+  footer: { fontSize: 12, lineHeight: 17, color: colors.inkFaded, textAlign: 'center' },
 });

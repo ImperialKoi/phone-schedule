@@ -1,9 +1,6 @@
 import { LEGEND_GAPS, M, type WallpaperGroup, type WallpaperModel, type WallpaperTask } from './model';
 import type { Palette } from './palette';
 
-const HAND = 'Kalam';
-const TYPE = 'Courier Prime';
-
 function Check({ size, color }: { size: number; color: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24">
@@ -30,7 +27,7 @@ function Rollover({ size, color }: { size: number; color: string }) {
 }
 
 /** An empty checkbox in the category's colour. */
-function Box({ f, color }: { f: number; color: string }) {
+function Box({ f, color, p }: { f: number; color: string; p: Palette }) {
   const size = Math.round(f * 0.72);
   return (
     <div
@@ -41,11 +38,11 @@ function Box({ f, color }: { f: number; color: string }) {
         width: size,
         height: size,
         marginRight: Math.round(f * 0.42),
-        borderRadius: Math.round(size * 0.3),
+        borderRadius: Math.round(size * (p.clean ? 1 : 0.3)),
         border: `${Math.max(2, Math.round(f * 0.09))}px solid ${color}`,
         // A light fill, so the colour reads at a glance.
         backgroundColor: `${color}33`,
-        transform: 'rotate(-3deg)',
+        ...(p.clean ? {} : { transform: 'rotate(-3deg)' }),
       }}
     />
   );
@@ -56,7 +53,7 @@ function Row({ t, f, timeColumn, p }: { t: WallpaperTask; f: number; timeColumn:
   const icon = Math.round(f * M.time * 1.05);
   return (
     <div style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.row), position: 'relative' }}>
-      <Box f={f} color={p.tint(t.color)} />
+      <Box f={f} color={p.tint(t.color)} p={p} />
       <div
         style={{
           display: 'flex',
@@ -64,7 +61,7 @@ function Row({ t, f, timeColumn, p }: { t: WallpaperTask; f: number; timeColumn:
           flexShrink: 0,
           whiteSpace: 'nowrap',
           width: timeColumn,
-          fontFamily: TYPE,
+          fontFamily: p.fonts.small,
           fontSize: Math.round(f * M.time),
           fontWeight: t.mark === 'now' || t.mark === 'next' ? 700 : 400,
           color: labelColor,
@@ -87,7 +84,7 @@ function Row({ t, f, timeColumn, p }: { t: WallpaperTask; f: number; timeColumn:
                 bottom: Math.round(f * 0.02),
                 backgroundColor: p.highlighter,
                 borderRadius: Math.round(f * 0.3),
-                transform: 'rotate(-1deg)',
+                ...(p.clean ? {} : { transform: 'rotate(-1deg)' }),
               }}
             />
           ) : null}
@@ -95,8 +92,8 @@ function Row({ t, f, timeColumn, p }: { t: WallpaperTask; f: number; timeColumn:
             style={{
               // Positioned, or the highlighter would be drawn over the ink.
               position: 'relative',
-              fontFamily: HAND,
-              fontSize: f,
+              fontFamily: p.fonts.title,
+              fontSize: Math.round(f * p.titleScale),
               fontWeight: t.mark === 'now' ? 700 : 400,
               color: p.ink,
               whiteSpace: 'nowrap',
@@ -126,14 +123,18 @@ function Group({ g, f, timeColumn, p }: { g: WallpaperGroup; f: number; timeColu
         <div
           style={{
             display: 'flex',
-            fontFamily: HAND,
+            fontFamily: p.fonts.title,
             fontWeight: 700,
-            fontSize: titleSize,
-            color: p.ink,
-            paddingLeft: Math.round(f * 0.15),
-            paddingRight: Math.round(f * 0.3),
-            // Marker stroke in the priority colour behind the lower half of the name.
-            backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 48%, ${color}88 48%, ${color}88 88%, rgba(0,0,0,0) 88%)`,
+            ...(p.clean
+              ? { fontSize: Math.round(f * 0.72), color: p.heading?.(g.color) ?? color }
+              : {
+                  fontSize: titleSize,
+                  color: p.ink,
+                  paddingLeft: Math.round(f * 0.15),
+                  paddingRight: Math.round(f * 0.3),
+                  // Marker stroke in the priority colour behind the lower half of the name.
+                  backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 48%, ${color}88 48%, ${color}88 88%, rgba(0,0,0,0) 88%)`,
+                }),
           }}
         >
           {g.name}
@@ -156,14 +157,14 @@ function Legend({ items, f, p }: { items: WallpaperModel['legend']; f: number; p
         alignItems: 'center',
         height: Math.round(f * M.legendLine),
         marginTop: Math.round(f * M.legendGap),
-        fontFamily: TYPE,
+        fontFamily: p.fonts.small,
         fontSize: size,
         color: p.inkSoft,
       }}
     >
       {items.map((c, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', flexShrink: 0, whiteSpace: 'nowrap', marginRight: Math.round(size * LEGEND_GAPS.item) }}>
-          <div style={{ display: 'flex', width: dot, height: dot, borderRadius: Math.round(dot * 0.3), marginRight: Math.round(size * LEGEND_GAPS.dot), backgroundColor: p.tint(c.color) }} />
+          <div style={{ display: 'flex', width: dot, height: dot, borderRadius: Math.round(dot * (p.clean ? 1 : 0.3)), marginRight: Math.round(size * LEGEND_GAPS.dot), backgroundColor: p.tint(c.color) }} />
           {c.name}
         </div>
       ))}
@@ -177,13 +178,13 @@ export function TaskList({ m, p }: { m: WallpaperModel; p: Palette }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {m.banner ? (
-        <div style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.bannerLine), color: p.green, fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * 0.85) }}>
+        <div style={{ display: 'flex', alignItems: 'center', height: Math.round(f * M.bannerLine), color: p.green, fontFamily: p.fonts.title, fontWeight: 700, fontSize: Math.round(f * 0.85 * p.titleScale) }}>
           <Check size={Math.round(f * 0.85)} color={p.green} />
           <div style={{ width: Math.round(f * 0.25) }} />
           {m.banner}
         </div>
       ) : null}
-      <div style={{ display: 'flex', fontFamily: HAND, fontWeight: 700, fontSize: Math.round(f * M.weekday), lineHeight: M.weekdayLine, color: p.ink }}>
+      <div style={{ display: 'flex', fontFamily: p.fonts.title, fontWeight: 700, fontSize: Math.round(f * M.weekday * p.titleScale), lineHeight: M.weekdayLine / p.titleScale, color: p.ink }}>
         {m.weekday}
       </div>
       <div
@@ -191,7 +192,7 @@ export function TaskList({ m, p }: { m: WallpaperModel; p: Palette }) {
           display: 'flex',
           alignItems: 'center',
           height: Math.round(f * M.subline * M.sublineLine),
-          fontFamily: TYPE,
+          fontFamily: p.fonts.small,
           fontSize: Math.round(f * M.subline),
           color: p.inkSoft,
         }}
@@ -209,7 +210,7 @@ export function TaskList({ m, p }: { m: WallpaperModel; p: Palette }) {
             alignItems: 'center',
             height: Math.round(f * M.more),
             paddingLeft: Math.round(f * 1.14),
-            fontFamily: TYPE,
+            fontFamily: p.fonts.small,
             fontSize: Math.round(f * 0.62),
             color: p.inkSoft,
           }}
@@ -218,7 +219,7 @@ export function TaskList({ m, p }: { m: WallpaperModel; p: Palette }) {
         </div>
       ) : null}
       {m.empty ? (
-        <div style={{ display: 'flex', marginTop: Math.round(f * M.groupGap), fontFamily: HAND, fontSize: f, color: p.inkSoft }}>{m.empty}</div>
+        <div style={{ display: 'flex', marginTop: Math.round(f * M.groupGap), fontFamily: p.fonts.title, fontSize: Math.round(f * p.titleScale), color: p.inkSoft }}>{m.empty}</div>
       ) : null}
       {m.legend.length ? <Legend items={m.legend} f={f} p={p} /> : null}
     </div>

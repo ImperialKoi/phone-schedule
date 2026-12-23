@@ -5,9 +5,10 @@ import useSWR from 'swr';
 import { addDays, monthDay, shortWeekday, type DaySummary } from '@reminder/shared';
 import { fetcher } from '@/lib/client';
 import type { StatsPayload } from '@/lib/types';
+import { onNight } from './night';
 
-const BAR = '#5c6bc0'; // single-series column colour (validated against the paper surface)
-const GRID = '#e4dfd3';
+const BAR = '#58d6a4';
+const GRID = '#22304f';
 
 export function StatsScreen() {
   const { data, error } = useSWR<StatsPayload>('/api/stats', fetcher, { revalidateOnFocus: true });
@@ -17,14 +18,14 @@ export function StatsScreen() {
   const { today, streak } = data;
   return (
     <main className="space-y-6">
-      <h1 className="font-hand text-5xl font-bold">Stats</h1>
+      <h1 className="text-4xl font-bold tracking-tight">Stats</h1>
 
       <div className="grid grid-cols-3 gap-3">
         <Tile label="Current streak" value={`${streak.current}`} unit={streak.current === 1 ? 'day' : 'days'} />
         <Tile label="Best streak" value={`${streak.best}`} unit={streak.best === 1 ? 'day' : 'days'} />
         <Tile label="Today" value={`${today.done}/${today.total}`} unit="done" />
       </div>
-      <p className="-mt-3 font-type text-xs text-ink-soft">A streak counts days where nothing rolled over. Days with no tasks don&apos;t break it.</p>
+      <p className="-mt-3 text-xs text-ink-soft sm:text-sm">A streak counts days where nothing rolled over. Days with no tasks don&apos;t break it.</p>
 
       <Card title="Last 30 days" subtitle="Share of each day's tasks finished">
         <DaysChart days={data.days} todayDate={today.date} />
@@ -39,15 +40,15 @@ export function StatsScreen() {
                 <li key={c.colorKey}>
                   <div className="mb-1 flex items-baseline justify-between text-sm">
                     <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-sm" style={{ background: c.color }} />
+                      <span className="size-2.5 rounded-full" style={{ background: onNight(c.color) }} />
                       {c.name}
                     </span>
-                    <span className="font-type text-xs text-ink-soft">
+                    <span className="text-sm text-ink-soft tabular-nums">
                       {pct}% · {c.done}/{c.total}
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-line/60">
-                    <div className="h-full rounded-full" style={{ width: `${pct}%`, background: c.color }} />
+                  <div className="h-2 rounded-full bg-field">
+                    <div className="h-full rounded-full" style={{ width: `${pct}%`, background: onNight(c.color) }} />
                   </div>
                 </li>
               );
@@ -63,9 +64,9 @@ export function StatsScreen() {
           <ol className="divide-y divide-line">
             {data.rollovers.map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2 text-sm">
-                <span className="size-2.5 shrink-0 rounded-sm" style={{ background: r.color }} />
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: onNight(r.color) }} />
                 <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                <span className="font-type text-xs text-ink-soft">
+                <span className="text-sm text-ink-soft tabular-nums">
                   {r.count} {r.count === 1 ? 'time' : 'times'}
                 </span>
               </li>
@@ -81,8 +82,8 @@ export function StatsScreen() {
 
 function Tile({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="rounded-2xl bg-paper p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-      <p className="text-xs text-ink-soft">{label}</p>
+    <div className="card p-4">
+      <p className="text-xs text-ink-soft sm:text-sm">{label}</p>
       <p className="mt-1 whitespace-nowrap text-2xl font-semibold sm:text-3xl">
         {value} <span className="text-sm font-normal text-ink-soft">{unit}</span>
       </p>
@@ -92,9 +93,9 @@ function Tile({ label, value, unit }: { label: string; value: string; unit: stri
 
 function Card({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-      <h2 className="font-hand text-2xl font-bold">{title}</h2>
-      <p className="mb-4 text-xs text-ink-soft">{subtitle}</p>
+    <section className="card p-5">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mb-4 text-sm text-ink-soft">{subtitle}</p>
       {children}
     </section>
   );
@@ -117,8 +118,8 @@ function DaysChart({ days, todayDate }: { days: DaySummary[]; todayDate: string 
 
   const W = 600;
   const H = 200;
-  const left = 38;
-  const right = 18; // room for the end label beside the last column
+  const left = 44;
+  const right = 24; // room for the end label, which starts at the last column
   const top = 22; // room for the end label above a 100% column
   const bottom = 24;
   const plotH = H - bottom - top;
@@ -135,7 +136,7 @@ function DaysChart({ days, todayDate }: { days: DaySummary[]; todayDate: string 
           {[0, 0.5, 1].map((v) => (
             <g key={v}>
               <line x1={left} x2={W - right} y1={y(v)} y2={y(v)} stroke={GRID} strokeWidth={1} />
-              <text x={left - 6} y={y(v) + 4} textAnchor="end" className="fill-ink-soft font-type text-[13px] tabular-nums">
+              <text x={left - 6} y={y(v) + 4} textAnchor="end" className="fill-ink-soft text-[13px] tabular-nums">
                 {v * 100}%
               </text>
             </g>
@@ -157,7 +158,7 @@ function DaysChart({ days, todayDate }: { days: DaySummary[]; todayDate: string 
                   />
                 ) : null}
                 {i % 7 === 2 ? (
-                  <text x={x + bar / 2} y={H - 6} textAnchor="middle" className="fill-ink-soft font-type text-[13px]">
+                  <text x={x + bar / 2} y={H - 6} textAnchor="middle" className="fill-ink-soft text-[13px]">
                     {monthDay(s.date).replace(/^(\w{3})\w*/, '$1')}
                   </text>
                 ) : null}
@@ -179,10 +180,9 @@ function DaysChart({ days, todayDate }: { days: DaySummary[]; todayDate: string 
           })}
           {last?.d ? (
             <text
-              x={left + series.indexOf(last) * slot + slot / 2}
+              x={left + series.indexOf(last) * slot + (slot - bar) / 2}
               y={y(last.d.done / last.d.total) - 7}
-              textAnchor="middle"
-              className="fill-ink font-type text-[13px] font-bold"
+              className="fill-ink text-[13px] font-bold"
             >
               {Math.round((last.d.done / last.d.total) * 100)}%
             </text>
@@ -190,12 +190,12 @@ function DaysChart({ days, todayDate }: { days: DaySummary[]; todayDate: string 
         </svg>
         {hover !== null ? <Tooltip s={series[hover]!} left={((left + hover * slot + slot / 2) / W) * 100} /> : null}
       </div>
-      <button type="button" onClick={() => setTable(!table)} className="mt-3 font-type text-xs text-ink-soft underline">
+      <button type="button" onClick={() => setTable(!table)} className="mt-3 text-sm text-ink-soft underline">
         {table ? 'Hide table' : 'Show as table'}
       </button>
       {table ? (
         <table className="mt-2 w-full text-left text-sm">
-          <thead className="font-type text-xs text-ink-soft">
+          <thead className="text-sm text-ink-soft tabular-nums">
             <tr>
               <th className="py-1 font-normal">Day</th>
               <th className="py-1 text-right font-normal">Done</th>
@@ -223,7 +223,7 @@ function Tooltip({ s, left }: { s: { date: string; d?: DaySummary }; left: numbe
   const pct = s.d && s.d.total ? Math.round((s.d.done / s.d.total) * 100) : null;
   return (
     <div
-      className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-xs text-paper shadow-lg"
+      className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-xs text-desk"
       style={{ left: `${Math.min(88, Math.max(12, left))}%` }}
     >
       <p className="text-sm font-semibold">{pct === null ? 'No tasks' : `${pct}%`}</p>

@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import {
   boardSummary,
   boardTasks,
@@ -12,21 +11,9 @@ import {
   type FocusPayload,
   type MutationPayload,
 } from '@reminder/shared';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type GestureResponderEvent,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, AppState, RefreshControl, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { TaskAlarms } from '../../modules/task-alarms';
 import { applyReminders, READ_LAG_MS } from '../../src/alarms';
 import { addTask, changeTask, deleteTask, getFocus, type NewTask } from '../../src/api';
@@ -34,9 +21,10 @@ import { Celebration } from '../../src/components/Celebration';
 import { QuickAdd } from '../../src/components/QuickAdd';
 import { TaskRow, type Mark } from '../../src/components/TaskRow';
 import { TaskSheet, type Choice } from '../../src/components/TaskSheet';
+import { Button, Fold, NotConnected, Placeholder, Screen } from '../../src/components/ui';
 import { UpdateBanner } from '../../src/components/UpdateBanner';
 import { isConfigured, useConfig } from '../../src/config';
-import { card, colors, fonts } from '../../src/theme';
+import { card, colors, priorityColors, type } from '../../src/theme';
 import { refreshWallpaper } from '../../src/wallpaper';
 
 const CELEBRATION_MS = 2600;
@@ -46,7 +34,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** The payload with one task put somewhere else, so that a change shows before the server has answered. */
 function withMoved(data: FocusPayload, task: BoardTask, to: 'list' | 'done' | 'dismissed' | 'nowhere'): FocusPayload {
-  const { board } = data;
+  const { board, focus } = data;
   const others = <T extends { id: string }>(tasks: T[]) => tasks.filter((t) => t.id !== task.id);
   const groups = board.groups.map((g) => {
     const tasks = others(g.tasks);
@@ -56,8 +44,15 @@ function withMoved(data: FocusPayload, task: BoardTask, to: 'list' | 'done' | 'd
     }
     return { ...g, tasks };
   });
+  // Today's progress, for a task that counts towards it.
+  let { total, done } = focus.today.counts;
+  if (focus.today.sections.some((s) => s.tasks.some((t) => t.id === task.id))) {
+    done += Number(to === 'done') - Number(board.done.some((t) => t.id === task.id));
+    if (to === 'dismissed' || to === 'nowhere') total -= 1;
+  }
   return {
     ...data,
+    focus: { ...focus, today: { ...focus.today, counts: { ...focus.today.counts, total, done, remaining: total - done } } },
     board: {
       ...board,
       groups,
@@ -201,34 +196,9 @@ export default function TodayScreen() {
     [ask, load],
   );
 
-  if (!config) return <Centered><ActivityIndicator color={colors.ink} /></Centered>;
-  if (!isConfigured(config)) {
-    return (
-      <Centered>
-        <Text style={styles.emptyTitle}>Connect to your list</Text>
-        <Text style={styles.emptyBody}>Enter your server address and device token to get started.</Text>
-        <Pressable style={styles.button} onPress={() => router.navigate('/setup')}>
-          <Text style={styles.buttonText}>Open Setup</Text>
-        </Pressable>
-      </Centered>
-    );
-  }
-  if (!data) {
-    return (
-      <Centered>
-        {error ? (
-          <>
-            <Text style={styles.emptyBody}>{error}</Text>
-            <Pressable style={styles.button} onPress={load}>
-              <Text style={styles.buttonText}>Try again</Text>
-            </Pressable>
-          </>
-        ) : (
-          <ActivityIndicator color={colors.ink} />
-        )}
-      </Centered>
-    );
-  }
+  if (!config) return <Placeholder />;
+  if (!isConfigured(config)) return <NotConnected />;
+  if (!data) return <Placeholder error={error} onRetry={load} />;
 
   const { focus, board, timezone, clock, categories, streak } = data;
   const listed = boardTasks(board);
@@ -284,9 +254,11 @@ export default function TodayScreen() {
 
   const add = (date: string, task: NewTask) => change(() => addTask(config, date, task));
 
-  const row = (t: BoardTask) => (
+  const { counts } = focus.today;
+  const row = (t: BoardTask, i: number) => (
     <TaskRow
       key={t.id}
+      first={i === 0}
       task={t}
       today={board.today}
       timezone={timezone}
@@ -298,155 +270,118 @@ export default function TodayScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await load();
-              setRefreshing(false);
-            }}
-          />
-        }
-      >
-        <UpdateBanner />
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          colors={[colors.done]}
+          progressBackgroundColor={colors.field}
+          onRefresh={async () => {
+            setRefreshing(true);
+            await load();
+            setRefreshing(false);
+          }}
+        />
+      }
+      after={
+        <>
+          {open ? (
+            <TaskSheet
+              task={open}
+              timezone={timezone}
+              clock={clock}
+              onChoose={(choice) => choose(open, choice)}
+              onDismiss={() => dismiss(open)}
+              onDelete={() => remove(open)}
+              onClose={() => setOpenId(null)}
+            />
+          ) : null}
+          {celebrating ? <Celebration streak={streak.current} /> : null}
+          {toast ? (
+            <View style={styles.toast} pointerEvents="none" accessibilityLiveRegion="polite">
+              <Text style={styles.toastText}>{toast}</Text>
+            </View>
+          ) : null}
+        </>
+      }
+    >
+      <UpdateBanner />
 
-        <View>
-          <Text style={styles.kicker}>TODAY</Text>
-          <Text style={styles.weekday}>{weekdayOf(board.today)}</Text>
-          <Text style={styles.subline}>
-            {[monthDay(board.today), boardSummary(listed), streak.current > 1 ? `${streak.current}-day streak` : null].filter(Boolean).join('  ·  ')}
-          </Text>
-        </View>
-
-        <QuickAdd today={board.today} timezone={timezone} categories={categories} onAdd={add} />
-
-        {focus.today.allDone ? (
-          <View style={styles.banner}>
-            <Text style={styles.bannerText}>✓ All done for today</Text>
+      <View>
+        <Text style={type.title} accessibilityRole="header">
+          {weekdayOf(board.today)}
+        </Text>
+        <Text style={styles.subline}>
+          {[monthDay(board.today), boardSummary(listed), streak.current > 1 ? `${streak.current}-day streak` : null].filter(Boolean).join(' · ')}
+        </Text>
+        {counts.total ? (
+          <View style={styles.progress} accessible accessibilityLabel={`${counts.done} of ${counts.total} done today`}>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${(counts.done / counts.total) * 100}%` }]} />
+            </View>
+            <Text style={styles.count}>
+              {counts.done} of {counts.total}
+            </Text>
           </View>
         ) : null}
+      </View>
 
-        {listed.length === 0 ? (
-          <View style={card}>
-            <Text style={styles.emptyBody}>Nothing planned. Enjoy it.</Text>
+      <QuickAdd today={board.today} timezone={timezone} categories={categories} onAdd={add} />
+
+      {focus.today.allDone ? <Text style={styles.allDone}>✓ All done for today</Text> : null}
+      {listed.length === 0 ? <Text style={styles.empty}>Nothing planned. Enjoy it.</Text> : null}
+
+      {board.groups
+        .filter((g) => g.tasks.length > 0)
+        .map((g) => (
+          <View key={g.priority}>
+            <Text style={[styles.section, { color: priorityColors[g.priority] }]} accessibilityRole="header">
+              {PRIORITY_STYLE[g.priority].name}
+              <Text style={styles.count}>{`   ${g.tasks.length}`}</Text>
+            </Text>
+            <View style={styles.list}>{g.tasks.map(row)}</View>
           </View>
-        ) : null}
+        ))}
+      <Text style={styles.hint}>Tap a task to tick it off. Hold it for more.</Text>
 
-        {board.groups
-          .filter((g) => g.tasks.length > 0)
-          .map((g) => (
-            <View key={g.priority} style={card}>
-              <View style={styles.sectionHead}>
-                <View>
-                  <Text style={styles.sectionTitle}>{PRIORITY_STYLE[g.priority].name}</Text>
-                  <View style={[styles.marker, { backgroundColor: `${PRIORITY_STYLE[g.priority].color}66` }]} />
-                </View>
-                <Text style={styles.count}>{g.tasks.length}</Text>
-              </View>
-              {g.tasks.map(row)}
+      {board.done.length > 0 ? (
+        <Fold title="Ticked off today" note={String(board.done.length)}>
+          <View>{board.done.map(row)}</View>
+        </Fold>
+      ) : null}
+      {board.dismissed.length > 0 ? (
+        <Fold title="Dismissed" note={String(board.dismissed.length)}>
+          {board.dismissed.map((t) => (
+            <View key={t.id} style={styles.dismissed}>
+              <Text style={styles.dismissedTitle}>{t.title}</Text>
+              <Button
+                small
+                kind="quiet"
+                label="Restore"
+                accessibilityLabel={`Restore ${t.title}`}
+                onPress={() => change(() => changeTask(config, t.date, t.id, { dismissed: false }))}
+              />
             </View>
           ))}
-        <Text style={styles.hint}>Tap a task to tick it off. Long-press for more.</Text>
-
-        {board.done.length > 0 ? <Folded title={`Ticked off today (${board.done.length})`}>{board.done.map(row)}</Folded> : null}
-        {board.dismissed.length > 0 ? (
-          <Folded title={`Dismissed (${board.dismissed.length})`}>
-            {board.dismissed.map((t) => (
-              <View key={t.id} style={styles.dismissed}>
-                <Text style={styles.dismissedTitle}>{t.title}</Text>
-                <Pressable
-                  onPress={() => change(() => changeTask(config, t.date, t.id, { dismissed: false }))}
-                  hitSlop={10}
-                  accessibilityLabel={`Restore ${t.title}`}
-                >
-                  <Text style={styles.link}>Restore</Text>
-                </Pressable>
-              </View>
-            ))}
-          </Folded>
-        ) : null}
-      </ScrollView>
-
-      {open ? (
-        <TaskSheet
-          task={open}
-          timezone={timezone}
-          clock={clock}
-          onChoose={(choice) => choose(open, choice)}
-          onDismiss={() => dismiss(open)}
-          onDelete={() => remove(open)}
-          onClose={() => setOpenId(null)}
-        />
+        </Fold>
       ) : null}
-      {celebrating ? <Celebration streak={streak.current} /> : null}
-      {toast ? (
-        <View style={styles.toast} pointerEvents="none">
-          <Text style={styles.toastText}>{toast}</Text>
-        </View>
-      ) : null}
-    </SafeAreaView>
-  );
-}
-
-/** A card that starts closed. */
-function Folded({ title, children }: { title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={card}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} hitSlop={8} style={styles.foldHead}>
-        <Text style={styles.foldTitle}>{title}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.inkSoft} />
-      </Pressable>
-      {open ? <View style={{ marginTop: 8 }}>{children}</View> : null}
-    </View>
-  );
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <SafeAreaView style={[styles.screen, styles.centered]}>
-      <View style={{ alignItems: 'center', gap: 12, paddingHorizontal: 32 }}>{children}</View>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.desk },
-  centered: { alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  banner: { backgroundColor: colors.doneWash, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
-  bannerText: { fontFamily: fonts.handBold, fontSize: 18, color: colors.done },
-  kicker: { fontFamily: fonts.type, fontSize: 12, letterSpacing: 2, color: colors.inkSoft },
-  weekday: { fontFamily: fonts.handBold, fontSize: 44, lineHeight: 54, color: colors.ink },
-  subline: { fontFamily: fonts.type, fontSize: 13, color: colors.inkSoft },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 },
-  sectionTitle: { fontFamily: fonts.handBold, fontSize: 22, color: colors.ink, paddingHorizontal: 2, zIndex: 1 },
-  marker: { position: 'absolute', left: 0, right: 0, bottom: 4, height: 11, borderRadius: 2 },
-  count: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, marginTop: 8 },
-  foldHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  foldTitle: { fontFamily: fonts.type, fontSize: 13, color: colors.inkSoft },
-  dismissed: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  dismissedTitle: { flex: 1, fontFamily: fonts.hand, fontSize: 17, lineHeight: 24, color: colors.inkFaded },
-  link: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
-  hint: { fontFamily: fonts.type, fontSize: 11, color: colors.inkFaded, textAlign: 'center' },
-  emptyTitle: { fontFamily: fonts.handBold, fontSize: 28, color: colors.ink },
-  emptyBody: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
-  button: { backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 11 },
-  buttonText: { color: colors.paper, fontWeight: '600' },
-  toast: {
-    position: 'absolute',
-    bottom: 20,
-    alignSelf: 'center',
-    backgroundColor: colors.ink,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    maxWidth: '90%',
-  },
-  toastText: { color: colors.paper, fontSize: 13 },
+  subline: { ...type.note, color: colors.ink },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  track: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.chosen },
+  fill: { height: 5, borderRadius: 3, backgroundColor: colors.done },
+  count: { fontSize: 12, lineHeight: 16, fontWeight: '400', color: colors.inkSoft },
+  allDone: { ...type.body, fontWeight: '600', color: colors.done, backgroundColor: colors.doneWash, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  section: { fontSize: 14, lineHeight: 20, fontWeight: '600', marginLeft: 2, marginBottom: 5 },
+  list: { ...card, paddingVertical: 3 },
+  dismissed: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dismissedTitle: { ...type.body, flex: 1, color: colors.inkSoft },
+  hint: { ...type.note, color: colors.inkFaded, textAlign: 'center' },
+  empty: { ...card, ...type.body, color: colors.inkSoft, textAlign: 'center' },
+  toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: colors.ink, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, maxWidth: '90%' },
+  toastText: { fontSize: 14, lineHeight: 19, color: colors.desk },
 });

@@ -3,16 +3,16 @@ import { Image } from 'expo-image';
 import { startActivityAsync } from 'expo-intent-launcher';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { LockscreenWallpaper, type LiveStatus, type WallpaperTarget } from '../../modules/lockscreen-wallpaper';
 import { ScenePicker } from '../../src/components/ScenePicker';
 import { Segmented } from '../../src/components/Segmented';
+import { Button, Fold, Screen, Toggle } from '../../src/components/ui';
 import { isConfigured, useConfig, type AppConfig } from '../../src/config';
 import { sceneById } from '../../src/scenes';
 import { THUMBNAILS } from '../../src/scenes/thumbnails';
 import { forgetEtag, listFile, readState, wallpaperFile, type RefreshState } from '../../src/storage';
-import { card, colors, fonts } from '../../src/theme';
+import { card, colors, type } from '../../src/theme';
 import { refreshWallpaper, uncoverLockScreen } from '../../src/wallpaper';
 import { refreshSchedule, scheduleRefresh } from '../../src/wallpaperTask';
 
@@ -138,167 +138,158 @@ export default function WallpaperScreen() {
   const animatedLock = Boolean(live?.lock) && !config.lockStill;
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Lock screen</Text>
-
-        <View style={[card, styles.previewCard]}>
-          <View style={styles.phone}>
-            {scene ? (
-              <>
-                <Image source={THUMBNAILS[scene.id]} style={styles.image} contentFit="cover" />
-                {state?.listRect && state.look?.startsWith('scene:') && listFile().exists ? (
-                  <Image key={state.updatedAt} source={{ uri: listFile().uri }} style={[styles.list, place(state.listRect)]} contentFit="fill" cachePolicy="none" />
-                ) : null}
-              </>
-            ) : file.exists ? (
-              <Image key={state?.updatedAt ?? 'none'} source={{ uri: file.uri }} style={styles.image} contentFit="cover" cachePolicy="none" />
-            ) : (
-              <Text style={styles.muted}>No image yet</Text>
-            )}
-          </View>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.label}>Last changed</Text>
-            <Text style={styles.value}>{ago(state?.updatedAt)}</Text>
-            <Text style={[styles.label, { marginTop: 8 }]}>Last check</Text>
-            <Text style={styles.value}>
-              {last ? `${RESULT_LABEL[last.result]} · ${ago(last.at)}` : 'never'}
-            </Text>
-            {last?.result === 'error' && last.detail ? <Text style={styles.error}>{last.detail}</Text> : null}
-            <Pressable style={[styles.button, (busy || !isConfigured(config)) && { opacity: 0.5 }]} onPress={refreshNow} disabled={busy || !isConfigured(config)}>
-              {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.buttonText}>Refresh now</Text>}
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={card}>
-          <Text style={styles.value}>Wallpaper</Text>
-          <Text style={styles.muted}>{scene ? `${scene.blurb}. It moves for about 20 seconds when the screen comes on, then rests.` : 'The paper, or the background you uploaded.'}</Text>
-          <ScenePicker value={scene?.id ?? null} onChange={changeScene} disabled={!ready} />
-
-          {scene && live && !live.home ? (
+    <Screen title="Lock screen">
+      <View style={[card, styles.previewCard]}>
+        <View style={styles.phone}>
+          {scene ? (
             <>
-              <Pressable style={[styles.button, { marginTop: 14 }, !canTurnOn && { opacity: 0.5 }]} onPress={openPreview} disabled={!canTurnOn}>
-                <Text style={styles.buttonText}>Turn on the animation</Text>
-              </Pressable>
-              <Text style={[styles.muted, { marginTop: 8 }]}>
-                Android shows a preview first. Choose the home and lock screens if it asks. Until then, the lock screen has a still picture of the scene.
-              </Text>
+              <Image source={THUMBNAILS[scene.id]} style={styles.image} contentFit="cover" />
+              {state?.listRect && state.look?.startsWith('scene:') && listFile().exists ? (
+                <Image key={state.updatedAt} source={{ uri: listFile().uri }} style={[styles.list, place(state.listRect)]} contentFit="fill" cachePolicy="none" />
+              ) : null}
             </>
-          ) : null}
-          {scene && live?.home ? (
-            <>
-              <Text style={[styles.label, { marginTop: 14 }]}>On the lock screen</Text>
+          ) : file.exists ? (
+            <Image key={state?.updatedAt ?? 'none'} source={{ uri: file.uri }} style={styles.image} contentFit="cover" cachePolicy="none" />
+          ) : (
+            <Text style={type.note}>No image yet</Text>
+          )}
+        </View>
+        <View style={styles.status}>
+          <Text style={type.heading}>{scene?.name ?? 'Paper'}</Text>
+          <Text style={type.note}>{`Changed ${ago(state?.updatedAt)}`}</Text>
+          <Text style={type.note}>{last ? `Checked ${ago(last.at)}: ${RESULT_LABEL[last.result].toLowerCase()}` : 'Not checked yet'}</Text>
+          {last?.result === 'error' && last.detail ? <Text style={styles.error}>{last.detail}</Text> : null}
+          <Button label="Refresh now" onPress={refreshNow} busy={busy} disabled={!isConfigured(config)} style={styles.refresh} />
+        </View>
+      </View>
+
+      <View style={[card, styles.stack]}>
+        <View>
+          <Text style={type.heading}>Wallpaper</Text>
+          <Text style={type.note}>{scene ? `${scene.blurb}. It moves for about 20 seconds when the screen comes on, then rests.` : 'The paper, or the background you uploaded.'}</Text>
+        </View>
+        <ScenePicker value={scene?.id ?? null} onChange={changeScene} disabled={!ready} />
+
+        {scene && live && !live.home ? (
+          <>
+            <Button label="Turn on the animation" kind="quiet" onPress={openPreview} disabled={!canTurnOn} />
+            <Text style={type.note}>
+              Android shows a preview first. Choose the home and lock screens if it asks. Until then, the lock screen has a still picture of the scene.
+            </Text>
+          </>
+        ) : null}
+        {scene && live?.home ? (
+          <>
+            <View>
+              <Text style={type.body}>On the lock screen</Text>
               <Segmented
                 options={['animated', 'still'] as const}
                 value={animatedLock ? 'animated' : 'still'}
                 format={(v) => (v === 'animated' ? 'Animated' : 'Still picture')}
                 onChange={changeLockScreen}
               />
-              <Text style={[styles.muted, { marginTop: 8 }]}>
-                {animatedLock
-                  ? "Lock the phone to check. If the scene isn't there or never moves, this phone doesn't allow it: choose Still picture."
-                  : 'The home screen is animated. The lock screen has a still picture of the scene with your list.'}
-              </Text>
-              <View style={[styles.row, { marginTop: 14 }]}>
-                <Text style={[styles.value, { flex: 1 }]}>Show the list on the home screen too</Text>
-                <Switch value={config.listOnHome} onValueChange={(listOnHome) => update({ listOnHome }).then(refreshNow)} disabled={!ready} />
-              </View>
-            </>
-          ) : null}
-          {scene && live?.error ? <Text style={[styles.error, { marginTop: 8 }]}>This scene couldn&apos;t be drawn: {live.error}</Text> : null}
-          {!scene && live?.home ? (
-            <Text style={[styles.muted, { marginTop: 10 }]}>The home screen keeps its animation until you choose another wallpaper in Android&apos;s settings.</Text>
-          ) : null}
-        </View>
-
-        <View style={card}>
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.value}>Update automatically</Text>
-              <Text style={styles.muted}>
-                {schedule?.available === false
-                  ? 'Background work is restricted on this phone. See Setup.'
-                  : schedule?.registered
-                    ? 'Scheduled. Android decides the exact time.'
-                    : 'Not scheduled'}
-              </Text>
             </View>
-            <Switch value={config.autoUpdate} onValueChange={(v) => changeSchedule({ autoUpdate: v })} />
+            <Text style={type.note}>
+              {animatedLock
+                ? "Lock the phone to check. If the scene isn't there or never moves, this phone doesn't allow it: choose Still picture."
+                : 'The home screen is animated. The lock screen has a still picture of the scene with your list.'}
+            </Text>
+            <View style={styles.row}>
+              <Text style={[type.body, styles.grow]}>Show the list on the home screen too</Text>
+              <Toggle
+                value={config.listOnHome}
+                onValueChange={(listOnHome) => update({ listOnHome }).then(refreshNow)}
+                disabled={!ready}
+                accessibilityLabel="Show the list on the home screen too"
+              />
+            </View>
+          </>
+        ) : null}
+        {scene && live?.error ? <Text style={styles.error}>This scene couldn&apos;t be drawn: {live.error}</Text> : null}
+        {!scene && live?.home ? (
+          <Text style={type.note}>The home screen keeps its animation until you choose another wallpaper in Android&apos;s settings.</Text>
+        ) : null}
+      </View>
+
+      <View style={[card, styles.stack]}>
+        <View style={styles.row}>
+          <View style={styles.grow}>
+            <Text style={type.heading}>Update automatically</Text>
+            <Text style={type.note}>
+              {schedule?.available === false
+                ? 'Background work is restricted on this phone. See Setup.'
+                : schedule?.registered
+                  ? 'Scheduled. Android decides the exact time.'
+                  : 'Not scheduled'}
+            </Text>
           </View>
-          <Text style={[styles.label, { marginTop: 14 }]}>At most every</Text>
+          <Toggle value={config.autoUpdate} onValueChange={(v) => changeSchedule({ autoUpdate: v })} accessibilityLabel="Update automatically" />
+        </View>
+        <View>
+          <Text style={type.note}>At most every</Text>
           <Segmented
             options={[15, 30, 60] as const}
             value={config.intervalMin}
             format={(m) => `${m} min`}
             onChange={(m) => changeSchedule({ intervalMin: m })}
           />
-          {scene && live?.home ? null : (
-            <>
-              <Text style={[styles.label, { marginTop: 14 }]}>Set the image on</Text>
-              <Segmented
-                options={['lock', 'both'] as const}
-                value={config.target === 'home' ? 'both' : config.target}
-                format={(t) => (t === 'lock' ? 'Lock screen' : 'Lock + home')}
-                onChange={changeTarget}
-              />
-            </>
-          )}
-          {__DEV__ ? (
-            <Pressable onPress={() => BackgroundTask.triggerTaskWorkerForTestingAsync().then(reload)} style={{ marginTop: 14 }}>
-              <Text style={styles.link}>Run the background task now (development builds only)</Text>
-            </Pressable>
-          ) : null}
         </View>
+        {scene && live?.home ? null : (
+          <View>
+            <Text style={type.note}>Set the image on</Text>
+            <Segmented
+              options={['lock', 'both'] as const}
+              value={config.target === 'home' ? 'both' : config.target}
+              format={(t) => (t === 'lock' ? 'Lock screen' : 'Lock + home')}
+              onChange={changeTarget}
+            />
+          </View>
+        )}
+        {__DEV__ ? (
+          <Button
+            small
+            kind="quiet"
+            label="Run the background task now (development builds only)"
+            onPress={() => BackgroundTask.triggerTaskWorkerForTestingAsync().then(reload)}
+          />
+        ) : null}
+      </View>
 
-        <View style={card}>
-          <Text style={styles.value}>Recent checks</Text>
-          {state?.log.length ? (
-            state.log.slice(0, 15).map((e, i) => (
-              <View key={i} style={styles.logRow}>
-                <Text style={[styles.logResult, e.result === 'error' && { color: colors.overdue }]}>{RESULT_LABEL[e.result]}</Text>
-                <Text style={styles.logMeta} numberOfLines={2}>
-                  {ago(e.at)} · {SOURCE_LABEL[e.source]}
-                  {e.detail ? ` · ${e.detail}` : ''}
-                </Text>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.muted}>Nothing yet.</Text>
-          )}
+      <Fold title="Recent checks" note={state?.log.length ? undefined : 'none yet'}>
+        <View>
+          {state?.log.slice(0, 15).map((e, i) => (
+            <Text key={i} style={styles.logRow} numberOfLines={3}>
+              <Text style={[styles.logResult, e.result === 'error' && { color: colors.overdue }]}>{RESULT_LABEL[e.result]}</Text>
+              {` · ${ago(e.at)} · ${SOURCE_LABEL[e.source]}${e.detail ? ` · ${e.detail}` : ''}`}
+            </Text>
+          ))}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </Fold>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.desk },
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontFamily: fonts.handBold, fontSize: 40, lineHeight: 50, color: colors.ink },
-  previewCard: { flexDirection: 'row', gap: 16 },
+  previewCard: { flexDirection: 'row', gap: 14 },
   phone: {
-    width: 120,
+    width: 104,
     aspectRatio: 9 / 20,
-    borderRadius: 16,
-    borderWidth: 4,
-    borderColor: colors.ink,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: colors.chosen,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.paper,
+    backgroundColor: colors.field,
   },
   image: { width: '100%', height: '100%' },
   list: { position: 'absolute' },
-  label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft },
-  value: { fontSize: 15, color: colors.ink, fontWeight: '500' },
-  muted: { fontSize: 13, color: colors.inkSoft },
-  error: { fontSize: 13, color: colors.overdue },
+  status: { flex: 1, gap: 3 },
+  refresh: { marginTop: 'auto' },
+  stack: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  button: { marginTop: 'auto', backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 10, alignItems: 'center' },
-  buttonText: { color: colors.paper, fontWeight: '600' },
-  link: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
-  logRow: { flexDirection: 'row', gap: 10, paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  logResult: { width: 72, fontSize: 13, fontWeight: '600', color: colors.ink },
-  logMeta: { flex: 1, fontSize: 13, color: colors.inkSoft },
+  grow: { flex: 1 },
+  error: { ...type.note, color: colors.overdue },
+  logRow: { ...type.note, paddingVertical: 5 },
+  logResult: { fontWeight: '600', color: colors.ink },
 });

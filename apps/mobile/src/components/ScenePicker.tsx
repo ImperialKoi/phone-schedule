@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SCENES } from '../scenes';
 import { THUMBNAILS } from '../scenes/thumbnails';
-import { colors, fonts } from '../theme';
+import { colors } from '../theme';
 
 /** Null is the image the server draws: the paper, or an uploaded background. */
 export function ScenePicker({ value, onChange, disabled }: { value: string | null; onChange: (scene: string | null) => void; disabled?: boolean }) {
@@ -35,12 +35,12 @@ export function ScenePicker({ value, onChange, disabled }: { value: string | nul
 
 const styles = StyleSheet.create({
   // Reaches the card's edges, so it's clear there's more to the side.
-  scroll: { marginHorizontal: -16, marginTop: 10 },
-  row: { paddingHorizontal: 16, gap: 10 },
-  option: { width: 84, alignItems: 'center', gap: 4 },
-  frame: { width: 84, aspectRatio: 9 / 20, borderRadius: 14, borderWidth: 3, borderColor: 'transparent', padding: 2 },
-  frameSelected: { borderColor: colors.ink },
-  image: { flex: 1, borderRadius: 9, backgroundColor: colors.desk },
-  name: { fontFamily: fonts.type, fontSize: 11, color: colors.inkSoft },
-  nameSelected: { fontFamily: fonts.typeBold, color: colors.ink },
+  scroll: { marginHorizontal: -14 },
+  row: { paddingHorizontal: 11, gap: 6 },
+  option: { width: 84, alignItems: 'center', gap: 3 },
+  frame: { width: 84, aspectRatio: 9 / 20, borderRadius: 15, borderWidth: 2, borderColor: 'transparent', padding: 3 },
+  frameSelected: { borderColor: colors.done },
+  image: { flex: 1, borderRadius: 10, backgroundColor: colors.field },
+  name: { fontSize: 12, lineHeight: 16, color: colors.inkSoft },
+  nameSelected: { fontWeight: '600', color: colors.ink },
 });
