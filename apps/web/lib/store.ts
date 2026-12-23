@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** The file changed since it was read; re-read and try again. */
@@ -15,6 +15,8 @@ export interface StoredFile<T = unknown> {
 export interface DataStore {
   /** JSON files. */
   read(paths: string[]): Promise<Map<string, StoredFile>>;
+  /** Paths of the files in these folders. A folder that doesn't exist has none. */
+  list(folders: string[]): Promise<string[]>;
   /** Writes a JSON file if it still has `sha` (null = must not exist yet). Returns the new sha. */
   write(path: string, data: unknown, sha: string | null, message: string): Promise<string>;
   /** Raw bytes of a binary file, or null if there isn't one. */
@@ -55,28 +57,43 @@ class GitHubStore implements DataStore {
       decls.push(`$e${i}: String!`);
       return `f${i}: object(expression: $e${i}) { ... on Blob { oid text isTruncated } }`;
     });
-    const query = `query(${decls.join(', ')}) { repository(owner: $owner, name: $name) { ${fields.join(' ')} } }`;
-
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: this.headers(),
-      body: JSON.stringify({ query, variables: vars }),
-      cache: 'no-store',
-    });
-    const body = (await res.json().catch(() => null)) as {
-      data?: { repository: Record<string, { oid: string; text: string | null; isTruncated: boolean } | null> | null };
-      errors?: { message: string }[];
-    } | null;
-    if (!res.ok || !body?.data?.repository) {
-      throw new Error(`GitHub read failed (${res.status}): ${body?.errors?.map((e) => e.message).join('; ') ?? 'no data'}`);
-    }
+    const repository = await this.query<{ oid: string; text: string | null; isTruncated: boolean }>(decls, fields, vars);
     paths.forEach((p, i) => {
-      const blob = body.data!.repository![`f${i}`];
+      const blob = repository[`f${i}`];
       if (!blob) return out.set(p, { data: null, sha: null });
       if (blob.text === null || blob.isTruncated) throw new Error(`${p} is too large or not text`);
       out.set(p, { data: JSON.parse(blob.text), sha: blob.oid });
     });
     return out;
+  }
+
+  async list(folders: string[]): Promise<string[]> {
+    const vars: Record<string, string> = { owner: this.owner, name: this.repo };
+    folders.forEach((f, i) => (vars[`e${i}`] = `${this.branch}:${f}`));
+    const repository = await this.query<{ entries: { name: string }[] }>(
+      ['$owner: String!', '$name: String!', ...folders.map((_, i) => `$e${i}: String!`)],
+      folders.map((_, i) => `f${i}: object(expression: $e${i}) { ... on Tree { entries { name } } }`),
+      vars,
+    );
+    return folders.flatMap((f, i) => repository[`f${i}`]?.entries.map((e) => `${f}/${e.name}`) ?? []);
+  }
+
+  private async query<T>(decls: string[], fields: string[], variables: Record<string, string>): Promise<Record<string, T | null>> {
+    const query = `query(${decls.join(', ')}) { repository(owner: $owner, name: $name) { ${fields.join(' ')} } }`;
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ query, variables }),
+      cache: 'no-store',
+    });
+    const body = (await res.json().catch(() => null)) as {
+      data?: { repository: Record<string, T | null> | null };
+      errors?: { message: string }[];
+    } | null;
+    if (!res.ok || !body?.data?.repository) {
+      throw new Error(`GitHub read failed (${res.status}): ${body?.errors?.map((e) => e.message).join('; ') ?? 'no data'}`);
+    }
+    return body.data.repository;
   }
 
   private contentsUrl(filePath: string): string {
@@ -157,6 +174,20 @@ class FsStore implements DataStore {
       out.set(p, { data: text === null ? null : JSON.parse(text), sha });
     }
     return out;
+  }
+
+  async list(folders: string[]): Promise<string[]> {
+    const names = await Promise.all(
+      folders.map(async (f) => {
+        try {
+          return (await readdir(path.join(this.root, f))).map((name) => `${f}/${name}`);
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+          throw err;
+        }
+      }),
+    );
+    return names.flat();
   }
 
   async write(p: string, data: unknown, sha: string | null): Promise<string> {

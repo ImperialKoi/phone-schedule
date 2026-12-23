@@ -1,6 +1,7 @@
 /**
- * Pulls the events from today to a month ahead from Google Calendar into a
- * checkout of the `data` branch. On the first run of a new day it also writes
+ * Pulls the events from today on from Google Calendar into a checkout of the
+ * `data` branch: a file for each of the next 30 days, and for each later day
+ * with something on it. On the first run of a new day it also writes
  * that day's rollover file and adds the finished day to the stats.
  *
  * Only writes files the sync owns (calendar/, calendars.json, carry/,
@@ -12,7 +13,7 @@
  * --offline skips Google and only does the rollover and stats, using the
  * calendar files already in the folder (handy for testing).
  */
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -27,9 +28,11 @@ import {
   emptyStats,
   eventsElsewhere,
   isISODate,
+  localDateOf,
   summarizeDay,
   todayIn,
   withDefaults,
+  type CalendarEvent,
   type CalendarSnapshot,
   type CalendarsFile,
   type CarryFile,
@@ -42,6 +45,7 @@ import {
 import {
   listCalendars,
   listEvents,
+  listLaterEvents,
   normalizeEvent,
   refreshAccessToken,
   sortEvents,
@@ -92,7 +96,16 @@ async function writeJson(rel: string, data: unknown): Promise<void> {
   await rename(`${file}.tmp`, file);
 }
 
-/** Today and every later day the list covers. */
+/** The days with a file in a folder, from `first` on. */
+async function storedDates(folder: string, first: ISODate): Promise<ISODate[]> {
+  const names = await readdir(path.join(dataDir, folder)).catch(() => [] as string[]);
+  return names.map((n) => n.replace(/\.json$/, '')).filter((d) => isISODate(d) && d >= first);
+}
+
+/** How long the later days may take. The next month matters more, and isn't saved until this is done. */
+const LATER_TIMEOUT_MS = 45_000;
+
+/** Today and the days that always get a file. */
 const datesFrom = (today: ISODate) => Array.from({ length: LOOKAHEAD_DAYS + 1 }, (_, i) => addDays(today, i));
 
 async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
@@ -109,9 +122,6 @@ async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
     (c) => c.selected && !NOT_TASKS.test(c.id) && !settings.calendars.excluded.includes(c.id),
   );
 
-  const calendarsFile: CalendarsFile = { timezone, calendars };
-  await writeJson('calendars.json', calendarsFile);
-
   const today = todayOverride ?? todayIn(timezone);
   const dates = datesFrom(today);
   const from = dayBounds(today, timezone).start;
@@ -127,18 +137,50 @@ async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
     console.log(`${date}: ${snapshot.events.length} events from ${included.length} calendars`);
     if (dryRun) for (const e of snapshot.events) console.log(`  ${e.allDay ? 'all day' : e.start.slice(11, 16)}  ${e.title}  [${e.colorId ?? 'calendar colour'}]`);
   }
-  return { timezone, today, calendars };
+
+  let laterSyncedOn = (await readJson<CalendarsFile>('calendars.json'))?.laterSyncedOn;
+  try {
+    // Free/busy calendars can't be asked for each repeating event once, so their list would never end.
+    await syncLater(token, included.filter((c) => c.accessRole !== 'freeBusyReader').map((c) => c.id), addDays(dates.at(-1)!, 1), timezone);
+    laterSyncedOn = today;
+  } catch (err) {
+    // What's known about those days stays as it was, with the day it's from.
+    console.log(`::warning::Couldn't sync the events more than ${LOOKAHEAD_DAYS} days ahead: ${err instanceof Error ? err.message : err}`);
+  }
+  const calendarsFile: CalendarsFile = { timezone, calendars, ...(laterSyncedOn ? { laterSyncedOn } : {}) };
+  await writeJson('calendars.json', calendarsFile);
+  return { timezone, today, calendars, laterSyncedOn };
+}
+
+/** Writes a file for each day from `first` on that has an event. */
+async function syncLater(token: string, calendarIds: string[], first: ISODate, timezone: string) {
+  const signal = AbortSignal.timeout(LATER_TIMEOUT_MS);
+  const events = (await Promise.all(calendarIds.map((id) => listLaterEvents(token, id, first, timezone, signal)))).flat();
+  // Also the days that had one before, or that a task was added to in the app: that's how its deletion in Google Calendar shows.
+  const byDate = new Map<ISODate, CalendarEvent[]>();
+  for (const d of [...(await storedDates('calendar', first)), ...(await storedDates('state', first))]) byDate.set(d, []);
+  for (const e of events) {
+    const date = localDateOf(e.start, timezone);
+    byDate.set(date, [...(byDate.get(date) ?? []), e]);
+  }
+  for (const [date, on] of byDate) {
+    const snapshot: CalendarSnapshot = { date, timezone, events: sortEvents(on) };
+    await writeJson(`calendar/${date}.json`, snapshot);
+  }
+  console.log(`From ${first} on: ${events.length} events`);
 }
 
 /**
  * Writes `carry/<day>.json` for today, and for any recent day the sync missed,
  * oldest first so each day carries what the previous one left unfinished.
  */
-async function rollover(today: ISODate, timezone: string, settings: Settings, calendars: CalendarsFile['calendars']) {
+async function rollover(today: ISODate, settings: Settings, { timezone, calendars, laterSyncedOn }: CalendarsFile) {
   let stats = (await readJson<StatsFile>('stats.json')) ?? emptyStats();
   let statsChanged = false;
   const tasks = await readJson<TasksFile>('tasks.json');
-  const current = await Promise.all(datesFrom(today).map((d) => readJson<CalendarSnapshot>(`calendar/${d}.json`)));
+  // Where every event is now. Later days that weren't synced today could still hold one that has moved.
+  const known = laterSyncedOn === today ? await storedDates('calendar', today) : datesFrom(today);
+  const current = await Promise.all(known.map((d) => readJson<CalendarSnapshot>(`calendar/${d}.json`)));
   // The last day the sync ran before now. Checked first: this fills in the days it missed.
   let syncedOn: ISODate | undefined;
   for (let back = 1; back <= CATCH_UP_DAYS && !syncedOn; back++) {
@@ -187,15 +229,15 @@ async function rollover(today: ISODate, timezone: string, settings: Settings, ca
 async function main() {
   if (args.today && !isISODate(args.today)) throw new Error('--today must be YYYY-MM-DD');
   const settings = withDefaults(await readJson<Partial<Settings>>('settings.json'));
-  let synced: { timezone: string; today: ISODate; calendars: CalendarsFile['calendars'] };
+  let synced: CalendarsFile & { today: ISODate };
   if (args.offline) {
     const file = await readJson<CalendarsFile>('calendars.json');
     const timezone = settings.timezone ?? file?.timezone ?? DEFAULT_TIMEZONE;
-    synced = { timezone, today: args.today ?? todayIn(timezone), calendars: file?.calendars ?? [] };
+    synced = { timezone, today: args.today ?? todayIn(timezone), calendars: file?.calendars ?? [], laterSyncedOn: file?.laterSyncedOn };
   } else {
     synced = await syncCalendar(settings, args.today);
   }
-  await rollover(synced.today, synced.timezone, settings, synced.calendars);
+  await rollover(synced.today, settings, synced);
   console.log(changed.length ? `${dryRun ? 'Would change' : 'Changed'}: ${changed.join(', ')}` : 'No changes');
 }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { NextRequest } from 'next/server';
-import { LOOKAHEAD_DAYS, addDays, atLocalTime, choiceKey, editRecord, monthDay, type AddedTask } from '@reminder/shared';
+import { atLocalTime, choiceKey, editRecord, type AddedTask } from '@reminder/shared';
 import { insertEvent } from '@reminder/shared/google';
 import { defaultEnd } from '@reminder/shared/quick-add';
 import { focusPayload, loadContext, mutateDay, mutateTasks, resolveDay, viewFor, type Context } from '@/lib/data';
@@ -60,10 +60,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ dat
         } else {
           warning = 'Google Calendar is not connected, so the task was only added here.';
         }
-      }
-
-      if (date > addDays(ctx.today, LOOKAHEAD_DAYS)) {
-        warning ??= `Added. It shows on the list from ${monthDay(addDays(date, -LOOKAHEAD_DAYS))}, ${LOOKAHEAD_DAYS} days before.`;
       }
 
       const task: AddedTask = {

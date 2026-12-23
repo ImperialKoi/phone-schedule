@@ -1,10 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { dayBounds } from './dates';
-import { normalizeEvent, sortEvents, type GEvent } from './google';
+import { addDays, dayBounds } from './dates';
+import { laterEvents, normalizeEvent, sortEvents, type GEvent } from './google';
 
 const date = '2026-10-17';
 const bounds = dayBounds(date, 'America/Toronto');
 const norm = (e: Partial<GEvent>) => normalizeEvent({ id: 'x', ...e }, 'me@example.com', date, bounds);
+
+describe('laterEvents', () => {
+  const day = (id: string, on: string, extra: Partial<GEvent> = {}): GEvent => ({ id, summary: id, start: { date: on }, end: { date: addDays(on, 1) }, ...extra });
+  const ids = (items: GEvent[]) => laterEvents(items, 'me@example.com', '2026-11-18', 'America/Toronto').map((e) => e.id);
+
+  it('keeps what starts from that day on, in the owner’s time zone, however far ahead', () => {
+    expect(
+      ids([
+        day('before', '2026-11-17'),
+        day('first', '2026-11-18'),
+        day('far', '2031-06-01'),
+        { id: 'late', start: { dateTime: '2026-11-18T03:00:00Z' }, end: { dateTime: '2026-11-18T06:00:00Z' } },
+        { id: 'timed', start: { dateTime: '2027-02-28T18:00:00-05:00' }, end: { dateTime: '2027-02-28T19:00:00-05:00' } },
+      ]),
+    ).toEqual(['first', 'far', 'timed']);
+  });
+
+  it('keeps the first few of something that repeats, but every renamed one', () => {
+    const weekly = Array.from({ length: 6 }, (_, i) => day(`club-${i}`, `2026-12-0${i + 1}`, { recurringEventId: 'club', summary: i === 5 ? 'Club final' : 'Club' }));
+    expect(ids(weekly)).toEqual(['club-0', 'club-1', 'club-2', 'club-5']);
+  });
+
+  it('counts a repeating event changed from some day on as one', () => {
+    const series = ['club', 'club', 'club_R20270304T200000', 'club_R20270304T200000'];
+    expect(ids(series.map((s, i) => day(`club-${i}`, `2027-03-0${i + 1}`, { recurringEventId: s, summary: 'Club' })))).toEqual(['club-0', 'club-1', 'club-2']);
+  });
+
+  it('drops birthdays, and cancelled occurrences, which have no time', () => {
+    expect(ids([day('bday', '2027-01-05', { eventType: 'birthday', recurringEventId: 'b' }), { id: 'gone', status: 'cancelled' }])).toEqual([]);
+  });
+});
 
 describe('normalizeEvent', () => {
   it('keeps a timed event and its colour', () => {

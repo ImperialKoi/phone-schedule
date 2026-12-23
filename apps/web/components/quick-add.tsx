@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { monthDay, shortWeekday, type Importance } from '@reminder/shared';
+import { dayLabel, type Importance } from '@reminder/shared';
 import { defaultEnd, parseQuickAdd } from '@reminder/shared/quick-add';
 import type { CategoryOption } from '@/lib/types';
+import { DateButton } from './date-button';
+import { XIcon } from './icons';
 import { onNight } from './night';
 
 export interface NewTask {
@@ -52,6 +54,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   const [text, setText] = useState('');
   const [category, setCategory] = useState<string>('');
   const [importance, setImportance] = useState<Importance | ''>('');
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [toCalendar, setToCalendar] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -66,7 +69,9 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   );
   const chosen = parsed?.colorKey ?? (categories.some((c) => c.colorKey === category) ? category : categories[0]?.colorKey);
   const chosenCat = categories.find((c) => c.colorKey === chosen);
-  const date = parsed?.date ?? today;
+  // One picked before midnight may be over by now.
+  const picked = pickedDate && pickedDate >= today ? pickedDate : null;
+  const date = picked ?? parsed?.date ?? today;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -86,6 +91,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
     if (ok) {
       setText('');
       setImportance('');
+      setPickedDate(null);
       save(LAST_CATEGORY, chosen);
     }
   }
@@ -100,6 +106,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
           aria-label="New task"
           className="field min-w-0 flex-1"
         />
+        <DateButton picked={picked} typed={parsed?.date} min={today} onPick={setPickedDate} />
         <button
           type="submit"
           disabled={busy || !parsed?.title}
@@ -110,9 +117,18 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 px-1 text-sm text-ink-soft">
+        {parsed?.title || picked ? (
+          <Chip>
+            {dayLabel(date, today)}
+            {picked ? (
+              <button type="button" onClick={() => setPickedDate(null)} aria-label="Clear the date" className="-mr-1 ml-1 align-middle hover:text-ink">
+                <XIcon className="size-3" />
+              </button>
+            ) : null}
+          </Chip>
+        ) : null}
         {parsed?.title ? (
           <>
-            <Chip>{date === today ? 'Today' : `${shortWeekday(date)} ${monthDay(date).split(' ')[1]}`}</Chip>
             <Chip>{parsed.start ? `${hhmmLabel(parsed.start)}–${hhmmLabel(parsed.end ?? defaultEnd(parsed.start))}` : 'No time'}</Chip>
             {parsed.importance ? <Chip>{parsed.importance} importance</Chip> : null}
             {parsed.ongoing !== undefined ? <Chip>{parsed.ongoing ? 'ongoing' : 'one-off'}</Chip> : null}

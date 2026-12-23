@@ -2,7 +2,8 @@
  * Minimal Google Calendar API client (plain fetch, no SDK), used by the sync
  * Action and by the backend for write-back.
  */
-import { addDays } from './dates';
+import { seriesId } from './board';
+import { addDays, dayBounds, localDateOf } from './dates';
 import type { CalendarAccessRole, CalendarEvent, CalendarInfo, ISODate } from './types';
 
 const API = 'https://www.googleapis.com/calendar/v3';
@@ -82,6 +83,8 @@ export interface GEvent {
   location?: string;
   htmlLink?: string;
   recurringEventId?: string;
+  /** Only on the repeating event itself, not on its occurrences. */
+  recurrence?: string[];
   eventType?: string;
   start?: GEventTime;
   end?: GEventTime;
@@ -114,28 +117,29 @@ export function toCalendarInfo(c: GCalendarListEntry): CalendarInfo & { selected
   };
 }
 
+/** Every occurrence of every event between two times, in order. Without `timeMax`: every event there is, but each repeating one only once. */
 export async function listEvents(
   token: string,
   calendarId: string,
   timeMin: Date,
-  timeMax: Date,
+  timeMax: Date | undefined,
   timeZone: string,
+  signal?: AbortSignal,
 ): Promise<GEvent[]> {
   const out: GEvent[] = [];
   let pageToken: string | undefined;
   do {
     const q = new URLSearchParams({
       timeMin: timeMin.toISOString(),
-      timeMax: timeMax.toISOString(),
-      singleEvents: 'true',
-      orderBy: 'startTime',
-      maxResults: '250',
+      ...(timeMax ? { timeMax: timeMax.toISOString(), singleEvents: 'true', orderBy: 'startTime' } : {}),
+      maxResults: '2500',
       timeZone,
       ...(pageToken ? { pageToken } : {}),
     });
     const page = await call<{ items?: GEvent[]; nextPageToken?: string }>(
       token,
       `/calendars/${encodeURIComponent(calendarId)}/events?${q}`,
+      { signal },
     );
     out.push(...(page.items ?? []));
     pageToken = page.nextPageToken;
@@ -188,6 +192,43 @@ export function normalizeEvent(
   if (e.location) event.location = e.location;
   if (e.htmlLink) event.htmlLink = e.htmlLink;
   return event;
+}
+
+/** How far ahead to look for the next occurrence of something that repeats: far enough for every two years. */
+const REPEATS_DAYS = 3 * 365;
+
+/** Occurrences to keep of something that repeats. The list shows one, but the first ones can be ticked off early. */
+const REPEATS_KEPT = 3;
+
+/** Every event that starts on `first` or later, however far ahead. */
+export async function listLaterEvents(token: string, calendarId: string, first: ISODate, timeZone: string, signal?: AbortSignal): Promise<CalendarEvent[]> {
+  const from = dayBounds(first, timeZone).start;
+  const [all, soon] = await Promise.all([
+    listEvents(token, calendarId, from, undefined, timeZone, signal),
+    listEvents(token, calendarId, from, dayBounds(addDays(first, REPEATS_DAYS), timeZone).start, timeZone, signal),
+  ]);
+  return laterEvents([...all.filter((e) => !e.recurrence && !e.recurringEventId), ...soon.filter((e) => e.recurringEventId)], calendarId, first, timeZone);
+}
+
+/** Converts events that start on `first` or later. Occurrences of the same thing have to be in order. */
+export function laterEvents(items: GEvent[], calendarId: string, first: ISODate, timeZone: string): CalendarEvent[] {
+  const kept = new Map<string, number>();
+  return items.flatMap((e) => {
+    // Google makes these from contacts. All of them would be on the list all year; they still show up a month ahead.
+    if (e.eventType === 'birthday') return [];
+    const start = e.start?.date ?? e.start?.dateTime;
+    const date = start && localDateOf(start, timeZone);
+    if (!date || date < first) return [];
+    const event = normalizeEvent(e, calendarId, date, dayBounds(date, timeZone));
+    if (!event) return [];
+    if (event.recurringEventId) {
+      const series = `${seriesId(event.recurringEventId)}:${event.title}`;
+      const n = kept.get(series) ?? 0;
+      if (n >= REPEATS_KEPT) return [];
+      kept.set(series, n + 1);
+    }
+    return [event];
+  });
 }
 
 export function sortEvents(events: CalendarEvent[]): CalendarEvent[] {

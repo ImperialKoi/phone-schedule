@@ -38,7 +38,11 @@ const timed = (id: string, title: string, start: string, end: string, extra: Par
 const events = [event('mail', 'Email sponsors', d(5)), event('essay', 'Essay due', d(3)), event('fair', 'Science fair', d(-1), d(3))];
 
 let dir: string;
-let api: { GET: typeof import('@/app/api/focus/route').GET; PATCH: typeof import('@/app/api/day/[date]/tasks/[id]/route').PATCH };
+let api: {
+  GET: typeof import('@/app/api/focus/route').GET;
+  POST: typeof import('@/app/api/day/[date]/tasks/route').POST;
+  PATCH: typeof import('@/app/api/day/[date]/tasks/[id]/route').PATCH;
+};
 
 beforeAll(async () => {
   dir = await mkdtemp(path.join(tmpdir(), 'reminder-'));
@@ -47,6 +51,7 @@ beforeAll(async () => {
   vi.stubEnv('SESSION_SECRET', 'x'.repeat(64));
   api = {
     GET: (await import('@/app/api/focus/route')).GET,
+    POST: (await import('@/app/api/day/[date]/tasks/route')).POST,
     PATCH: (await import('@/app/api/day/[date]/tasks/[id]/route')).PATCH,
   };
 });
@@ -254,6 +259,79 @@ describe('changes made in Google Calendar', () => {
 
     await change('Science camp', { title: 'Science camp', start: '09:00', end: '10:00', colorKey: 'event:5' });
     expect(vi.mocked(patchEvent).mock.calls[1]![3]).toMatchObject({ start: new Date(`${d(1)}T13:00:00Z`) });
+  });
+});
+
+describe('tasks more than a month ahead', () => {
+  /** What the sync writes for a later day with something on it. */
+  const later = async (date: string, on: CalendarEvent[], syncedOn = today) => {
+    await write(`calendar/${date}.json`, { date, timezone: TZ, events: on });
+    await write('calendars.json', { ...(await stored<object>('calendars.json')), laterSyncedOn: syncedOn });
+  };
+  const add = async (date: string, title: string) => {
+    const body = { title, colorKey: 'event:5', addToCalendar: false };
+    return (await (await api.POST(request('POST', body), { params: Promise.resolve({ date }) })).json()) as MutationPayload;
+  };
+
+  it('are on the list as soon as they are added, in deadline order', async () => {
+    await add('2028-06-01', 'Graduate');
+    const res = await add('2027-02-28', 'Science project');
+    expect(res.warning).toBeUndefined();
+    expect(boardTasks(res.board).slice(-2)).toMatchObject([
+      { title: 'Science project', due: '2027-02-28', priority: 'low' },
+      { title: 'Graduate', due: '2028-06-01', priority: 'low' },
+    ]);
+    expect(await titles(today)).toEqual(expect.arrayContaining(['Science project', 'Graduate', 'Email sponsors']));
+    // Every day until it's due, and then it's overdue.
+    for (const day of ['2027-01-28', '2027-01-29', '2027-02-28', '2027-03-01']) expect(await titles(day)).toContain('Science project');
+  });
+
+  it('come from Google Calendar too', async () => {
+    await later('2027-04-10', [event('trip', 'Spring trip', '2027-04-10', '2027-04-14')]);
+    expect((await on(today)).at(-1)).toMatchObject({ title: 'Spring trip', due: '2027-04-13' });
+  });
+
+  it('can be ticked off, and undone', async () => {
+    await later('2027-04-10', [event('trip', 'Book trip', '2027-04-10')]);
+    await add('2027-02-28', 'Buy skis');
+    for (const title of ['Book trip', 'Buy skis']) {
+      const res = await change(title, { done: true });
+      expect(boardTasks(res.board).map((t) => t.title)).not.toContain(title);
+      const undone = await change(title, { done: false }, res.board.done.find((t) => t.title === title));
+      expect(boardTasks(undone.board).map((t) => t.title)).toContain(title);
+      await change(title, { done: true });
+      for (const n of [0, 1, 40]) expect(await titles(d(n))).not.toContain(title);
+    }
+  });
+
+  it('leave the list when they are deleted or moved in Google Calendar', async () => {
+    const yesterday = at(d(-1)).toISOString();
+    await write(`state/2027-02-28.json`, { date: '2027-02-28', done: {}, dismissed: {}, added: [added('a', 'Deleted', yesterday), added('b', 'Moved', yesterday)] });
+    expect(await titles(today)).toEqual(expect.arrayContaining(['Deleted', 'Moved']));
+    await sync(today, events, []);
+    await later('2027-02-28', []);
+    await later('2027-03-05', [event('b', 'Moved', '2027-03-05')]);
+    expect((await on(today)).filter((t) => ['Deleted', 'Moved'].includes(t.title))).toMatchObject([{ title: 'Moved', due: '2027-03-05' }]);
+  });
+
+  it('stay when only the nearer days could be synced', async () => {
+    const yesterday = at(d(-1)).toISOString();
+    await write(`state/2027-02-28.json`, { date: '2027-02-28', done: {}, dismissed: {}, added: [added('a', 'New', yesterday)] });
+    // Still where it was before it moved to yesterday.
+    const carried = { id: 'carry:gcal:c', originalId: 'gcal:c', eventId: 'c', title: 'Dentist', colorKey: 'event:5', firstDate: d(-1) };
+    await sync(today, events, [carried]);
+    await later('2027-02-28', [event('c', 'Dentist', '2027-02-28')], d(-1));
+    expect(await on(today)).toEqual(expect.arrayContaining([expect.objectContaining({ title: 'New' }), expect.objectContaining({ title: 'Dentist', due: d(-1) })]));
+    await later('2027-02-28', []);
+    expect(await titles(today)).not.toContain('New');
+  });
+
+  it('are no longer overdue when moved there', async () => {
+    const carried = { id: 'carry:gcal:c', originalId: 'gcal:c', eventId: 'c', title: 'Dentist', colorKey: 'event:5', firstDate: d(-1) };
+    await sync(today, events, [carried]);
+    expect((await on(today)).find((t) => t.title === 'Dentist')).toMatchObject({ due: d(-1) });
+    await later('2027-03-05', [event('c', 'Dentist', '2027-03-05')]);
+    expect((await on(today)).filter((t) => t.title === 'Dentist')).toMatchObject([{ due: '2027-03-05' }]);
   });
 });
 

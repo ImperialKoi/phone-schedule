@@ -3,7 +3,7 @@ import { compareTasks } from './merge';
 import { isFinal, PRIORITIES, priorityOf } from './priority';
 import type { Board, BoardTask, DayView, ISODate, Reminder, Section, Settings, Task } from './types';
 
-/** Days after today that the sync fetches and the list covers. */
+/** Days after today that the sync always writes a calendar file for. Later days only have one when there's something on them. */
 export const LOOKAHEAD_DAYS = 30;
 
 /** Days after today that the phone sets alarms for, in case it can't check for changes for a while. */
@@ -11,13 +11,16 @@ export const REMINDER_DAYS = 7;
 
 const normalize = (title: string) => title.toLowerCase().replace(/\s+/g, ' ').trim();
 
+/** The same for a repeating event before and after a change to "this and following events", which Google makes a new series of. */
+export const seriesId = (recurringEventId: string) => recurringEventId.replace(/_R\d{8}(T\d{6}Z?)?$/, '');
+
 /** Keys shared by tasks that are the same thing on different days. */
 function sameAs(t: Task, s: Section): string[] {
   const title = normalize(t.title);
   // A multi-day event has the same id on every day it covers.
   const keys = [t.eventId ? `event:${t.eventId}` : `task:${t.id}`];
   // A renamed occurrence ("DECA regionals") still counts as its own thing.
-  if (t.recurringEventId) keys.push(`series:${t.recurringEventId}:${title}`);
+  if (t.recurringEventId) keys.push(`series:${seriesId(t.recurringEventId)}:${title}`);
   if (s.upcoming === 'once') keys.push(`name:${s.colorKey}:${title}`);
   return keys;
 }
