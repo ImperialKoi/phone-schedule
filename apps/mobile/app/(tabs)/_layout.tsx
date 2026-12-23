@@ -1,13 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { useEffect } from 'react';
+import { useUpdates } from 'expo-updates';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { askForNotifications, syncAlarms } from '../../src/alarms';
 import { isConfigured, loadConfig } from '../../src/config';
 import { colors, fonts } from '../../src/theme';
-import { checkForAppUpdate } from '../../src/updates';
+import { checkForAppUpdate, restartIntoUpdate } from '../../src/updates';
 import { refreshWallpaper } from '../../src/wallpaper';
 import { ensureScheduled } from '../../src/wallpaperTask';
+
+/** Away for this long, nobody minds the app restarting into a new version when they're back. Sooner, a banner offers it. */
+const AWAY_MS = 5 * 60_000;
 
 function refresh() {
   refreshWallpaper('app').catch(() => {});
@@ -15,6 +19,10 @@ function refresh() {
 }
 
 export default function TabsLayout() {
+  const { isUpdatePending } = useUpdates();
+  const pending = useRef(isUpdatePending);
+  pending.current = isUpdatePending;
+
   // Refresh the lock screen and the alarms whenever the app comes to the front,
   // and check for a new version of it (expo-updates does that itself at launch).
   useEffect(() => {
@@ -25,8 +33,14 @@ export default function TabsLayout() {
       if (c.alarms) askForNotifications().catch(() => {});
     });
     refresh();
+    let leftAt = Infinity;
     const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') leftAt = Date.now();
       if (state !== 'active') return;
+      if (pending.current && Date.now() - leftAt > AWAY_MS) {
+        restartIntoUpdate().catch(refresh);
+        return;
+      }
       refresh();
       checkForAppUpdate().catch(() => {});
     });

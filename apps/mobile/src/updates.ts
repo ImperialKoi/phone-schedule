@@ -5,8 +5,9 @@ let running: Promise<void> | null = null;
 
 /**
  * Downloads a newer version of the app's JavaScript if one was published with
- * `npm run update-app`. It takes over on the next restart; until then
- * useUpdates() reports it as pending. Concurrent calls share one run.
+ * `npm run update-app`. It takes over when the app next starts, or is opened
+ * again after a while (see app/(tabs)/_layout.tsx); until then useUpdates()
+ * reports it as pending. Concurrent calls share one run.
  */
 export function checkForAppUpdate(): Promise<void> {
   // Off in development builds, which load the JavaScript from Metro instead.

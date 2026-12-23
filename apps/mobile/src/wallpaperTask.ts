@@ -5,13 +5,17 @@ import * as TaskManager from 'expo-task-manager';
 import { TaskAlarms } from '../modules/task-alarms';
 import { syncAlarms } from './alarms';
 import { loadConfig } from './config';
+import { checkForAppUpdate } from './updates';
 import { refreshWallpaper } from './wallpaper';
 
 export const REFRESH_TASK = 'refresh-lock-screen';
 
-/** Refreshes the lock screen and the alarms. Each still runs when the other fails. */
+/**
+ * Refreshes the lock screen and the alarms, and downloads a new version of the
+ * app if there is one. Each still runs when another fails.
+ */
 TaskManager.defineTask(REFRESH_TASK, async () => {
-  const [wallpaper, alarms] = await Promise.allSettled([refreshWallpaper('background'), syncAlarms()]);
+  const [wallpaper, alarms] = await Promise.allSettled([refreshWallpaper('background'), syncAlarms(), checkForAppUpdate()]);
   const failed = wallpaper.status === 'rejected' || wallpaper.value === 'error' || alarms.status === 'rejected';
   return failed ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
 });

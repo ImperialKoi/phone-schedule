@@ -207,7 +207,7 @@ function AppUpdates() {
   return (
     <View style={card}>
       <Text style={styles.heading}>App updates</Text>
-      <Text style={styles.muted}>New versions you publish download on their own. Changes to native code still need a new APK.</Text>
+      <Text style={styles.muted}>New versions you publish download on their own, also while the app is closed, and take over the next time you open it. Changes to native code still need a new APK.</Text>
       <Text style={styles.body}>
         {isEmbeddedLaunch || !createdAt ? 'Running the version this APK was built with.' : `Running the update from ${dateTime(createdAt)}.`}
       </Text>
