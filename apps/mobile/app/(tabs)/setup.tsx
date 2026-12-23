@@ -1,11 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
 import { formatTime, localDateOf, monthDay } from '@reminder/shared';
 import Constants from 'expo-constants';
 import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
+import { useFocusEffect } from 'expo-router';
 import * as Updates from 'expo-updates';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LockscreenWallpaper } from '../../modules/lockscreen-wallpaper';
+import { TaskAlarms, type AlarmStatus } from '../../modules/task-alarms';
+import { ALARM_BEFORE_MIN, askForNotifications, NOTIFY_BEFORE_MIN, syncAlarms } from '../../src/alarms';
 import { getFocus } from '../../src/api';
 import { normalizeUrl, useConfig } from '../../src/config';
 import { forgetEtag } from '../../src/storage';
@@ -47,12 +51,11 @@ export default function SetupScreen() {
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Not on every change of the config: switching the alarms would undo what's being typed.
   useEffect(() => {
-    if (config) {
-      setUrl(config.serverUrl);
-      setToken(config.token);
-    }
-  }, [config]);
+    setUrl(config?.serverUrl ?? '');
+    setToken(config?.token ?? '');
+  }, [config?.serverUrl, config?.token]);
 
   async function connect() {
     if (!config) return;
@@ -67,6 +70,8 @@ export default function SetupScreen() {
       const saved = await update({ serverUrl: candidate.serverUrl, token: candidate.token });
       await scheduleRefresh(saved.autoUpdate, saved.intervalMin);
       await forgetEtag();
+      if (saved.alarms) await askForNotifications();
+      syncAlarms().catch(() => {}); // tried again in the background
       Alert.alert('Connected', 'Your lock screen updates now, then on its own while the phone is in use.');
       refreshWallpaper('manual', true).catch((e) => Alert.alert('Connected, but the lock screen could not be set', message(e)));
     } catch (e) {
@@ -140,12 +145,14 @@ export default function SetupScreen() {
           {!LockscreenWallpaper.available ? <Text style={styles.warn}>Needs the development or preview build (not Expo Go).</Text> : null}
         </View>
 
+        <Alarms />
+
         <View style={card}>
           <Text style={styles.heading}>{isXiaomi ? 'Keep it running on Xiaomi' : 'Keep it running'}</Text>
           <Text style={styles.muted}>
             {isXiaomi
-              ? 'HyperOS stops background apps aggressively. Without these, the lock screen stops updating.'
-              : 'Some phones stop background apps. These keep the lock screen updating.'}
+              ? 'HyperOS stops background apps aggressively. Without these, the lock screen stops updating and new tasks get no alarm.'
+              : 'Some phones stop background apps. These keep the lock screen and the alarms up to date.'}
           </Text>
           <Step n={1} title="Turn on Autostart" detail="Lets Android start the app to refresh the lock screen." action="Open" onPress={openAutostart} />
           <Step n={2} title="Allow background activity" detail='Then in App info → Battery saver, choose "No restrictions".' action="Open" onPress={allowBackground} />
@@ -227,6 +234,121 @@ function AppUpdates() {
   );
 }
 
+/** Before each task with a time: what happens, and what Android has to allow for it. */
+function Alarms() {
+  const { config, update } = useConfig();
+  const [status, setStatus] = useState<AlarmStatus | null>(null);
+
+  // Permissions change in Android's settings, so look again on the way back.
+  const check = useCallback(() => {
+    if (TaskAlarms.available) setStatus(TaskAlarms.status());
+  }, []);
+  useFocusEffect(check);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => sub.remove();
+  }, [check]);
+
+  async function toggle(alarms: boolean) {
+    const saved = await update({ alarms });
+    if (alarms) {
+      await askForNotifications();
+      check();
+    }
+    try {
+      // The background task keeps the alarms up to date.
+      await Promise.all([syncAlarms(), scheduleRefresh(saved.autoUpdate, saved.intervalMin)]);
+    } catch (e) {
+      Alert.alert(alarms ? 'Alarms are on, but could not be set yet' : 'Could not switch the alarms off', message(e));
+    }
+  }
+
+  async function test() {
+    try {
+      await TaskAlarms.test();
+    } catch (e) {
+      Alert.alert('Could not set a test alarm', message(e));
+    }
+  }
+
+  return (
+    <View style={card}>
+      <View style={styles.headingRow}>
+        <Text style={styles.heading}>Alarms and reminders</Text>
+        {TaskAlarms.available ? <Switch value={config?.alarms ?? false} onValueChange={toggle} accessibilityLabel="Alarms and reminders" /> : null}
+      </View>
+      <Text style={styles.muted}>
+        For each task with a time: a notification {NOTIFY_BEFORE_MIN} minutes before, with a Check off button, and an alarm that rings{' '}
+        {ALARM_BEFORE_MIN} minutes before.
+      </Text>
+      {!TaskAlarms.available ? <Text style={styles.warn}>Needs the new APK. The version on this phone was built before there were alarms.</Text> : null}
+
+      {config?.alarms && status ? (
+        <View style={{ marginTop: 8 }}>
+          <Permission
+            ok={status.notifications}
+            title="Notifications"
+            detail="Without them there's no reminder, and the alarm can't show."
+            onOpen={() => TaskAlarms.openSettings('notifications')}
+          />
+          <Permission
+            ok={status.exactAlarms}
+            title="Exact alarms"
+            detail="Allow alarms and reminders, or they come late."
+            onOpen={() => TaskAlarms.openSettings('exactAlarms')}
+          />
+          <Permission
+            ok={status.fullScreen}
+            title="Full-screen alarm"
+            detail="Shows the alarm over the lock screen."
+            onOpen={() => TaskAlarms.openSettings('fullScreen')}
+          />
+          {isXiaomi ? (
+            <Permission
+              title="Xiaomi's own permissions"
+              detail='Under Other permissions, allow "Show on Lock screen" and "Open new windows while running in the background". The app can&apos;t see whether they&apos;re on.'
+              onOpen={() => TaskAlarms.openSettings('xiaomi')}
+            />
+          ) : null}
+        </View>
+      ) : null}
+
+      {TaskAlarms.available ? (
+        <>
+          <Pressable style={[styles.outline, styles.testButton]} onPress={test}>
+            <Text style={styles.outlineText}>Test the alarm</Text>
+          </Pressable>
+          <Text style={styles.muted}>A notification comes after 5 seconds and the alarm after 15. Lock the phone to see it over the lock screen.</Text>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+/** Something Android has to allow. `ok` is left out when an app can't find out. */
+function Permission({ ok, title, detail, onOpen }: { ok?: boolean; title: string; detail: string; onOpen: () => void }) {
+  return (
+    <View style={styles.step}>
+      <Ionicons
+        name={ok ? 'checkmark-circle' : ok === false ? 'alert-circle' : 'help-circle-outline'}
+        size={18}
+        color={ok ? colors.done : ok === false ? colors.overdue : colors.inkSoft}
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.value}>{title}</Text>
+        <Text style={styles.muted}>{ok ? 'Allowed' : detail}</Text>
+      </View>
+      {ok ? null : (
+        <Pressable onPress={onOpen} style={styles.smallButton} accessibilityLabel={`Open settings for ${title}`}>
+          <Text style={styles.smallButtonText}>Open</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 function Step({ n, title, detail, action, onPress }: { n: number; title: string; detail: string; action?: string; onPress?: () => void }) {
   return (
     <View style={styles.step}>
@@ -249,6 +371,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   title: { fontFamily: fonts.handBold, fontSize: 40, lineHeight: 50, color: colors.ink },
   heading: { fontFamily: fonts.handBold, fontSize: 22, color: colors.ink, marginBottom: 2 },
+  headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft, marginTop: 12, marginBottom: 4 },
   body: { fontSize: 14, color: colors.ink, marginTop: 6, lineHeight: 20 },
   value: { fontSize: 15, color: colors.ink, fontWeight: '500' },
@@ -269,6 +392,7 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.paper, fontWeight: '600', fontSize: 15 },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   outline: { flex: 1, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 999, paddingVertical: 10, alignItems: 'center' },
+  testButton: { flex: 0, marginTop: 14 },
   outlineText: { color: colors.ink, fontWeight: '600' },
   step: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   stepNumber: { fontFamily: fonts.typeBold, fontSize: 14, color: colors.inkSoft, width: 18 },

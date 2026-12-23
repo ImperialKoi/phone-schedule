@@ -36,6 +36,10 @@ describe('parseQuickAdd', () => {
     ['read 30m', { title: 'read' }],
     ['call 5 people', { title: 'call 5 people' }],
     ['#deepwork write chapter', { title: 'write chapter', colorKey: 'event:3' }],
+    ['essay fri !high !ongoing', { title: 'essay', date: '2026-10-23', importance: 'high', ongoing: true }],
+    ['!low water plants', { title: 'water plants', importance: 'low' }],
+    ['lab tour 3pm !med !once #work', { title: 'lab tour', start: '15:00', importance: 'medium', ongoing: false, colorKey: 'event:9' }],
+    ['ship it !highly', { title: 'ship it !highly' }],
   ])('%s', (input, expected) => {
     const r = parse(input);
     expect(r).toEqual({ ...expected });

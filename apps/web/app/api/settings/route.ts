@@ -1,13 +1,13 @@
 import type { NextRequest } from 'next/server';
-import { EVENT_COLORS, addDays, withDefaults, type Settings } from '@reminder/shared';
-import { categoryOptions, loadContext, paths, viewFor } from '@/lib/data';
+import { EVENT_COLORS, withDefaults, type Settings } from '@reminder/shared';
+import { boardViews, categoryOptions, loadContext, paths } from '@/lib/data';
 import { handle, readBody } from '@/lib/http';
 import { updateJson } from '@/lib/store';
 import * as v from '@/lib/validate';
 
 async function payload() {
-  const ctx = await loadContext(['today', 'tomorrow']);
-  const views = [viewFor(ctx, ctx.today), viewFor(ctx, addDays(ctx.today, 1))];
+  const ctx = await loadContext();
+  const views = boardViews(ctx);
   return {
     settings: ctx.settings,
     calendars: ctx.calendars,

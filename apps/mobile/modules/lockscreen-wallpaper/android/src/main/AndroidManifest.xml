@@ -3,4 +3,23 @@
   <uses-permission android:name="android.permission.SET_WALLPAPER" />
   <!-- Lets the app ask to be exempt from battery optimisation, so refreshes keep running. -->
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+  <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+
+  <application>
+    <!-- The animated wallpaper. Its own process keeps React Native out of memory while it runs. -->
+    <service
+      android:name="expo.modules.lockscreenwallpaper.WinterWallpaperService"
+      android:exported="true"
+      android:label="@string/winter_wallpaper_name"
+      android:permission="android.permission.BIND_WALLPAPER"
+      android:process=":wallpaper">
+      <intent-filter>
+        <action android:name="android.service.wallpaper.WallpaperService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.service.wallpaper"
+        android:resource="@xml/winter_wallpaper" />
+    </service>
+  </application>
 </manifest>

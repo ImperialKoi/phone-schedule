@@ -2,23 +2,32 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { askForNotifications, syncAlarms } from '../../src/alarms';
 import { isConfigured, loadConfig } from '../../src/config';
 import { colors, fonts } from '../../src/theme';
 import { checkForAppUpdate } from '../../src/updates';
 import { refreshWallpaper } from '../../src/wallpaper';
 import { ensureScheduled } from '../../src/wallpaperTask';
 
+function refresh() {
+  refreshWallpaper('app').catch(() => {});
+  syncAlarms().catch(() => {});
+}
+
 export default function TabsLayout() {
-  // Check for a new lock screen whenever the app comes to the front, and for a
-  // new version of the app (expo-updates already checks by itself at launch).
+  // Refresh the lock screen and the alarms whenever the app comes to the front,
+  // and check for a new version of it (expo-updates does that itself at launch).
   useEffect(() => {
     loadConfig().then((c) => {
-      if (isConfigured(c)) ensureScheduled(c.autoUpdate, c.intervalMin).catch(() => {});
+      if (!isConfigured(c)) return;
+      ensureScheduled(c.autoUpdate, c.intervalMin).catch(() => {});
+      // For phones connected before there were alarms. Android stops asking after two refusals.
+      if (c.alarms) askForNotifications().catch(() => {});
     });
-    refreshWallpaper('app').catch(() => {});
+    refresh();
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
-      refreshWallpaper('app').catch(() => {});
+      refresh();
       checkForAppUpdate().catch(() => {});
     });
     return () => sub.remove();

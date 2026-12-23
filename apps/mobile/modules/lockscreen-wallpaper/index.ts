@@ -1,1 +1,1 @@
-export { LockscreenWallpaper, type WallpaperTarget } from './src/LockscreenWallpaperModule';
+export { LockscreenWallpaper, type LiveStatus, type WallpaperTarget } from './src/LockscreenWallpaperModule';

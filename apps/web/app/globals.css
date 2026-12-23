@@ -14,6 +14,13 @@
   --font-type: var(--font-courier), 'Courier New', monospace;
 }
 
+/* Phones: there's no hover to show a task's actions with, and little room beside its title. */
+@custom-variant phone {
+  @media (hover: none), (width < 40rem) {
+    @slot;
+  }
+}
+
 :root {
   color-scheme: light;
 }

@@ -2,27 +2,40 @@
 // Expo requires, including when Android wakes the app only to run it.
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
+import { TaskAlarms } from '../modules/task-alarms';
+import { syncAlarms } from './alarms';
+import { loadConfig } from './config';
 import { refreshWallpaper } from './wallpaper';
 
 export const REFRESH_TASK = 'refresh-lock-screen';
 
+/** Refreshes the lock screen and the alarms. Each still runs when the other fails. */
 TaskManager.defineTask(REFRESH_TASK, async () => {
-  const result = await refreshWallpaper('background').catch(() => 'error' as const);
-  return result === 'error' ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
+  const [wallpaper, alarms] = await Promise.allSettled([refreshWallpaper('background'), syncAlarms()]);
+  const failed = wallpaper.status === 'rejected' || wallpaper.value === 'error' || alarms.status === 'rejected';
+  return failed ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
 });
 
+/** The task also keeps the alarms up to date, so it's needed when either is on. */
+const needed = async (autoUpdate: boolean) => autoUpdate || (TaskAlarms.available && (await loadConfig()).alarms);
+
 /** (Re)schedules the periodic refresh. Android runs it at most every 15 minutes. */
-export async function scheduleRefresh(enabled: boolean, intervalMin: number): Promise<void> {
+export async function scheduleRefresh(autoUpdate: boolean, intervalMin: number): Promise<void> {
   if (await TaskManager.isTaskRegisteredAsync(REFRESH_TASK)) await BackgroundTask.unregisterTaskAsync(REFRESH_TASK);
-  if (enabled) await BackgroundTask.registerTaskAsync(REFRESH_TASK, { minimumInterval: Math.max(15, intervalMin) });
+  if (await needed(autoUpdate)) await BackgroundTask.registerTaskAsync(REFRESH_TASK, { minimumInterval: Math.max(15, intervalMin) });
 }
 
-/** Restores the schedule if it was lost (app data cleared, reinstall) while auto-update is on. */
-export async function ensureScheduled(enabled: boolean, intervalMin: number): Promise<void> {
-  if (enabled && !(await TaskManager.isTaskRegisteredAsync(REFRESH_TASK))) await scheduleRefresh(true, intervalMin);
+/** Restores the schedule if it was lost (app data cleared, reinstall) while something needs it. */
+export async function ensureScheduled(autoUpdate: boolean, intervalMin: number): Promise<void> {
+  if ((await needed(autoUpdate)) && !(await TaskManager.isTaskRegisteredAsync(REFRESH_TASK))) await scheduleRefresh(autoUpdate, intervalMin);
 }
 
+/** Whether the lock screen's own refresh is scheduled: the task may be running only for the alarms. */
 export async function refreshSchedule(): Promise<{ available: boolean; registered: boolean }> {
-  const [status, registered] = await Promise.all([BackgroundTask.getStatusAsync(), TaskManager.isTaskRegisteredAsync(REFRESH_TASK)]);
-  return { available: status === BackgroundTask.BackgroundTaskStatus.Available, registered };
+  const [status, registered, config] = await Promise.all([
+    BackgroundTask.getStatusAsync(),
+    TaskManager.isTaskRegisteredAsync(REFRESH_TASK),
+    loadConfig(),
+  ]);
+  return { available: status === BackgroundTask.BackgroundTaskStatus.Available, registered: registered && config.autoUpdate };
 }

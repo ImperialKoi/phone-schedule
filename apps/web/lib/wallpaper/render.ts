@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { loadBackground } from '../background';
 import { WallpaperLayout } from './layout';
 import { RENDERER_VERSION, type WallpaperModel } from './model';
+import { NIGHT, PAPER, type Palette } from './palette';
 
 const ASSETS = path.join(process.cwd(), 'assets');
 
@@ -53,21 +54,56 @@ function background(source: string, width: number, height: number): Promise<Buff
   return p;
 }
 
-export function wallpaperEtag(model: WallpaperModel): string {
-  const hash = createHash('sha256').update(`${RENDERER_VERSION}\n${JSON.stringify(model)}`).digest('base64url');
+/** Which scene the list is drawn over: a dark one needs light ink. */
+export type OverlayTone = 'dark' | 'light';
+
+/** Bump when only the overlay's look changes. */
+const OVERLAY_VERSION = 1;
+
+export function wallpaperEtag(model: WallpaperModel, overlay?: OverlayTone): string {
+  // An overlay has no background of its own, so a new upload doesn't change it.
+  const drawn = overlay ? `overlay:${OVERLAY_VERSION}:${overlay}\n${JSON.stringify({ ...model, background: '' })}` : JSON.stringify(model);
+  const hash = createHash('sha256').update(`${RENDERER_VERSION}\n${drawn}`).digest('base64url');
   return `"${hash.slice(0, 32)}"`;
 }
 
-/** Renders the lock-screen image as a JPEG. */
-export async function renderWallpaper(model: WallpaperModel): Promise<Buffer> {
-  const svg = await satori(createElement(WallpaperLayout, { m: model }), {
+/** The list alone, as a PNG with a transparent background. */
+async function renderList(model: WallpaperModel, p: Palette): Promise<Buffer> {
+  const svg = await satori(createElement(WallpaperLayout, { m: model, p }), {
     width: model.width,
     height: model.height,
     fonts: await loadFonts(),
   });
-  const overlay = new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng();
+  return new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng();
+}
+
+/** Renders the lock-screen image as a JPEG. */
+export async function renderWallpaper(model: WallpaperModel): Promise<Buffer> {
   return sharp(await background(model.background, model.width, model.height))
-    .composite([{ input: overlay }])
+    .composite([{ input: await renderList(model, PAPER) }])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();
+}
+
+export interface Overlay {
+  /** Lossless WebP with alpha, cropped to what's drawn. */
+  image: Buffer;
+  /** Where the crop sits on the screen, in pixels from the top left. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Renders the list for an animated wallpaper, which draws it over a moving
+ * scene. Cropped, because the phone keeps it in memory uncompressed.
+ */
+export async function renderOverlay(model: WallpaperModel, tone: OverlayTone): Promise<Overlay> {
+  const list = await renderList(model, tone === 'dark' ? NIGHT : PAPER);
+  const { data, info } = await sharp(list)
+    .trim({ background: '#00000000', threshold: 1 })
+    .webp({ lossless: true, effort: 4 })
+    .toBuffer({ resolveWithObject: true });
+  return { image: data, x: -(info.trimOffsetLeft ?? 0), y: -(info.trimOffsetTop ?? 0), width: info.width, height: info.height };
 }

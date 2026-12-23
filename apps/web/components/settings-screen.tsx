@@ -2,23 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { defaultUpcoming, type CategorySetting, type Settings, type UpcomingMode } from '@reminder/shared';
+import { defaultUpcoming, type CategorySetting, type Importance, type Settings, type UpcomingMode } from '@reminder/shared';
 import { api, fetcher } from '@/lib/client';
 import { fitToPhone } from '@/lib/image';
 import type { CategoryOption, SettingsPayload } from '@/lib/types';
 
 const NOT_TASKS = /#(holiday|contacts|weeknum)@group\.v\.calendar\.google\.com$/;
 
-const UPCOMING_OPTIONS: { value: UpcomingMode; label: string }[] = [
-  { value: 'normal', label: 'by date' },
-  { value: 'priority', label: 'first' },
-  { value: 'once', label: 'next only' },
-];
-
 interface Row extends CategoryOption {
   custom: string;
   onWallpaper: boolean;
-  upcoming: UpcomingMode;
+  /** Absent until chosen: worked out from the name. */
+  upcoming?: UpcomingMode;
+  /** Null: worked out per task. */
+  importance: Importance | null;
+  ongoing: boolean | null;
 }
 
 function rowsFrom(payload: SettingsPayload): Row[] {
@@ -27,7 +25,9 @@ function rowsFrom(payload: SettingsPayload): Row[] {
     ...c,
     custom: saved.get(c.colorKey)?.name ?? '',
     onWallpaper: saved.get(c.colorKey)?.onWallpaper ?? true,
-    upcoming: saved.get(c.colorKey)?.upcoming ?? defaultUpcoming(c.name),
+    upcoming: saved.get(c.colorKey)?.upcoming,
+    importance: saved.get(c.colorKey)?.importance ?? null,
+    ongoing: saved.get(c.colorKey)?.ongoing ?? null,
   }));
 }
 
@@ -59,7 +59,6 @@ export function SettingsScreen() {
         safeTop: String(w.safeTop),
         safeBottom: String(w.safeBottom),
         fontScale: String(w.fontScale),
-        completed: w.completed,
         panel: w.panel ? '1' : '0',
         v: String(Date.now()),
       });
@@ -81,6 +80,7 @@ export function SettingsScreen() {
     change(next);
     setDraft(next);
   };
+  const update = (row: Row, change: Partial<Row>) => setRows(rows.map((r) => (r === row ? { ...r, ...change } : r)));
   const move = (i: number, by: number) => {
     const next = [...rows];
     const j = i + by;
@@ -97,12 +97,22 @@ export function SettingsScreen() {
       order,
       onWallpaper: r.onWallpaper,
       upcoming: r.upcoming,
+      importance: r.importance,
+      ongoing: r.ongoing,
     }));
     try {
-      const res = await api<SettingsPayload>('/api/settings', { method: 'PUT', json: { ...draft, categories } });
+      const json = {
+        ...draft,
+        // Null clears them; left out, they'd stay as they were.
+        timezone: draft?.timezone ?? null,
+        calendars: { ...draft?.calendars, writeTo: draft?.calendars.writeTo ?? null },
+        categories,
+      };
+      const res = await api<SettingsPayload>('/api/settings', { method: 'PUT', json });
       await mutate(res, { revalidate: false });
-      setDraft(structuredClone(res.settings));
-      setRows(rowsFrom(res));
+      // Unless they were changed again while saving.
+      setDraft((d) => (d === draft ? structuredClone(res.settings) : d));
+      setRows((r) => (r === rows ? rowsFrom(res) : r));
       setStatus('Saved');
       setPreviewUrl((u) => u.replace(/v=\d+/, `v=${Date.now()}`));
     } catch (err) {
@@ -159,7 +169,7 @@ export function SettingsScreen() {
       <Card
         title="Categories"
         subtitle={
-          'Name the Google Calendar colours you use. The order here is the order of sections. Under the day, the lock screen lists what’s coming up in the next two weeks: “first” puts a category ahead of the rest, and “next only” shows each of its tasks once, for weekly things like clubs.'
+          'Name the Google Calendar colours you use. A task’s priority comes from its importance and the time left. Ticking off an ongoing task clears it for the day, until the day before it’s due; a one-off is finished. “Auto” works both out from each task’s name. “Next only” lists just the next of each repeating name, for weekly things like clubs. The order here is the order in the category pickers.'
         }
       >
         <ul className="divide-y divide-line">
@@ -172,29 +182,42 @@ export function SettingsScreen() {
                   value={r.custom}
                   placeholder={r.name}
                   aria-label={`Name for ${r.name}`}
-                  onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, custom: e.target.value } : x)))}
+                  onChange={(e) => update(r, { custom: e.target.value })}
                   className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 hover:border-line focus:border-ink-soft focus:bg-white"
                 />
-                {/* Under the name on a phone, beside it on wider screens. */}
-                <div className="order-last flex w-full items-center gap-4 pl-8 sm:order-none sm:w-auto sm:pl-0">
-                  <label className="flex items-center gap-1 font-type text-xs text-ink-soft" title="Show on the lock screen">
-                    <input type="checkbox" checked={r.onWallpaper} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, onWallpaper: e.target.checked } : x)))} />
-                    lock screen
-                  </label>
-                  <label className="flex items-center gap-1.5 font-type text-xs text-ink-soft" title="How its later tasks show under Coming up on the lock screen">
-                    coming up
+                <div className="order-last flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 font-type text-xs text-ink-soft sm:gap-x-4 sm:pl-8">
+                  <label className="flex items-center gap-1.5" title="How much its tasks matter, whatever their deadline">
+                    importance
                     <select
-                      value={r.upcoming}
-                      disabled={!r.onWallpaper}
-                      onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, upcoming: e.target.value as UpcomingMode } : x)))}
-                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink disabled:opacity-40"
+                      value={r.importance ?? ''}
+                      onChange={(e) => update(r, { importance: (e.target.value || null) as Importance | null })}
+                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink"
                     >
-                      {UPCOMING_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
+                      <option value="">auto</option>
+                      <option value="high">high</option>
+                      <option value="medium">medium</option>
+                      <option value="low">low</option>
                     </select>
+                  </label>
+                  <label className="flex items-center gap-1.5" title="Whether ticking one off clears it for the day or finishes it">
+                    tasks are
+                    <select
+                      value={r.ongoing === null ? '' : String(r.ongoing)}
+                      onChange={(e) => update(r, { ongoing: e.target.value ? e.target.value === 'true' : null })}
+                      className="rounded-md border border-line bg-white px-1 py-0.5 text-ink"
+                    >
+                      <option value="">auto</option>
+                      <option value="true">ongoing</option>
+                      <option value="false">one-off</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-1" title="List only the next task of each name">
+                    <input type="checkbox" checked={(r.upcoming ?? defaultUpcoming(r.custom.trim() || r.name)) === 'once'} onChange={(e) => update(r, { upcoming: e.target.checked ? 'once' : 'normal' })} />
+                    next only
+                  </label>
+                  <label className="flex items-center gap-1" title="Show on the lock screen">
+                    <input type="checkbox" checked={r.onWallpaper} onChange={(e) => update(r, { onWallpaper: e.target.checked })} />
+                    lock screen
                   </label>
                 </div>
                 <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="rounded px-1.5 text-ink-soft hover:bg-line/60">
@@ -261,17 +284,6 @@ export function SettingsScreen() {
             <Slider label="Space for shortcuts (bottom)" value={w.safeBottom} min={0} max={0.3} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((s) => (s.wallpaper.safeBottom = v))} />
             <Slider label="Text size" value={w.fontScale} min={0.7} max={1.4} step={0.05} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((s) => (s.wallpaper.fontScale = v))} />
             <fieldset>
-              <legend className="text-sm">Finished tasks</legend>
-              <div className="mt-1 flex gap-4 text-sm">
-                {(['strike', 'hide'] as const).map((opt) => (
-                  <label key={opt} className="flex items-center gap-1.5">
-                    <input type="radio" name="completed" checked={w.completed === opt} onChange={() => set((s) => (s.wallpaper.completed = opt))} />
-                    {opt === 'strike' ? 'Cross out' : 'Hide'}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
               <legend className="text-sm">Times</legend>
               <div className="mt-1 flex gap-4 text-sm">
                 {(['12h', '24h'] as const).map((opt) => (
@@ -293,7 +305,7 @@ export function SettingsScreen() {
             <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-overdue/40" style={{ top: `${(1 - w.safeBottom) * 100}%` }} />
           </div>
         </div>
-        <p className="mt-3 text-xs text-ink-soft">Category names and order show in the preview after you save.</p>
+        <p className="mt-3 text-xs text-ink-soft">Changes to categories show in the preview after you save.</p>
       </Card>
 
       <Card title="Calendars" subtitle="Which Google calendars feed the list, and where new tasks go.">

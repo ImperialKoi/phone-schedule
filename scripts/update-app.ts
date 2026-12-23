@@ -7,7 +7,7 @@
  *
  * It typechecks the app first, then makes sure a preview build can run the
  * update. A build only runs updates made from the same native code (app.json,
- * native packages, modules/lockscreen-wallpaper, the app's package.json
+ * native packages, the app's own modules/, the app's package.json
  * scripts). When those changed, this says to build a new APK instead of
  * publishing an update no phone would download.
  */

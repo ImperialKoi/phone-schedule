@@ -1,48 +1,37 @@
 import {
-  formatTime,
+  PRIORITY_STYLE,
+  boardSummary,
+  boardTasks,
+  dueLabel,
   monthDay,
   nowNext,
-  sinceLabel,
-  untilLabel,
   weekdayOf,
-  type Focus,
+  type Board,
+  type DayView,
+  type Priority,
   type Settings,
-  type UpcomingTask,
   type WallpaperSettings,
 } from '@reminder/shared';
 
 /** Bump when the layout or the paper texture changes, so phones re-download. */
-export const RENDERER_VERSION = 7;
+export const RENDERER_VERSION = 8;
 
 export type Mark = 'now' | 'next' | 'overdue';
 
 export interface WallpaperTask {
   title: string;
-  /** Time column: "6pm", or "↻ Thu" for carried tasks (`carried` set). */
-  label?: string;
+  /** When it's due: "6pm", "today", "Fri", or "Thu" for one that rolled over (`carried` set). */
+  label: string;
   carried?: boolean;
-  done: boolean;
+  /** Its category's colour. */
+  color: string;
   mark?: Mark;
 }
 
-export interface WallpaperSection {
+export interface WallpaperGroup {
   name: string;
   color: string;
-  done: number;
-  total: number;
   tasks: WallpaperTask[];
-  /** Tasks left out for lack of room. */
-  more: number;
-}
-
-/** A task from a later day, under "Coming up". */
-export interface WallpaperUpcoming {
-  title: string;
-  /** "Mon", or "Oct 29" when more than six days away. */
-  label: string;
-  color: string;
-  /** From a priority category; listed first, in darker ink. */
-  priority: boolean;
 }
 
 export interface WallpaperModel {
@@ -57,9 +46,12 @@ export interface WallpaperModel {
   banner?: string;
   weekday: string;
   subline: string;
-  sections: WallpaperSection[];
-  /** As many later tasks as fit under the day's list. */
-  upcoming: WallpaperUpcoming[];
+  /** Tasks by priority, high first. */
+  groups: WallpaperGroup[];
+  /** Tasks left out for lack of room: the lowest priority, latest deadlines. */
+  more: number;
+  /** Which colour is which category, when there's room for it. */
+  legend: { name: string; color: string }[];
   empty?: string;
   /** "paper", or the sha of the uploaded image (so a new upload changes the ETag). */
   background: string;
@@ -67,23 +59,32 @@ export interface WallpaperModel {
   panel: boolean;
 }
 
-// Layout metrics, in multiples of the base font size. Shared with layout.tsx.
+// Layout metrics, in multiples of the base font size. Shared with layout.tsx and list.tsx.
 export const M = {
   bannerLine: 1.35,
   weekday: 1.9,
   weekdayLine: 1.12,
-  subline: 0.72,
-  sublineLine: 1.5,
-  headerGap: 0.55,
-  sectionGap: 0.75,
-  sectionTitle: 1.05,
-  sectionTitleLine: 1.45,
+  subline: 0.66,
+  sublineLine: 1.6,
+  headerGap: 0.3,
+  groupGap: 0.55,
+  groupTitle: 0.92,
+  groupTitleLine: 1.45,
   row: 1.42,
   more: 1.15,
+  legend: 0.56,
+  legendGap: 0.5,
+  legendLine: 0.95,
   time: 0.68,
   panelPad: 0.75,
   panelRadius: 0.9,
 };
+
+/** Around a name in the legend, in multiples of its text size. */
+export const LEGEND_GAPS = { dotSize: 0.8, dot: 0.35, item: 1.1 };
+
+/** Courier Prime is monospaced: each character is this wide, in ems. */
+const TYPE_WIDTH = 0.6;
 
 interface Options {
   width: number;
@@ -92,62 +93,67 @@ interface Options {
   streak: number;
   clock: Settings['clock'];
   wallpaper: WallpaperSettings;
-  /** Later tasks, most important first. */
-  upcoming?: UpcomingTask[];
 }
 
-function heightOf(m: Pick<WallpaperModel, 'banner' | 'sections' | 'upcoming' | 'empty' | 'panel'>, font: number): number {
-  let h = font * (M.weekday * M.weekdayLine + M.subline * M.sublineLine + M.headerGap);
-  if (m.panel) h += 2 * font * M.panelPad;
-  if (m.banner) h += font * M.bannerLine;
-  if (m.empty) h += font * (M.sectionGap + M.row);
-  for (const s of m.sections) {
-    h += font * (M.sectionGap + M.sectionTitle * M.sectionTitleLine + s.tasks.length * M.row);
-    if (s.more) h += font * M.more;
+/** The lock screen's fonts have none, and would draw empty boxes. */
+const withoutEmoji = (title: string) =>
+  title.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim() || title;
+
+interface Row extends WallpaperTask {
+  priority: Priority;
+}
+
+/** Consecutive tasks of one priority, under its heading. */
+function grouped(rows: Row[]): WallpaperGroup[] {
+  const groups = new Map<Priority, WallpaperGroup>();
+  for (const { priority, ...task } of rows) {
+    let g = groups.get(priority);
+    if (!g) groups.set(priority, (g = { ...PRIORITY_STYLE[priority], tasks: [] }));
+    g.tasks.push(task);
   }
-  if (m.upcoming.length) h += font * (M.sectionGap + M.sectionTitle * M.sectionTitleLine + m.upcoming.length * M.row);
-  return h;
+  return [...groups.values()];
 }
 
-/** Turns the focused day into what the lock screen shows, shrinking or trimming it to fit. */
-export function buildWallpaperModel(focus: Focus, opts: Options): WallpaperModel {
-  const view = focus.view;
-  const tz = view.timezone;
-  const isToday = focus.mode === 'today';
-  const marks = isToday ? nowNext(view, opts.now) : { now: [], next: undefined, overdue: [] };
-  const markOf = (id: string): Mark | undefined =>
-    marks.now.includes(id) ? 'now' : marks.next === id ? 'next' : marks.overdue.includes(id) ? 'overdue' : undefined;
+function heightOf(m: Pick<WallpaperModel, 'banner' | 'groups' | 'more' | 'legend' | 'empty' | 'panel'>, font: number): number {
+  let h = M.weekday * M.weekdayLine + M.subline * M.sublineLine + M.headerGap;
+  if (m.panel) h += 2 * M.panelPad;
+  if (m.banner) h += M.bannerLine;
+  if (m.empty) h += M.groupGap + M.row;
+  for (const g of m.groups) h += M.groupGap + M.groupTitle * M.groupTitleLine + g.tasks.length * M.row;
+  if (m.more) h += M.more;
+  if (m.legend.length) h += M.legendGap + M.legendLine;
+  return h * font;
+}
 
-  const sections: WallpaperSection[] = view.sections
-    .filter((s) => s.onWallpaper)
-    .map((s) => {
-      const tasks = s.tasks
-        .filter((t) => !(t.done && opts.wallpaper.completed === 'hide'))
-        .map<WallpaperTask>((t) => ({
-          title: t.title,
-          done: t.done,
-          mark: t.done ? undefined : markOf(t.id),
-          ...(t.carriedFrom
-            ? { label: sinceLabel(t.carriedFrom, view.date), carried: true }
-            : t.start && !t.allDay
-              ? { label: formatTime(t.start, tz, opts.clock) }
-              : {}),
-        }));
-      return {
-        name: s.name,
-        color: s.color,
-        done: s.tasks.filter((t) => t.done).length,
-        total: s.tasks.length,
-        tasks,
-        more: 0,
-      };
-    })
-    .filter((s) => s.tasks.length > 0);
+/** As many categories as fit on one line. */
+function legendFor(categories: WallpaperModel['legend'], font: number, width: number): WallpaperModel['legend'] {
+  const gaps = LEGEND_GAPS.dotSize + LEGEND_GAPS.dot + LEGEND_GAPS.item;
+  let left = width;
+  return categories.filter((c) => {
+    left -= (c.name.length * TYPE_WIDTH + gaps) * M.legend * font;
+    return left >= 0;
+  });
+}
 
-  const counts = view.counts;
-  const parts = [isToday ? monthDay(view.date) : `Tomorrow · ${monthDay(view.date)}`];
-  if (counts.total) parts.push(isToday ? `${counts.done} of ${counts.total} done` : `${counts.total} to do`);
-  if (opts.streak > 1) parts.push(`${opts.streak}-day streak`);
+/** Turns the list into what the lock screen shows: everything, in smaller text if need be, or as much as fits. */
+export function buildWallpaperModel(board: Board, today: DayView, opts: Options): WallpaperModel {
+  const tz = today.timezone;
+  const marks = nowNext(today, opts.now);
+  const tasks = boardTasks(board).filter((t) => t.onWallpaper);
+  const rows: Row[] = tasks.map((t) => ({
+    priority: t.priority,
+    title: withoutEmoji(t.title),
+    label: dueLabel(t, board.today, tz, opts.clock),
+    color: t.color,
+    ...(t.carriedFrom ? { carried: true } : {}),
+    mark: marks.now.includes(t.id)
+      ? 'now'
+      : marks.next === t.id
+        ? 'next'
+        : t.daysLeft < 0 || marks.overdue.includes(t.id)
+          ? 'overdue'
+          : undefined,
+  }));
 
   const model: WallpaperModel = {
     width: opts.width,
@@ -158,59 +164,45 @@ export function buildWallpaperModel(focus: Focus, opts: Options): WallpaperModel
     // With a panel, its own padding provides the margin.
     padSide: Math.round(opts.width * (opts.wallpaper.panel ? 0.055 : 0.085)),
     timeColumn: 0,
-    banner: isToday ? undefined : focus.todayAllDone ? 'All done for today' : 'Nothing left today',
-    weekday: weekdayOf(view.date),
-    subline: parts.join('  ·  '),
-    sections,
-    upcoming: [],
-    empty: sections.length ? undefined : 'Nothing planned. Enjoy it.',
+    banner: today.allDone ? 'All done for today' : undefined,
+    weekday: weekdayOf(board.today),
+    subline: '',
+    groups: grouped(rows),
+    more: 0,
+    legend: [],
+    empty: rows.length ? undefined : 'Nothing planned. Enjoy it.',
     background: opts.wallpaper.background?.sha ?? 'paper',
     panel: Boolean(opts.wallpaper.panel),
   };
 
-  // Fit: shrink the text first, then drop ticked-off tasks, then cap each section.
+  // Fit: shrink the text first, then leave out tasks from the end of the list.
   const available = opts.height - model.padTop - model.padBottom;
   const base = opts.height * 0.0185 * opts.wallpaper.fontScale;
   const minFont = base * 0.66;
   let font = base;
   while (font > minFont && heightOf(model, font) > available) font *= 0.96;
-  font = Math.max(font, minFont);
-
-  if (heightOf(model, font) > available) {
-    for (const s of model.sections) {
-      const kept = s.tasks.filter((t) => !t.done);
-      s.more += s.tasks.length - kept.length;
-      s.tasks = kept;
-    }
-  }
-  for (let cap = 12; cap >= 1 && heightOf(model, font) > available; cap--) {
-    for (const s of model.sections) {
-      if (s.tasks.length > cap) {
-        s.more += s.tasks.length - cap;
-        s.tasks = s.tasks.slice(0, cap);
-      }
-    }
-  }
-  model.sections = model.sections.filter((s) => s.tasks.length || s.more);
-
-  model.font = Math.round(font);
-  // Once the whole day fits, later tasks fill the room that's left, without shrinking the day.
-  if (model.sections.every((s) => !s.more)) {
-    for (const u of opts.upcoming ?? []) {
-      model.upcoming.push({ title: u.task.title, label: untilLabel(u.date, focus.today.date), color: u.color, priority: u.priority });
-      if (heightOf(model, model.font) > available) {
-        model.upcoming.pop();
-        break;
-      }
-    }
+  model.font = Math.floor(Math.max(font, minFont));
+  for (let shown = rows.length - 1; shown > 0 && heightOf(model, model.font) > available; shown--) {
+    model.groups = grouped(rows.slice(0, shown));
+    model.more = rows.length - shown;
   }
 
-  const longest = Math.max(
-    0,
-    ...model.sections.flatMap((s) => s.tasks.map((t) => (t.label ?? '').length + (t.carried ? 2 : 0))),
-    ...model.upcoming.map((u) => u.label.length),
-  );
-  // Courier Prime is monospaced: each character is 0.6em wide.
-  model.timeColumn = longest ? Math.round(model.font * (M.time * 0.6 * longest + 0.6)) : 0;
+  const inner = opts.width - 2 * model.padSide - (model.panel ? 2 * M.panelPad * model.font : 0);
+
+  // One line: the streak goes first when there's no room for it.
+  const parts = [monthDay(board.today), ...(tasks.length ? [boardSummary(tasks)] : []), ...(opts.streak > 1 ? [`${opts.streak}-day streak`] : [])];
+  const fits = () => parts.join(' · ').length * TYPE_WIDTH * M.subline * model.font <= inner;
+  while (parts.length > 1 && !fits()) parts.pop();
+  model.subline = parts.join(' · ');
+
+  // The legend only takes room that's left over.
+  const categories = [...new Map(tasks.map((t) => [t.color, { name: t.category, color: t.color }])).values()];
+  if (categories.length > 1) {
+    model.legend = legendFor(categories, model.font, inner);
+    if (heightOf(model, model.font) > available) model.legend = [];
+  }
+
+  const longest = Math.max(0, ...model.groups.flatMap((g) => g.tasks.map((t) => t.label.length + (t.carried ? 2 : 0))));
+  model.timeColumn = longest ? Math.round(model.font * (M.time * TYPE_WIDTH * longest + 0.6)) : 0;
   return model;
 }

@@ -2,14 +2,17 @@ import * as BackgroundTask from 'expo-background-task';
 import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { WallpaperTarget } from '../../modules/lockscreen-wallpaper';
+import { LockscreenWallpaper, type LiveStatus, type WallpaperTarget } from '../../modules/lockscreen-wallpaper';
+import { ScenePicker } from '../../src/components/ScenePicker';
 import { Segmented } from '../../src/components/Segmented';
 import { isConfigured, useConfig, type AppConfig } from '../../src/config';
-import { forgetEtag, readState, wallpaperFile, type RefreshState } from '../../src/storage';
+import { sceneById } from '../../src/scenes';
+import { THUMBNAILS } from '../../src/scenes/thumbnails';
+import { forgetEtag, listFile, readState, wallpaperFile, type RefreshState } from '../../src/storage';
 import { card, colors, fonts } from '../../src/theme';
-import { refreshWallpaper } from '../../src/wallpaper';
+import { refreshWallpaper, uncoverLockScreen } from '../../src/wallpaper';
 import { refreshSchedule, scheduleRefresh } from '../../src/wallpaperTask';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -23,6 +26,10 @@ function ago(iso?: string): string {
   return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
 }
 
+/** Positions the list over the preview, from its share of the screen. */
+const place = ([left, top, right, bottom]: number[]) =>
+  ({ left: `${left! * 100}%`, top: `${top! * 100}%`, width: `${(right! - left!) * 100}%`, height: `${(bottom! - top!) * 100}%` }) as const;
+
 const RESULT_LABEL = { updated: 'Updated', unchanged: 'No change', skipped: 'Skipped', error: 'Failed' } as const;
 const SOURCE_LABEL = { background: 'background', app: 'app opened', manual: 'refresh now', change: 'after a change', test: 'test image' } as const;
 
@@ -30,9 +37,11 @@ export default function WallpaperScreen() {
   const { config, update } = useConfig();
   const [state, setState] = useState<RefreshState | null>(null);
   const [schedule, setSchedule] = useState<{ available: boolean; registered: boolean } | null>(null);
+  const [live, setLive] = useState<LiveStatus | null>(null);
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
+    setLive(LockscreenWallpaper.getLiveStatus());
     setState(await readState());
     setSchedule(await refreshSchedule());
   }, []);
@@ -40,6 +49,15 @@ export default function WallpaperScreen() {
   useFocusEffect(
     useCallback(() => {
       reload();
+      // Coming back from Android's wallpaper preview: what's showing where may have changed.
+      const sub = AppState.addEventListener('change', (s) => {
+        if (s === 'active') {
+          refreshWallpaper('app')
+            .catch(() => {})
+            .then(reload);
+        }
+      });
+      return () => sub.remove();
     }, [reload]),
   );
 
@@ -67,9 +85,33 @@ export default function WallpaperScreen() {
     refreshNow();
   }
 
+  async function changeScene(scene: string | null) {
+    await update({ scene });
+    refreshNow();
+  }
+
+  async function changeLockScreen(show: 'animated' | 'still') {
+    await update({ lockStill: show === 'still' });
+    if (show === 'animated') uncoverLockScreen();
+    refreshNow();
+  }
+
+  async function openPreview() {
+    try {
+      await LockscreenWallpaper.openLivePreview();
+    } catch (e) {
+      Alert.alert("Could not open Android's wallpaper preview", message(e));
+    }
+  }
+
   if (!config) return null;
   const file = wallpaperFile();
   const last = state?.log[0];
+  const scene = config.scene ? sceneById(config.scene) : undefined;
+  const ready = isConfigured(config) && !busy;
+  // Turning it on before the phone has the list would leave the lock screen without one.
+  const canTurnOn = ready && Boolean(state?.look?.startsWith('scene:'));
+  const animatedLock = Boolean(live?.lock) && !config.lockStill;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -78,7 +120,14 @@ export default function WallpaperScreen() {
 
         <View style={[card, styles.previewCard]}>
           <View style={styles.phone}>
-            {file.exists ? (
+            {scene ? (
+              <>
+                <Image source={THUMBNAILS[scene.id]} style={styles.image} contentFit="cover" />
+                {state?.listRect && state.look?.startsWith('scene:') && listFile().exists ? (
+                  <Image key={state.updatedAt} source={{ uri: listFile().uri }} style={[styles.list, place(state.listRect)]} contentFit="fill" cachePolicy="none" />
+                ) : null}
+              </>
+            ) : file.exists ? (
               <Image key={state?.updatedAt ?? 'none'} source={{ uri: file.uri }} style={styles.image} contentFit="cover" cachePolicy="none" />
             ) : (
               <Text style={styles.muted}>No image yet</Text>
@@ -96,6 +145,47 @@ export default function WallpaperScreen() {
               {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.buttonText}>Refresh now</Text>}
             </Pressable>
           </View>
+        </View>
+
+        <View style={card}>
+          <Text style={styles.value}>Wallpaper</Text>
+          <Text style={styles.muted}>{scene ? `${scene.blurb}. It moves for about 20 seconds when the screen comes on, then rests.` : 'The paper, or the background you uploaded.'}</Text>
+          <ScenePicker value={scene?.id ?? null} onChange={changeScene} disabled={!ready} />
+
+          {scene && live && !live.home ? (
+            <>
+              <Pressable style={[styles.button, { marginTop: 14 }, !canTurnOn && { opacity: 0.5 }]} onPress={openPreview} disabled={!canTurnOn}>
+                <Text style={styles.buttonText}>Turn on the animation</Text>
+              </Pressable>
+              <Text style={[styles.muted, { marginTop: 8 }]}>
+                Android shows a preview first. Choose the home and lock screens if it asks. Until then, the lock screen has a still picture of the scene.
+              </Text>
+            </>
+          ) : null}
+          {scene && live?.home ? (
+            <>
+              <Text style={[styles.label, { marginTop: 14 }]}>On the lock screen</Text>
+              <Segmented
+                options={['animated', 'still'] as const}
+                value={animatedLock ? 'animated' : 'still'}
+                format={(v) => (v === 'animated' ? 'Animated' : 'Still picture')}
+                onChange={changeLockScreen}
+              />
+              <Text style={[styles.muted, { marginTop: 8 }]}>
+                {animatedLock
+                  ? "Lock the phone to check. If the scene isn't there or never moves, this phone doesn't allow it: choose Still picture."
+                  : 'The home screen is animated. The lock screen has a still picture of the scene with your list.'}
+              </Text>
+              <View style={[styles.row, { marginTop: 14 }]}>
+                <Text style={[styles.value, { flex: 1 }]}>Show the list on the home screen too</Text>
+                <Switch value={config.listOnHome} onValueChange={(listOnHome) => update({ listOnHome }).then(refreshNow)} disabled={!ready} />
+              </View>
+            </>
+          ) : null}
+          {scene && live?.error ? <Text style={[styles.error, { marginTop: 8 }]}>This scene couldn&apos;t be drawn: {live.error}</Text> : null}
+          {!scene && live?.home ? (
+            <Text style={[styles.muted, { marginTop: 10 }]}>The home screen keeps its animation until you choose another wallpaper in Android&apos;s settings.</Text>
+          ) : null}
         </View>
 
         <View style={card}>
@@ -119,13 +209,17 @@ export default function WallpaperScreen() {
             format={(m) => `${m} min`}
             onChange={(m) => changeSchedule({ intervalMin: m })}
           />
-          <Text style={[styles.label, { marginTop: 14 }]}>Set the image on</Text>
-          <Segmented
-            options={['lock', 'both'] as const}
-            value={config.target === 'home' ? 'both' : config.target}
-            format={(t) => (t === 'lock' ? 'Lock screen' : 'Lock + home')}
-            onChange={changeTarget}
-          />
+          {scene && live?.home ? null : (
+            <>
+              <Text style={[styles.label, { marginTop: 14 }]}>Set the image on</Text>
+              <Segmented
+                options={['lock', 'both'] as const}
+                value={config.target === 'home' ? 'both' : config.target}
+                format={(t) => (t === 'lock' ? 'Lock screen' : 'Lock + home')}
+                onChange={changeTarget}
+              />
+            </>
+          )}
           {__DEV__ ? (
             <Pressable onPress={() => BackgroundTask.triggerTaskWorkerForTestingAsync().then(reload)} style={{ marginTop: 14 }}>
               <Text style={styles.link}>Run the background task now (development builds only)</Text>
@@ -171,6 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
   },
   image: { width: '100%', height: '100%' },
+  list: { position: 'absolute' },
   label: { fontFamily: fonts.type, fontSize: 12, color: colors.inkSoft },
   value: { fontSize: 15, color: colors.ink, fontWeight: '500' },
   muted: { fontSize: 13, color: colors.inkSoft },

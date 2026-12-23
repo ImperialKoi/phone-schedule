@@ -8,11 +8,19 @@ export interface AppConfig {
   /** DEVICE_TOKEN from the server. */
   token: string;
   target: WallpaperTarget;
+  /** The animated scene behind the list (see src/scenes), or null for the image the server draws. */
+  scene: string | null;
+  /** Keep a still picture of the scene on the lock screen, for phones that don't show animated wallpapers there. */
+  lockStill: boolean;
+  /** Show the list on the home screen too. */
+  listOnHome: boolean;
   autoUpdate: boolean;
   intervalMin: 15 | 30 | 60;
+  /** A notification and an alarm before each task with a time. */
+  alarms: boolean;
 }
 
-export const DEFAULT_CONFIG: AppConfig = { serverUrl: '', token: '', target: 'lock', autoUpdate: true, intervalMin: 15 };
+export const DEFAULT_CONFIG: AppConfig = { serverUrl: '', token: '', target: 'lock', scene: null, lockStill: false, listOnHome: false, autoUpdate: true, intervalMin: 15, alarms: true };
 
 const KEY = 'app-config';
 

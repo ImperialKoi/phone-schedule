@@ -52,3 +52,8 @@ export const CalendarIcon = ({ className = 'size-3.5' }: P) => (
     <path d="M3 10h18M8 3v4M16 3v4" />
   </svg>
 );
+export const MoreIcon = ({ className = 'size-4' }: P) => (
+  <svg {...base} strokeWidth={3.4} className={className}>
+    <path d="M5 12h.01M12 12h.01M19 12h.01" />
+  </svg>
+);

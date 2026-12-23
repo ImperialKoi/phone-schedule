@@ -33,7 +33,7 @@ function Piece({ index }: { index: number }) {
   return <Animated.View style={[styles.piece, { backgroundColor: CONFETTI[index % CONFETTI.length] }, style]} />;
 }
 
-/** The "all done" moment shown before the list moves on to tomorrow. */
+/** The "all done" moment, for a day with nothing left that's due. */
 export function Celebration({ streak }: { streak: number }) {
   return (
     <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.backdrop} accessibilityLiveRegion="polite">
@@ -44,9 +44,8 @@ export function Celebration({ streak }: { streak: number }) {
       </View>
       <Animated.View entering={ZoomIn.springify().damping(11)} style={styles.card}>
         <Text style={styles.title}>All done!</Text>
-        <Text style={styles.body}>Everything on today&apos;s list is finished.</Text>
+        <Text style={styles.body}>Everything for today is finished.</Text>
         {streak > 1 ? <Text style={styles.streak}>{streak}-day streak</Text> : null}
-        <Text style={styles.footer}>Here&apos;s tomorrow…</Text>
       </Animated.View>
     </Animated.View>
   );
@@ -82,5 +81,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.handBold, fontSize: 46, color: colors.done },
   body: { fontFamily: fonts.hand, fontSize: 18, color: colors.ink, marginTop: 4, textAlign: 'center' },
   streak: { fontFamily: fonts.type, fontSize: 14, color: colors.inkSoft, marginTop: 10 },
-  footer: { fontFamily: fonts.type, fontSize: 12, color: colors.inkFaded, marginTop: 14 },
 });

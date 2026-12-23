@@ -1,0 +1,7 @@
+{
+  "name": "task-alarms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Notifies about tasks before they start, then rings an alarm. Both can tick the task off.",
+  "main": "index.ts"
+}

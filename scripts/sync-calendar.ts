@@ -1,5 +1,5 @@
 /**
- * Pulls the events from today to two weeks ahead from Google Calendar into a
+ * Pulls the events from today to a month ahead from Google Calendar into a
  * checkout of the `data` branch. On the first run of a new day it also writes
  * that day's rollover file and adds the finished day to the stats.
  *
@@ -16,6 +16,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  CATCH_UP_DAYS,
   DEFAULT_TIMEZONE,
   LOOKAHEAD_DAYS,
   addDayToStats,
@@ -24,6 +25,7 @@ import {
   computeCarry,
   dayBounds,
   emptyStats,
+  eventsElsewhere,
   isISODate,
   summarizeDay,
   todayIn,
@@ -35,6 +37,7 @@ import {
   type ISODate,
   type Settings,
   type StatsFile,
+  type TasksFile,
 } from '@reminder/shared';
 import {
   listCalendars,
@@ -44,9 +47,6 @@ import {
   sortEvents,
   toCalendarInfo,
 } from '@reminder/shared/google';
-
-/** How far back to fill in rollover files after the sync hasn't run for a while. */
-const CATCH_UP_DAYS = 7;
 
 /** Holidays, birthdays and week numbers aren't tasks, and would roll over every day. */
 const NOT_TASKS = /#(holiday|contacts|weeknum)@group\.v\.calendar\.google\.com$/;
@@ -92,6 +92,9 @@ async function writeJson(rel: string, data: unknown): Promise<void> {
   await rename(`${file}.tmp`, file);
 }
 
+/** Today and every later day the list covers. */
+const datesFrom = (today: ISODate) => Array.from({ length: LOOKAHEAD_DAYS + 1 }, (_, i) => addDays(today, i));
+
 async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
   const token = await refreshAccessToken({
     clientId: env('GOOGLE_CLIENT_ID'),
@@ -110,8 +113,7 @@ async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
   await writeJson('calendars.json', calendarsFile);
 
   const today = todayOverride ?? todayIn(timezone);
-  // Today, tomorrow, and the days the lock screen's "Coming up" list covers.
-  const dates = Array.from({ length: LOOKAHEAD_DAYS + 1 }, (_, i) => addDays(today, i));
+  const dates = datesFrom(today);
   const from = dayBounds(today, timezone).start;
   const to = dayBounds(dates.at(-1)!, timezone).end;
   const perCalendar = await Promise.all(
@@ -135,6 +137,14 @@ async function syncCalendar(settings: Settings, todayOverride?: ISODate) {
 async function rollover(today: ISODate, timezone: string, settings: Settings, calendars: CalendarsFile['calendars']) {
   let stats = (await readJson<StatsFile>('stats.json')) ?? emptyStats();
   let statsChanged = false;
+  const tasks = await readJson<TasksFile>('tasks.json');
+  const current = await Promise.all(datesFrom(today).map((d) => readJson<CalendarSnapshot>(`calendar/${d}.json`)));
+  // The last day the sync ran before now. Checked first: this fills in the days it missed.
+  let syncedOn: ISODate | undefined;
+  for (let back = 1; back <= CATCH_UP_DAYS && !syncedOn; back++) {
+    const day = addDays(today, -back);
+    if (await readJson<CarryFile>(`carry/${day}.json`)) syncedOn = day;
+  }
 
   for (let back = CATCH_UP_DAYS - 1; back >= 0; back--) {
     const day = addDays(today, -back);
@@ -150,7 +160,18 @@ async function rollover(today: ISODate, timezone: string, settings: Settings, ca
     // Before the first day with any data there is nothing to roll over.
     if (!prevHasData && day !== today) continue;
 
-    const prevView = buildDayView({ date: prev, timezone, calendar, carry, state, settings, calendars });
+    const prevView = buildDayView({
+      date: prev,
+      timezone,
+      calendar,
+      carry,
+      state,
+      tasks,
+      settings,
+      calendars,
+      elsewhere: eventsElsewhere(current, prev),
+      syncedOn: syncedOn && syncedOn <= prev ? syncedOn : undefined,
+    });
     const next = computeCarry(prevView, day);
     await writeJson(`carry/${day}.json`, next);
     console.log(`${day}: ${next.tasks.length} tasks rolled over from ${prev}`);

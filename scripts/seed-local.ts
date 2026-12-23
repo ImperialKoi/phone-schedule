@@ -1,5 +1,5 @@
 /**
- * Writes a made-up two weeks into a local data folder, so the web app
+ * Writes a made-up few weeks into a local data folder, so the web app
  * can run without Google or GitHub (set DATA_DIR in apps/web/.env.local).
  *
  *   npx tsx scripts/seed-local.ts [--data-dir data-local]
@@ -56,7 +56,7 @@ const settings: Settings = {
     { colorKey: 'event:3', name: 'Personal', order: 3, onWallpaper: true },
   ],
   calendars: { excluded: [] },
-  wallpaper: { completed: 'strike', safeTop: 0.3, safeBottom: 0.12, fontScale: 1, panel: false },
+  wallpaper: { safeTop: 0.3, safeBottom: 0.12, fontScale: 1, panel: false },
 };
 
 const day = (date: string, events: CalendarEvent[]): CalendarSnapshot => ({ date, timezone: TZ, events });
@@ -86,12 +86,18 @@ async function main() {
     ]),
   );
 
-  // Later days, for the lock screen's "Coming up". The book club repeats weekly, so it shows once.
+  // Later days. The book club repeats weekly, so it shows once.
   const later = (n: number) => addDays(today, n);
   const bookClub = (date: string) => ({ ...ev(date, 'Book club', '3', '19:00', '20:30'), recurringEventId: 'seed-book-club' });
+  // Lasts four days: one ongoing task, due on the last.
+  const course = { ...ev(later(5), 'First aid course', '10'), end: later(9) };
   await write(`calendar/${later(3)}.json`, day(later(3), [bookClub(later(3)), ev(later(3), 'Quarterly report due', '9')]));
-  await write(`calendar/${later(6)}.json`, day(later(6), [ev(later(6), 'Renew passport', '5')]));
+  await write(`calendar/${later(5)}.json`, day(later(5), [course]));
+  await write(`calendar/${later(6)}.json`, day(later(6), [course, ev(later(6), 'Renew passport', '5')]));
+  await write(`calendar/${later(7)}.json`, day(later(7), [course]));
+  await write(`calendar/${later(8)}.json`, day(later(8), [course]));
   await write(`calendar/${later(10)}.json`, day(later(10), [bookClub(later(10))]));
+  await write(`calendar/${later(20)}.json`, day(later(20), [ev(later(20), 'Conference presentation', '9', '10:00', '10:45')]));
 }
 
 main();

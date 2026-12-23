@@ -5,7 +5,7 @@ import { handle } from '@/lib/http';
 
 export async function GET(req: NextRequest) {
   return handle(req, async () => {
-    const ctx = await loadContext(['today']);
+    const ctx = await loadContext();
     const today = viewFor(ctx, ctx.today);
     const days = (ctx.stats?.days ?? []).slice(-60);
 

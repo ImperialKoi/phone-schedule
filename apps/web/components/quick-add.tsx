@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { monthDay, shortWeekday } from '@reminder/shared';
+import { monthDay, shortWeekday, type Importance } from '@reminder/shared';
 import { defaultEnd, parseQuickAdd } from '@reminder/shared/quick-add';
 import type { CategoryOption } from '@/lib/types';
 
@@ -12,10 +12,12 @@ export interface NewTask {
   end?: string;
   colorKey: string;
   addToCalendar: boolean;
+  /** Absent: worked out from the title and category. */
+  importance?: Importance;
+  ongoing?: boolean;
 }
 
 interface Props {
-  viewDate: string;
   today: string;
   timezone: string;
   categories: CategoryOption[];
@@ -45,9 +47,10 @@ const hhmmLabel = (s: string) => {
   return m ? `${h12}:${String(m).padStart(2, '0')}${suffix}` : `${h12}${suffix}`;
 };
 
-export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props) {
+export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   const [text, setText] = useState('');
   const [category, setCategory] = useState<string>('');
+  const [importance, setImportance] = useState<Importance | ''>('');
   const [toCalendar, setToCalendar] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -62,7 +65,7 @@ export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props
   );
   const chosen = parsed?.colorKey ?? (categories.some((c) => c.colorKey === category) ? category : categories[0]?.colorKey);
   const chosenCat = categories.find((c) => c.colorKey === chosen);
-  const date = parsed?.date ?? viewDate;
+  const date = parsed?.date ?? today;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -75,10 +78,13 @@ export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props
       end: parsed.start ? (parsed.end ?? defaultEnd(parsed.start)) : undefined,
       colorKey: chosen,
       addToCalendar: toCalendar,
+      importance: parsed.importance ?? (importance || undefined),
+      ongoing: parsed.ongoing,
     });
     setBusy(false);
     if (ok) {
       setText('');
+      setImportance('');
       save(LAST_CATEGORY, chosen);
     }
   }
@@ -89,7 +95,7 @@ export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder='Add a task: "gym 6pm #health"'
+          placeholder='Add a task: "essay fri !high"'
           aria-label="New task"
           className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 outline-none focus:border-ink-soft"
         />
@@ -107,6 +113,8 @@ export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props
           <>
             <Chip>{date === today ? 'Today' : `${shortWeekday(date)} ${monthDay(date).split(' ')[1]}`}</Chip>
             <Chip>{parsed.start ? `${hhmmLabel(parsed.start)}–${hhmmLabel(parsed.end ?? defaultEnd(parsed.start))}` : 'No time'}</Chip>
+            {parsed.importance ? <Chip>{parsed.importance} importance</Chip> : null}
+            {parsed.ongoing !== undefined ? <Chip>{parsed.ongoing ? 'ongoing' : 'one-off'}</Chip> : null}
             {parsed.unknownTag ? <Chip warn>#{parsed.unknownTag}?</Chip> : null}
           </>
         ) : null}
@@ -126,6 +134,19 @@ export function QuickAdd({ viewDate, today, timezone, categories, onAdd }: Props
             ))}
           </select>
         </label>
+        {parsed?.importance ? null : (
+          <select
+            value={importance}
+            onChange={(e) => setImportance(e.target.value as Importance | '')}
+            aria-label="Importance"
+            className="rounded bg-transparent py-0.5 outline-none"
+          >
+            <option value="">auto importance</option>
+            <option value="high">high importance</option>
+            <option value="medium">medium importance</option>
+            <option value="low">low importance</option>
+          </select>
+        )}
         <label className="ml-auto flex items-center gap-1.5">
           <input
             type="checkbox"

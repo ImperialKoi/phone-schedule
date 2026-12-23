@@ -1,19 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import { defaultUpcoming, describeColorKey, type CategorySetting, type SettingsPayload, type UpcomingMode } from '@reminder/shared';
+import { defaultUpcoming, describeColorKey, type CategorySetting, type Importance, type SettingsPayload, type UpcomingMode } from '@reminder/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getSettings, saveCategories } from '../../src/api';
-import { Segmented } from '../../src/components/Segmented';
+import { ImportanceChoice, TypeChoice } from '../../src/components/Choices';
 import { isConfigured, useConfig } from '../../src/config';
 import { card, colors, fonts } from '../../src/theme';
 import { refreshWallpaper } from '../../src/wallpaper';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-const UPCOMING_MODES = ['normal', 'priority', 'once'] as const;
-const UPCOMING_LABEL: Record<UpcomingMode, string> = { normal: 'by date', priority: 'first', once: 'next only' };
 
 interface Row {
   colorKey: string;
@@ -23,6 +20,9 @@ interface Row {
   /** The owner's name for it. Empty: the colour's own name. */
   custom: string;
   onWallpaper: boolean;
+  /** Null: worked out for each task (see `classify`). */
+  importance: Importance | null;
+  ongoing: boolean | null;
   /** Absent until chosen: worked out from the name (see `defaultUpcoming`). */
   upcoming?: UpcomingMode;
 }
@@ -35,6 +35,8 @@ function rowsFrom(payload: SettingsPayload): Row[] {
     colorName: describeColorKey(c.colorKey, payload.calendars).name,
     custom: saved.get(c.colorKey)?.name ?? '',
     onWallpaper: saved.get(c.colorKey)?.onWallpaper ?? true,
+    importance: saved.get(c.colorKey)?.importance ?? null,
+    ongoing: saved.get(c.colorKey)?.ongoing ?? null,
     upcoming: saved.get(c.colorKey)?.upcoming,
   }));
 }
@@ -53,7 +55,7 @@ export default function CategoriesScreen() {
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
 
-  // Named colours and the ones on today's or tomorrow's list, from what's saved,
+  // Named colours and the ones of tasks on the list, from what's saved,
   // so a row doesn't disappear while its name is being cleared.
   const relevant = useMemo(
     () => new Set([...(data?.settings.categories.filter((c) => c.name.trim()).map((c) => c.colorKey) ?? []), ...(data?.inUse ?? [])]),
@@ -133,6 +135,8 @@ export default function CategoriesScreen() {
       name: r.custom.trim(),
       order,
       onWallpaper: r.onWallpaper,
+      importance: r.importance,
+      ongoing: r.ongoing,
       upcoming: r.upcoming,
     }));
     try {
@@ -152,7 +156,7 @@ export default function CategoriesScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>Categories</Text>
-        <Text style={styles.note}>Name the Google Calendar colours you use. The order here is the order of sections.</Text>
+        <Text style={styles.note}>Name the Google Calendar colours you use. The order here is the order of the buttons when you add a task.</Text>
 
         <View style={[card, { paddingVertical: 4 }]}>
           {visible.map((r, i) => {
@@ -185,17 +189,16 @@ export default function CategoriesScreen() {
                     accessibilityLabel={`Show ${name} on the lock screen`}
                   />
                 </View>
-                {r.onWallpaper ? (
-                  <View>
-                    <Text style={styles.label}>Coming up</Text>
-                    <Segmented
-                      options={UPCOMING_MODES}
-                      value={r.upcoming ?? defaultUpcoming(name)}
-                      format={(m) => UPCOMING_LABEL[m]}
-                      onChange={(upcoming) => edit(r, { upcoming })}
-                    />
-                  </View>
-                ) : null}
+                <View style={styles.switchRow}>
+                  <Text style={styles.label}>Show only the next one</Text>
+                  <Switch
+                    value={(r.upcoming ?? defaultUpcoming(name)) === 'once'}
+                    onValueChange={(once) => edit(r, { upcoming: once ? 'once' : 'normal' })}
+                    accessibilityLabel={`Show only the next ${name} task of each name`}
+                  />
+                </View>
+                <ImportanceChoice value={r.importance} onChange={(importance) => edit(r, { importance })} />
+                <TypeChoice label="Tasks are" value={r.ongoing} onChange={(ongoing) => edit(r, { ongoing })} />
               </View>
             );
           })}
@@ -207,8 +210,10 @@ export default function CategoriesScreen() {
         </View>
 
         <Text style={styles.note}>
-          Under the day, the lock screen lists what&apos;s coming up in the next two weeks: &quot;first&quot; puts a category ahead of the rest, and
-          &quot;next only&quot; shows each of its tasks once, for weekly things like clubs.
+          A task&apos;s priority comes from its importance and the time left. Ticking off an ongoing task only clears it for the day, until the
+          day before it&apos;s due. Auto decides from each task&apos;s title and category. To choose for a single task, long-press it on the Today
+          tab.
+          {'\n\n'}&quot;Show only the next one&quot; lists tasks with the same name once, for weekly things like clubs.
         </Text>
       </ScrollView>
 

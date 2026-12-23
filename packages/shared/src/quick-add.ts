@@ -3,7 +3,7 @@ import type { ParsedComponents } from 'chrono-node';
 import * as chrono from 'chrono-node/en';
 import { EVENT_COLORS } from './colors';
 import { todayIn, zonedParts } from './dates';
-import type { ISODate } from './types';
+import type { Importance, ISODate } from './types';
 
 export interface QuickAddResult {
   title: string;
@@ -17,6 +17,10 @@ export interface QuickAddResult {
   colorKey?: string;
   /** A `#tag` that matched no category. */
   unknownTag?: string;
+  /** From `!high`, `!medium` or `!low`. */
+  importance?: Importance;
+  /** From `!ongoing` or `!once`. */
+  ongoing?: boolean;
 }
 
 export interface QuickAddOptions {
@@ -27,6 +31,7 @@ export interface QuickAddOptions {
 
 const TAG = /(^|\s)#([\w\u00C0-\u024F-]+)/;
 const DURATION = /(^|\s)(\d+(?:\.\d+)?)\s?(m|mins?|minutes?|h|hrs?|hours?)(?=\s|$)/i;
+const CHOICE = /(^|\s)!(high|medium|med|low|ongoing|once)(?=\s|$)/gi;
 const CONNECTOR_END = /\s+(at|on|from|by|@)$/i;
 const CONNECTOR_START = /^(at|on|from|by|@)\s+/i;
 
@@ -63,7 +68,7 @@ function addMinutes(hhmm: string, minutes: number): string | undefined {
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
-/** Parses text such as "gym 6pm #health" or "call mum tomorrow 14:30 30m". */
+/** Parses text such as "gym 6pm #health", "call mum tomorrow 14:30 30m" or "essay fri !high". */
 export function parseQuickAdd(input: string, opts: QuickAddOptions): QuickAddResult {
   let text = ` ${input} `;
   const result: QuickAddResult = { title: '' };
@@ -75,6 +80,13 @@ export function parseQuickAdd(input: string, opts: QuickAddOptions): QuickAddRes
     if (colorKey) result.colorKey = colorKey;
     else result.unknownTag = tag[2];
   }
+
+  text = text.replace(CHOICE, (_, before: string, word: string) => {
+    const choice = word.toLowerCase();
+    if (choice === 'ongoing' || choice === 'once') result.ongoing = choice === 'ongoing';
+    else result.importance = choice === 'med' ? 'medium' : (choice as Importance);
+    return before;
+  });
 
   let durationMin: number | undefined;
   const duration = text.match(DURATION);

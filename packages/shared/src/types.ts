@@ -90,6 +90,8 @@ export interface AddedTask {
   createdAt: string;
   /** Last edit made in the app. */
   editedAt?: string;
+  /** Last edit that changed when it is. */
+  timeEditedAt?: string;
 }
 
 /** `state/<date>.json` — written only by the backend. */
@@ -102,12 +104,39 @@ export interface DayState {
   added: AddedTask[];
 }
 
+/** How much a task matters, whatever its deadline. */
+export type Importance = 'high' | 'medium' | 'low';
+
+/** Where a task goes on the list: its importance and the time left, combined. */
+export type Priority = 'high' | 'medium' | 'low';
+
+/** What the owner chose for one task, and how it's going. */
+export interface TaskRecord {
+  /** Absent: worked out from the category and title (see `classify`). */
+  importance?: Importance;
+  ongoing?: boolean;
+  /** Ongoing tasks: each day it was ticked off for that day only → the time. */
+  days?: Record<ISODate, string>;
+  /** When it was ticked off, or dismissed, for good. */
+  finishedAt?: string;
+  dismissedAt?: string;
+}
+
 /**
- * How a category's later tasks show under "Coming up" on the lock screen:
- * `priority` lists them before everything else, `once` shows only the next
- * task of each name (for weekly things like clubs), `normal` lists them by date.
+ * `tasks.json` — written only by the backend. Holds what doesn't belong to a
+ * single day. Keyed by the task's first id (`gcal:…`, `local:…`), or by
+ * `series:<id>` for choices that cover every occurrence of a repeating event.
  */
-export type UpcomingMode = 'normal' | 'priority' | 'once';
+export interface TasksFile {
+  tasks: Record<string, TaskRecord>;
+}
+
+/**
+ * How a category's repeats show on the list: `once` shows only the next task
+ * of each name (for weekly things like clubs), `normal` shows them all.
+ * Occurrences of one recurring event always show once.
+ */
+export type UpcomingMode = 'normal' | 'once';
 
 export interface CategorySetting {
   colorKey: string;
@@ -116,11 +145,12 @@ export interface CategorySetting {
   onWallpaper: boolean;
   /** Absent: worked out from the name (see `defaultUpcoming`). */
   upcoming?: UpcomingMode;
+  /** For all of its tasks. Absent or null: worked out per task (see `classify`). */
+  importance?: Importance | null;
+  ongoing?: boolean | null;
 }
 
 export interface WallpaperSettings {
-  /** How ticked-off tasks appear on the lock screen. */
-  completed: 'strike' | 'hide';
   /** Share of the screen height kept clear at the top (clock) and bottom (shortcuts), 0–1. */
   safeTop: number;
   safeBottom: number;
@@ -181,8 +211,20 @@ export interface Task {
   allDay: boolean;
   start?: string;
   end?: string;
+  /** Finished, or for an ongoing task: ticked off for this day. */
   done: boolean;
   doneAt?: string;
+  /** The day it has to be finished by: the last day of a multi-day event. */
+  due: ISODate;
+  importance: Importance;
+  /** Worked on over several days: ticking it off only clears it for the day, until the day before it's due. */
+  ongoing: boolean;
+  /** The owner's own choices for this task, where they made one. */
+  chosen?: { importance?: Importance; ongoing?: boolean };
+  /** On the list of more than one day. */
+  multiDay?: boolean;
+  /** Days it was ticked off for that day only → the time. */
+  progress?: Record<ISODate, string>;
   /** For carried tasks: the day it was first due. */
   carriedFrom?: ISODate;
   /** For carried tasks: the id it had on its first day. */
@@ -220,6 +262,40 @@ export interface DayView {
   allDone: boolean;
 }
 
+/** A task on the list of everything there is to do. */
+export interface BoardTask extends Task {
+  /** The day whose list it's on: the one to send with changes. */
+  date: ISODate;
+  /** Days until it's due; negative when it's overdue. */
+  daysLeft: number;
+  priority: Priority;
+  /** Ticking it off now finishes it for good (rather than for today). */
+  final: boolean;
+  category: string;
+  color: string;
+  onWallpaper: boolean;
+}
+
+/** Everything there is to do, from overdue to a month ahead, by priority. */
+export interface Board {
+  today: ISODate;
+  /** High, medium, low. Each is in deadline order. */
+  groups: { priority: Priority; tasks: BoardTask[] }[];
+  /** Ticked off today, so it can be undone. */
+  done: BoardTask[];
+  /** Kept so they can be restored. */
+  dismissed: (Task & { date: ISODate })[];
+}
+
+/** A task with a start time, for the phone to notify about and ring for. */
+export interface Reminder {
+  id: string;
+  date: ISODate;
+  title: string;
+  /** RFC 3339 date-time. */
+  start: string;
+}
+
 export interface NowNext {
   now: string[];
   next?: string;
@@ -227,6 +303,7 @@ export interface NowNext {
 }
 
 export interface Focus {
+  /** `mode` and `view` are for phone builds from before the priority list. */
   mode: 'today' | 'tomorrow';
   /** True when today had tasks and all of them are finished. */
   todayAllDone: boolean;

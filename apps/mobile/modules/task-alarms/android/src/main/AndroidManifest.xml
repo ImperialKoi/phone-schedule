@@ -1,0 +1,44 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Asked for at runtime from Android 13. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Exact alarms: granted at install from Android 13, and switched on by default on 12. -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <!-- The service type Android 14 has for apps with exact alarms that keep an alarm going. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+
+  <application>
+    <!-- The system can reach receivers that aren't exported, so the ones below need nothing more. -->
+    <receiver android:name=".AlarmReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
+
+    <service
+      android:name=".AlarmService"
+      android:exported="false"
+      android:foregroundServiceType="systemExempted" />
+
+    <!-- Handles Back itself (AlarmActivity.onBackPressed), hence no OnBackInvokedCallback. -->
+    <activity
+      android:name=".AlarmActivity"
+      android:enableOnBackInvokedCallback="false"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleInstance"
+      android:showWhenLocked="true"
+      android:taskAffinity=""
+      android:theme="@style/TaskAlarms.Screen"
+      android:turnScreenOn="true" />
+  </application>
+</manifest>

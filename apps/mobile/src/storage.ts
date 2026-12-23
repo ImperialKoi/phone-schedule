@@ -16,6 +16,12 @@ export interface RefreshState {
   etag?: string;
   /** When the lock screen last changed. */
   updatedAt?: string;
+  /** What that ETag's list was drawn on. When this changes, an unchanged list still has to be set again. */
+  look?: string;
+  /** Setup's test image is covering an animated lock screen: it comes off at the next refresh. */
+  testOverAnimation?: boolean;
+  /** Where `listFile` goes on the screen: left, top, right, bottom from 0 to 1. */
+  listRect?: number[];
   log: LogEntry[];
 }
 
@@ -23,6 +29,9 @@ const stateFile = () => new File(Paths.document, 'refresh-state.json');
 
 /** Where the current lock-screen image is kept. */
 export const wallpaperFile = () => new File(Paths.document, 'wallpaper.jpg');
+
+/** The list alone, transparent, for the animated wallpaper. */
+export const listFile = () => new File(Paths.document, 'wallpaper-list.webp');
 
 export async function readState(): Promise<RefreshState> {
   const f = stateFile();

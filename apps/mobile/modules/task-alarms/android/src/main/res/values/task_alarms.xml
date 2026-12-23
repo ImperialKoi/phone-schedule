@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The app's paper and ink (src/theme.ts). -->
+  <color name="task_alarms_paper">#F1EEE6</color>
+  <color name="task_alarms_ink">#1D2740</color>
+  <color name="task_alarms_ink_soft">#59627A</color>
+
+  <style name="TaskAlarms.Screen" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/task_alarms_paper</item>
+    <item name="android:statusBarColor">@color/task_alarms_paper</item>
+    <item name="android:navigationBarColor">@color/task_alarms_paper</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+</resources>

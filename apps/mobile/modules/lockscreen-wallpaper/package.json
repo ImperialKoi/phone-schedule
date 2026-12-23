@@ -2,6 +2,6 @@
   "name": "lockscreen-wallpaper",
   "version": "1.0.0",
   "private": true,
-  "description": "Sets the Android lock-screen wallpaper from a file.",
+  "description": "Sets the Android lock-screen wallpaper from a file, and draws the animated one.",
   "main": "index.ts"
 }
