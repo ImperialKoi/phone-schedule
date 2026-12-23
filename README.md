@@ -4,7 +4,7 @@ Your Google Calendar day as a to-do list, on the web and on your phone's lock sc
 
 <img src="docs/lock-screen.jpg" width="270" align="right" alt="The lock screen: a handwritten to-do list on white paper, in high, medium and low priority sections">
 
-1. **Calendar sync.** A scheduled GitHub Action reads the next month of events from Google Calendar every 30 minutes.
+1. **Calendar sync.** A scheduled GitHub Action reads your events from today on from Google Calendar every 30 minutes.
 2. **Web app.** A Next.js app on Vercel, behind a password. It shows everything you have to do, by priority. You can tick tasks off, add tasks (written to Google Calendar too), dismiss them, and see stats.
 3. **Phone app.** An Expo app for Android. It sets the lock-screen wallpaper to the same list, drawn on white wrinkled paper, and checks for changes every 15–30 minutes. Before a task with a time, it sends a notification and then rings an alarm.
 
@@ -39,8 +39,8 @@ Each file on the `data` branch has exactly one writer, so writes never conflict:
 
 | File | Written by | Holds |
 |---|---|---|
-| `calendar/<date>.json` | Action | The day's events (today through a month ahead, refreshed each run) |
-| `calendars.json` | Action | Your calendars, their colours and time zone |
+| `calendar/<date>.json` | Action | The day's events, refreshed each run (every day for the next month, then only days with something on them) |
+| `calendars.json` | Action | Your calendars, their colours and time zone, and when the days over a month ahead were last synced |
 | `carry/<date>.json` | Action | Tasks rolled over into that day (first run after midnight) |
 | `stats.json` | Action | One summary per finished day, plus streaks |
 | `state/<date>.json` | Web app | Ticks, dismissals and tasks you added |
@@ -229,11 +229,11 @@ npm run dev                                    # http://localhost:3000
 
   Overdue counts as due today. The importance is worked out until you set it: work to hand in or prepare for (words like *due*, *project*, *test*, *homework*) and school categories are high, repeating events are low, and the rest is medium. Set it for a whole category in **Settings → Categories**, or for one task by editing it (long-press on the phone). What you set for a task wins over its category.
 - **Ongoing and one-off tasks.** Ticking off a one-off task removes it for good. Ticking off an ongoing task removes it for today, and it's back tomorrow. From the day before it's due, ticking it off finishes it for good. Until then it can't be dismissed either, but you can make it one-off. Assignments, projects, tests, school categories and events that last several days are ongoing; meetings, calls and repeating events are one-off. Change it in the same places as the importance. An event longer than a day is one task, due on its last day.
-- **What's on the list.** Everything from overdue to 30 days ahead. The lock screen shrinks its text to fit it all, and if that isn't enough, leaves out the least pressing tasks and says how many. A repeating event shows once, at its next date. A category set to *next only* does the same for tasks with the same name that aren't one series; that's the default for a category with "club" in its name.
+- **What's on the list.** Everything, from overdue to however far ahead, highest priority first. The lock screen shrinks its text to fit it all, and if that isn't enough, leaves out the lowest priorities and latest deadlines first and says how many. A repeating event shows once, at its next date (if that's within three years). Birthdays that Google adds from your contacts only show up 30 days ahead. A category set to *next only* does the same for tasks with the same name that aren't one series; that's the default for a category with "club" in its name.
 - **Reminders and alarms (phone).** Before a task with a time, the phone sends a notification 15 minutes ahead and rings an alarm 5 minutes ahead. A task that's added or moved too late for its notification gets it straight away. Both have a *Check off* button, which also works offline: the tick is sent once there's a connection. Ticking the task off anywhere cancels its alarm, though a tick on the web only reaches the phone at its next check. Alarms are set for the next week. After the phone restarts, they come back once it has been unlocked. Turn them off in **Setup → Alarms and reminders**.
 - **Rollover.** At the first sync after midnight, every task that isn't done or dismissed moves to the new day with "↻ since Thu". The exception: a repeating or multi-day calendar event that's also on the new day, so it doesn't show twice. Dismiss (✕, or long-press on the phone) to drop a one-off task without doing it.
 - **Finishing the day.** When everything on today's calendar is ticked off, an "All done for today" banner shows above the rest of the list. An event that lasts several days has to be ticked off for each day.
-- **Quick-add.** `call mum tomorrow 14:30`, `dentist 3-4pm #health`, `read 30m`, `pay rent fri #errands`. A bare hour from 1 to 7 means pm ("dinner at 7"). `#tag` matches a category name or a Google colour name (`#peacock`). `!high`, `!medium` or `!low` sets the importance, and `!ongoing` or `!once` the kind.
+- **Quick-add.** `call mum tomorrow 14:30`, `dentist 3-4pm #health`, `read 30m`, `pay rent fri #errands`, `essay feb 28`. A date without a year is the next one, this year or later. To pick a day instead, use the calendar icon: a picked day wins over one you typed. A bare hour from 1 to 7 means pm ("dinner at 7"). `#tag` matches a category name or a Google colour name (`#peacock`). `!high`, `!medium` or `!low` sets the importance, and `!ongoing` or `!once` the kind.
 - **Write-back.** Tasks you add become Google Calendar events in the category's colour: timed tasks are 30 minutes unless you give an end, untimed tasks are all-day events. Deleting the task deletes the event. The web app has a switch to keep a task local; tasks added on the phone always go to the calendar.
 - **Background.** In **Settings → Lock screen**, upload any image to use behind the list instead of the paper. It's cropped to the phone's shape around the centre and applies straight away; the phone picks it up on its next check, with no reinstall. On busy or dark images, turn on **Light panel behind the list** so the list stays readable. **Use the paper** switches back.
 - **Animated wallpapers.** The server sends only the list, as a transparent image in light or dark ink to suit the scene, and the phone draws it over the moving scene. The uploaded background is only used by the still wallpaper; every other lock-screen setting applies to both.

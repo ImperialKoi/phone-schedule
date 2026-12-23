@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  addMonths,
   atLocalTime,
   dayBounds,
+  dayLabel,
   daysBetween,
   formatTime,
   hhmmIn,
   isISODate,
   localDateOf,
   monthDay,
+  monthDayYear,
+  monthWeeks,
+  monthYear,
   sinceLabel,
   todayIn,
   untilLabel,
@@ -73,6 +78,53 @@ describe('dates', () => {
     expect(isISODate('today')).toBe(false);
     expect(localDateOf('2026-10-18', TZ)).toBe('2026-10-18');
     expect(localDateOf('2026-10-18T02:00:00Z', TZ)).toBe('2026-10-17');
+  });
+});
+
+describe('labels with a year', () => {
+  it('gives the year only when it is not this one', () => {
+    expect(dayLabel('2026-12-23', '2026-12-23')).toBe('Today');
+    expect(dayLabel('2026-12-28', '2026-12-23')).toBe('Mon, Dec 28');
+    expect(dayLabel('2027-02-28', '2026-12-23')).toBe('Sun, Feb 28, 2027');
+    expect(monthDayYear('2026-12-28', '2026-12-23')).toBe('December 28');
+    expect(monthDayYear('2027-01-29', '2026-12-23')).toBe('January 29, 2027');
+  });
+});
+
+describe('untilLabel', () => {
+  it('adds the year when the day alone would read as a recent one', () => {
+    expect(untilLabel('2027-02-28', '2026-12-23')).toBe('Feb 28');
+    expect(untilLabel('2027-12-22', '2026-12-23')).toBe('Dec 22, 2027');
+    expect(untilLabel('2028-02-28', '2026-12-23')).toBe('Feb 28, 2028');
+  });
+});
+
+describe('month calendar', () => {
+  it('goes from one year to the next', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2027-01', -1)).toBe('2026-12');
+    expect(addMonths('2026-12', 14)).toBe('2028-02');
+    expect(monthYear('2027-02')).toBe('February 2027');
+  });
+
+  it('lays out a month from Sunday to Saturday', () => {
+    const weeks = monthWeeks('2027-02');
+    expect(weeks[0]).toEqual([null, '2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05', '2027-02-06']);
+    expect(weeks[4]).toEqual(['2027-02-28', null, null, null, null, null, null]);
+    expect(weeks).toHaveLength(6);
+  });
+
+  it('has every day once, under its weekday', () => {
+    for (let month = '2026-01'; month < '2029-01'; month = addMonths(month, 1)) {
+      const weeks = monthWeeks(month);
+      const days = weeks.flat().filter((d) => d !== null);
+      expect(days[0]).toBe(`${month}-01`);
+      expect(addDays(days.at(-1)!, 1)).toBe(`${addMonths(month, 1)}-01`);
+      expect(new Set(days).size).toBe(days.length);
+      for (const week of weeks) {
+        week.forEach((d, i) => d && expect(new Date(`${d}T00:00:00Z`).getUTCDay()).toBe(i));
+      }
+    }
   });
 });
 

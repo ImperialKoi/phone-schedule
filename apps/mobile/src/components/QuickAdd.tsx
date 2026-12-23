@@ -1,11 +1,12 @@
 import type { CategoryOption, Importance } from '@reminder/shared';
-import { monthDay, shortWeekday } from '@reminder/shared';
+import { dayLabel } from '@reminder/shared';
 import { defaultEnd, parseQuickAdd } from '@reminder/shared/quick-add';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NewTask } from '../api';
 import { card, colors, fonts } from '../theme';
 import { ImportanceChoice } from './Choices';
+import { DateButton } from './DatePicker';
 
 interface Props {
   today: string;
@@ -24,6 +25,7 @@ const label = (hhmm: string) => {
 export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Importance | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -32,7 +34,9 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
     [text, timezone, categories],
   );
   const colorKey = parsed?.colorKey ?? picked ?? categories[0]?.colorKey;
-  const date = parsed?.date ?? today;
+  // One picked before midnight may be over by now.
+  const day = pickedDate && pickedDate >= today ? pickedDate : null;
+  const date = day ?? parsed?.date ?? today;
   const importance = parsed?.importance ?? chosen;
 
   async function submit() {
@@ -49,6 +53,7 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
     if (ok) {
       setText('');
       setChosen(null);
+      setPickedDate(null);
     }
   }
 
@@ -64,15 +69,17 @@ export function QuickAdd({ today, timezone, categories, onAdd }: Props) {
           returnKeyType="done"
           style={styles.input}
         />
+        <DateButton value={date} today={today} picked={Boolean(day)} onPick={setPickedDate} />
         <Pressable onPress={submit} disabled={!parsed?.title || busy} style={[styles.add, (!parsed?.title || busy) && { opacity: 0.4 }]}>
           {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.addText}>Add</Text>}
         </Pressable>
       </View>
+      {day && !parsed?.title ? <Text style={styles.preview}>{dayLabel(date, today)}</Text> : null}
       {parsed?.title ? (
         <>
           <Text style={styles.preview}>
             {[
-              date === today ? 'Today' : `${shortWeekday(date)} ${monthDay(date).split(' ')[1]}`,
+              dayLabel(date, today),
               parsed.start ? `${label(parsed.start)}–${label(parsed.end ?? defaultEnd(parsed.start))}` : 'no time',
               importance && `${importance} importance`,
               parsed.ongoing === undefined ? null : parsed.ongoing ? 'ongoing' : 'one-off',

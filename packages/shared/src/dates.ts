@@ -235,12 +235,51 @@ function shortMonthDay(date: ISODate): string {
   return `${MONTHS[m - 1]!.slice(0, 3)} ${d}`;
 }
 
+/** "January 29", or "January 29, 2027" when that isn't this year. */
+export function monthDayYear(date: ISODate, today: ISODate): string {
+  const year = date.slice(0, 4);
+  return year === today.slice(0, 4) ? monthDay(date) : `${monthDay(date)}, ${year}`;
+}
+
+/** The day a new task is for: "Today", "Fri, Dec 25", or "Sun, Feb 28, 2027" when that isn't this year. */
+export function dayLabel(date: ISODate, today: ISODate): string {
+  if (date === today) return 'Today';
+  const year = date.slice(0, 4);
+  return `${shortWeekday(date)}, ${shortMonthDay(date)}${year === today.slice(0, 4) ? '' : `, ${year}`}`;
+}
+
 /** "Thu", or "Oct 9" when more than six days ago. */
 export function sinceLabel(firstDate: ISODate, today: ISODate): string {
   return daysBetween(firstDate, today) <= 6 ? shortWeekday(firstDate) : shortMonthDay(firstDate);
 }
 
-/** "Mon", or "Oct 29" when more than six days away. */
+/** "Mon", or "Oct 29" when more than six days away. With the year from eleven months on, where "Dec 22" would read as yesterday. */
 export function untilLabel(date: ISODate, today: ISODate): string {
-  return daysBetween(today, date) <= 6 ? shortWeekday(date) : shortMonthDay(date);
+  const days = daysBetween(today, date);
+  if (days <= 6) return shortWeekday(date);
+  return days < 335 ? shortMonthDay(date) : `${shortMonthDay(date)}, ${date.slice(0, 4)}`;
+}
+
+/** "2026-12" and 2 → "2027-02". */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+/** "February 2027" */
+export function monthYear(month: string): string {
+  return `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
+}
+
+/** A month (`YYYY-MM`) as six calendar rows, Sunday first, so every month is as tall. Null for days outside it. */
+export function monthWeeks(month: string): (ISODate | null)[][] {
+  const first = `${month}-01`;
+  const days = daysBetween(first, `${addMonths(month, 1)}-01`);
+  const before = WEEKDAYS.indexOf(weekdayOf(first));
+  return Array.from({ length: 6 }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const day = week * 7 + weekday - before;
+      return day >= 0 && day < days ? addDays(first, day) : null;
+    }),
+  );
 }

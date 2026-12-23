@@ -75,6 +75,17 @@ describe('buildWallpaperModel', () => {
     expect(m.legend).toEqual([]);
   });
 
+  it('leaves out low priority first, then medium', () => {
+    const some = (title: string, days: number, n: number) => Array.from({ length: n }, (_, i) => ev(days, `${title}${i}`));
+    const groups = (high: number) => {
+      const m = model([...some('Low', 25, 10), ...some('Medium', 5, 10), ...some('High', 0, high)]);
+      expect(m.more).toBeGreaterThan(0);
+      return m.groups.map((g) => [g.name, g.tasks.length]);
+    };
+    expect(groups(10)).toEqual([['High priority', 10], ['Medium priority', 10], ['Low priority', expect.any(Number)]]);
+    expect(groups(20)).toEqual([['High priority', 20], ['Medium priority', expect.any(Number)]]);
+  });
+
   it('drops ticked-off tasks and categories kept off the lock screen', () => {
     const m = model([ev(0, 'Done'), ev(1, 'Secret', '8'), ev(1, 'Open')], { done: { 'gcal:Done-0': `${today}T12:00:00Z` } });
     expect(m.groups.flatMap((g) => g.tasks.map((t) => t.title))).toEqual(['Open']);

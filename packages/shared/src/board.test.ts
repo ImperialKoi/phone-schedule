@@ -108,6 +108,11 @@ describe('repeats', () => {
     expect(list({ events })).toEqual(['high: ', 'medium: 19 Gym', 'low: ']);
   });
 
+  it('show a series once when it was changed from some day on, which splits it', () => {
+    const events = [ev('gym1', d(1), 'Gym', HACK, '18:00', 'gym'), ev('gym2', d(8), 'Gym', HACK, '19:00', 'gym_R20261026T230000')];
+    expect(list({ events })).toEqual(['high: ', 'medium: 19 Gym', 'low: ']);
+  });
+
   it('show each club once, even when its events are not a series', () => {
     const events = [ev('deca1', d(3), 'DECA', CLUBS, '15:30'), ev('deca2', d(10), ' deca ', CLUBS, '15:30')];
     expect(list({ events })[1]).toBe('medium: 21 DECA');

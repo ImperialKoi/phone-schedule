@@ -1,4 +1,4 @@
-import { formatTime, monthDay, weekdayOf, type BoardTask } from '@reminder/shared';
+import { addDays, formatTime, monthDayYear, weekdayOf, type BoardTask } from '@reminder/shared';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskChange } from '../api';
@@ -19,7 +19,7 @@ interface Props {
 }
 
 function dueText(t: BoardTask, timezone: string, clock: '12h' | '24h'): string {
-  const day = t.daysLeft === 0 ? 'today' : t.daysLeft === 1 ? 'tomorrow' : `${weekdayOf(t.due)}, ${monthDay(t.due)}`;
+  const day = t.daysLeft === 0 ? 'today' : t.daysLeft === 1 ? 'tomorrow' : `${weekdayOf(t.due)}, ${monthDayYear(t.due, addDays(t.due, -t.daysLeft))}`;
   // Something that runs for days is due at its end, not at its start time.
   const time = t.start && !t.allDay && !t.multiDay ? ` at ${formatTime(t.start, timezone, clock)}` : '';
   return `${t.daysLeft < 0 ? 'Was due' : 'Due'} ${day}${time}`;

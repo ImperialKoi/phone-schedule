@@ -48,6 +48,8 @@ export interface CalendarInfo {
 export interface CalendarsFile {
   timezone: string;
   calendars: CalendarInfo[];
+  /** The last day the events more than a month ahead were synced. That can fail without the rest failing. */
+  laterSyncedOn?: ISODate;
 }
 
 /** A task rolled over from an earlier day. */
@@ -276,7 +278,7 @@ export interface BoardTask extends Task {
   onWallpaper: boolean;
 }
 
-/** Everything there is to do, from overdue to a month ahead, by priority. */
+/** Everything there is to do, from overdue to however far ahead, by priority. */
 export interface Board {
   today: ISODate;
   /** High, medium, low. Each is in deadline order. */
