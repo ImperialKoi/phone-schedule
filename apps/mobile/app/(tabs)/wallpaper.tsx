@@ -1,5 +1,6 @@
 import * as BackgroundTask from 'expo-background-task';
 import { Image } from 'expo-image';
+import { ActivityAction, startActivityAsync } from 'expo-intent-launcher';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -25,6 +26,16 @@ function ago(iso?: string): string {
   const h = Math.round(min / 60);
   return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
 }
+
+/** Android's own screen for turning on live wallpapers. Only that can: apps aren't allowed to. */
+const PICKER = 'com.android.wallpaper.livepicker';
+const notFound = (e: unknown) => message(e).includes('ActivityNotFoundException');
+
+/** Opens the picker's page in Android's settings, where it can be enabled. */
+const openPickerSettings = () =>
+  startActivityAsync(ActivityAction.APPLICATION_DETAILS_SETTINGS, { data: `package:${PICKER}` }).catch((e) =>
+    Alert.alert('Could not open its settings', message(e)),
+  );
 
 /** Positions the list over the preview, from its share of the screen. */
 const place = ([left, top, right, bottom]: number[]) =>
@@ -98,9 +109,31 @@ export default function WallpaperScreen() {
 
   async function openPreview() {
     try {
-      await LockscreenWallpaper.openLivePreview();
+      await LockscreenWallpaper.openLivePreview().catch((e) => {
+        if (!notFound(e)) throw e;
+        // Some Xiaomi phones have the picker but don't offer it to apps. Asked for by name, it lists every live wallpaper.
+        return startActivityAsync('android.service.wallpaper.LIVE_WALLPAPER_CHOOSER', { packageName: PICKER, className: `${PICKER}.LiveWallpaperActivity` });
+      });
     } catch (e) {
-      Alert.alert("Could not open Android's wallpaper preview", message(e));
+      if (message(e).includes('SecurityException')) {
+        Alert.alert(
+          "This phone doesn't let apps open its wallpaper screen",
+          'Look for "Today: winter" among the live wallpapers in the phone\'s own wallpaper settings or Themes. If it isn\'t there, the lock screen keeps a still picture of the scene.',
+        );
+        return;
+      }
+      if (!notFound(e)) {
+        Alert.alert("Could not open Android's wallpaper preview", message(e));
+        return;
+      }
+      Alert.alert(
+        'Live Wallpaper Picker is off',
+        'Only that part of Android can turn on an animated wallpaper, and this phone has it disabled or removed. Open its settings: if there is an Enable button, tap it, then try again here. Until then, the lock screen has a still picture of the scene.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Open its settings', onPress: openPickerSettings },
+        ],
+      );
     }
   }
 
