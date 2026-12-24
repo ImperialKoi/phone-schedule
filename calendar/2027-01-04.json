@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "r1d25i75mbofkdru812batqcqo",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Exercise Arm",
+      "allDay": true,
+      "start": "2027-01-04",
+      "end": "2027-01-05",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=cjFkMjVpNzVtYm9ma2RydTgxMmJhdHFjcW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "63h6720scam6h6fg66csqkoej4",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Networking Project",

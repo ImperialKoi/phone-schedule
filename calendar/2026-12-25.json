@@ -3,6 +3,16 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "uoohdkudeesefrs1t7db595td4",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "MacGill, Carlton",
+      "allDay": true,
+      "start": "2026-12-25",
+      "end": "2026-12-26",
+      "colorId": "1",
+      "htmlLink": "https://www.google.com/calendar/event?eid=dW9vaGRrdWRlZXNlZnJzMXQ3ZGI1OTV0ZDQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "8j4qpo1v5gtc60nm2nm1jf9m6k",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "McMaster Interview",
