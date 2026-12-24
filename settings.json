@@ -11,11 +11,13 @@
       "colorKey": "event:2",
       "name": "EurekaHacks",
       "order": 1,
-      "onWallpaper": true
+      "onWallpaper": true,
+      "importance": "high",
+      "ongoing": false
     },
     {
       "colorKey": "event:3",
-      "name": "",
+      "name": "Miscellaneous",
       "order": 2,
       "onWallpaper": true
     },
@@ -29,7 +31,8 @@
       "colorKey": "event:5",
       "name": "IncubatorHacks",
       "order": 4,
-      "onWallpaper": true
+      "onWallpaper": true,
+      "ongoing": false
     },
     {
       "colorKey": "event:6",
@@ -53,7 +56,8 @@
       "colorKey": "event:9",
       "name": "Clubs",
       "order": 8,
-      "onWallpaper": true
+      "onWallpaper": true,
+      "ongoing": false
     },
     {
       "colorKey": "event:10",
@@ -71,16 +75,18 @@
       "colorKey": "calendar:diamond.pixals@gmail.com",
       "name": "School",
       "order": 11,
-      "onWallpaper": true
+      "onWallpaper": true,
+      "importance": "high"
     }
   ],
   "calendars": {
     "excluded": []
   },
   "wallpaper": {
-    "completed": "strike",
     "safeTop": 0.25,
     "safeBottom": 0.12,
-    "fontScale": 1
+    "fontScale": 1,
+    "panel": false,
+    "completed": "strike"
   }
 }
