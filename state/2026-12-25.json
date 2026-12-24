@@ -26,6 +26,14 @@
       "colorKey": "event:1",
       "createdAt": "2026-12-24T03:12:05.158Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:uoohdkudeesefrs1t7db595td4",
+      "title": "MacGill, Carlton",
+      "allDay": true,
+      "colorKey": "event:1",
+      "createdAt": "2026-12-24T03:12:32.954Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
