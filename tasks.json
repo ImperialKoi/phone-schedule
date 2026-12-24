@@ -14,15 +14,14 @@
     "gcal:091pashngpoa2eqogqd58epb2o": {
       "importance": "medium"
     },
-    "gcal:smeo5bvniu64j06c388lga00eo": {
-      "importance": "low",
-      "finishedAt": "2026-12-24T03:02:24.301Z"
-    },
     "gcal:6siifflrk7lkru507c0dh6j4rk": {
       "importance": "high",
       "days": {
         "2026-12-23": "2026-12-24T03:02:28.301Z"
       }
+    },
+    "gcal:smeo5bvniu64j06c388lga00eo": {
+      "importance": "low"
     }
   }
 }
