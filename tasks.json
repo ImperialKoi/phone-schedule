@@ -19,7 +19,8 @@
     },
     "gcal:6siifflrk7lkru507c0dh6j4rk": {
       "importance": "high",
-      "days": {}
+      "days": {},
+      "ongoing": true
     }
   }
 }
