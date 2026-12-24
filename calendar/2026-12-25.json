@@ -3,6 +3,36 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "8j4qpo1v5gtc60nm2nm1jf9m6k",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "McMaster Interview",
+      "allDay": true,
+      "start": "2026-12-25",
+      "end": "2026-12-26",
+      "colorId": "1",
+      "htmlLink": "https://www.google.com/calendar/event?eid=OGo0cXBvMXY1Z3RjNjBubTJubTFqZjltNmsgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "b6cr1t2g63v046cihbjtmuff4s",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "UTM Essay",
+      "allDay": true,
+      "start": "2026-12-25",
+      "end": "2026-12-26",
+      "colorId": "1",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YjZjcjF0Mmc2M3YwNDZjaWhianRtdWZmNHMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "sjaquct0egk4vnj74vka7ki58o",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "UW Essays maybe eng",
+      "allDay": true,
+      "start": "2026-12-25",
+      "end": "2026-12-26",
+      "colorId": "1",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c2phcXVjdDBlZ2s0dm5qNzR2a2E3a2k1OG8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "0kohvjcdvpnor37tl85vl3t1uk_20261225T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "Ethics Bowl",

@@ -1,0 +1,16 @@
+{
+  "date": "2027-02-28",
+  "timezone": "America/Toronto",
+  "events": [
+    {
+      "id": "smeo5bvniu64j06c388lga00eo",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Drive School",
+      "allDay": true,
+      "start": "2027-02-28",
+      "end": "2027-03-01",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c21lbzVidm5pdTY0ajA2YzM4OGxnYTAwZW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
