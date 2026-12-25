@@ -32,9 +32,6 @@
     "gcal:r1d25i75mbofkdru812batqcqo": {
       "importance": "low"
     },
-    "gcal:ap3tcdl5va22rjsjiht7p74f4s": {
-      "importance": "high"
-    },
     "gcal:k30njthom0k4hid1mqdtj27bgc": {
       "importance": "high"
     },
@@ -43,6 +40,10 @@
         "2026-12-23": "2026-12-24T02:40:46.256Z",
         "2026-12-24": "2026-12-25T03:15:34.492Z"
       }
+    },
+    "gcal:ap3tcdl5va22rjsjiht7p74f4s": {
+      "importance": "high",
+      "finishedAt": "2026-12-25T03:15:41.322Z"
     }
   }
 }
