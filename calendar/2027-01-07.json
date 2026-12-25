@@ -3,6 +3,26 @@
   "timezone": "America/Toronto",
   "events": [
     {
+      "id": "k30njthom0k4hid1mqdtj27bgc",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "DECA Due",
+      "allDay": true,
+      "start": "2027-01-07",
+      "end": "2027-01-08",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=azMwbmp0aG9tMGs0aGlkMW1xZHRqMjdiZ2MgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "ap3tcdl5va22rjsjiht7p74f4s",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "DECA!",
+      "allDay": true,
+      "start": "2027-01-07",
+      "end": "2027-01-08",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YXAzdGNkbDV2YTIycmpzamlodDdwNzRmNHMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
       "id": "7jr5gc9rker7dldfq0kh5j42cm_20270107T200000Z",
       "calendarId": "diamond.pixals@gmail.com",
       "title": "EASA",
