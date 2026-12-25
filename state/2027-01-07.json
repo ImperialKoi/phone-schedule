@@ -10,6 +10,14 @@
       "colorKey": "event:3",
       "createdAt": "2026-12-25T00:40:44.825Z",
       "calendarId": "diamond.pixals@gmail.com"
+    },
+    {
+      "id": "gcal:k30njthom0k4hid1mqdtj27bgc",
+      "title": "DECA Due",
+      "allDay": true,
+      "colorKey": "event:3",
+      "createdAt": "2026-12-25T01:03:11.860Z",
+      "calendarId": "diamond.pixals@gmail.com"
     }
   ]
 }
