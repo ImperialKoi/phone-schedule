@@ -6,11 +6,6 @@
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20261225T200000Z": {
       "finishedAt": "2026-12-23T15:32:16.874Z"
     },
-    "gcal:kopfr2r7d1bnvtg1r5vho77c1s": {
-      "days": {
-        "2026-12-23": "2026-12-24T02:40:46.256Z"
-      }
-    },
     "gcal:091pashngpoa2eqogqd58epb2o": {
       "importance": "medium"
     },
@@ -42,6 +37,12 @@
     },
     "gcal:k30njthom0k4hid1mqdtj27bgc": {
       "importance": "high"
+    },
+    "gcal:kopfr2r7d1bnvtg1r5vho77c1s": {
+      "days": {
+        "2026-12-23": "2026-12-24T02:40:46.256Z",
+        "2026-12-24": "2026-12-25T03:15:34.492Z"
+      }
     }
   }
 }
