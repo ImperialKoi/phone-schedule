@@ -35,18 +35,19 @@
     "gcal:k30njthom0k4hid1mqdtj27bgc": {
       "importance": "high"
     },
-    "gcal:kopfr2r7d1bnvtg1r5vho77c1s": {
-      "days": {
-        "2026-12-23": "2026-12-24T02:40:46.256Z",
-        "2026-12-24": "2026-12-25T03:15:34.492Z"
-      }
-    },
     "gcal:ap3tcdl5va22rjsjiht7p74f4s": {
       "importance": "high",
       "finishedAt": "2026-12-25T03:15:41.322Z"
     },
     "gcal:0krldu31fu47g06feqev9gphfm_20261230T200000Z": {
       "finishedAt": "2026-12-25T03:15:46.301Z"
+    },
+    "gcal:kopfr2r7d1bnvtg1r5vho77c1s": {
+      "days": {
+        "2026-12-23": "2026-12-24T02:40:46.256Z",
+        "2026-12-24": "2026-12-25T03:15:34.492Z",
+        "2026-12-26": "2026-12-26T19:05:21.140Z"
+      }
     }
   }
 }
