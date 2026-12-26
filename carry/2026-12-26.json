@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-26",
+  "from": "2026-12-25",
+  "tasks": [
+    {
+      "id": "carry:gcal:uoohdkudeesefrs1t7db595td4",
+      "originalId": "gcal:uoohdkudeesefrs1t7db595td4",
+      "title": "MacGill, Carlton",
+      "colorKey": "event:1",
+      "firstDate": "2026-12-25",
+      "eventId": "uoohdkudeesefrs1t7db595td4",
+      "htmlLink": "https://www.google.com/calendar/event?eid=dW9vaGRrdWRlZXNlZnJzMXQ3ZGI1OTV0ZDQgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:8j4qpo1v5gtc60nm2nm1jf9m6k",
+      "originalId": "gcal:8j4qpo1v5gtc60nm2nm1jf9m6k",
+      "title": "McMaster Interview",
+      "colorKey": "event:1",
+      "firstDate": "2026-12-25",
+      "eventId": "8j4qpo1v5gtc60nm2nm1jf9m6k",
+      "htmlLink": "https://www.google.com/calendar/event?eid=OGo0cXBvMXY1Z3RjNjBubTJubTFqZjltNmsgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:b6cr1t2g63v046cihbjtmuff4s",
+      "originalId": "gcal:b6cr1t2g63v046cihbjtmuff4s",
+      "title": "UTM Essay",
+      "colorKey": "event:1",
+      "firstDate": "2026-12-25",
+      "eventId": "b6cr1t2g63v046cihbjtmuff4s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YjZjcjF0Mmc2M3YwNDZjaWhianRtdWZmNHMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "carry:gcal:sjaquct0egk4vnj74vka7ki58o",
+      "originalId": "gcal:sjaquct0egk4vnj74vka7ki58o",
+      "title": "UW Essays maybe eng",
+      "colorKey": "event:1",
+      "firstDate": "2026-12-25",
+      "eventId": "sjaquct0egk4vnj74vka7ki58o",
+      "htmlLink": "https://www.google.com/calendar/event?eid=c2phcXVjdDBlZ2s0dm5qNzR2a2E3a2k1OG8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}
