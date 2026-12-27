@@ -1316,9 +1316,28 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-12-26",
+      "total": 5,
+      "done": 5,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "event:1": {
+          "name": "Lavender",
+          "total": 4,
+          "done": 4
+        },
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 0,
+  "currentStreak": 1,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
