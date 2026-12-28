@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-28",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:aosl21h3473inkjfersk012f9s",
+      "title": "Logistics Meeting",
+      "allDay": false,
+      "colorKey": "event:2",
+      "createdAt": "2026-12-28T04:49:00.085Z",
+      "start": "2026-12-28T19:00:00.000Z",
+      "end": "2026-12-28T19:30:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
