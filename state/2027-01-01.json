@@ -1,0 +1,17 @@
+{
+  "date": "2027-01-01",
+  "done": {},
+  "dismissed": {},
+  "added": [
+    {
+      "id": "gcal:3332qlhvahsv8d6naebi5d05uo",
+      "title": "Worship",
+      "allDay": false,
+      "colorKey": "event:3",
+      "createdAt": "2026-12-29T15:32:22.656Z",
+      "start": "2027-01-02T00:30:00.000Z",
+      "end": "2027-01-02T01:00:00.000Z",
+      "calendarId": "diamond.pixals@gmail.com"
+    }
+  ]
+}
