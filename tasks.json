@@ -80,12 +80,11 @@
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20270115T200000Z": {
       "finishedAt": "2026-12-29T15:31:52.492Z"
     },
-    "gcal:r1d25i75mbofkdru812batqcqo": {
-      "importance": "low",
-      "finishedAt": "2026-12-29T15:31:59.093Z"
-    },
     "gcal:7jr5gc9rker7dldfq0kh5j42cm_20270114T200000Z": {
       "finishedAt": "2026-12-29T15:32:03.115Z"
+    },
+    "gcal:r1d25i75mbofkdru812batqcqo": {
+      "importance": "low"
     }
   }
 }
