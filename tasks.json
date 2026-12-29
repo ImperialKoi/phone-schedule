@@ -90,7 +90,8 @@
       "finishedAt": "2026-12-29T15:32:11.937Z"
     },
     "gcal:3332qlhvahsv8d6naebi5d05uo": {
-      "ongoing": false
+      "ongoing": false,
+      "importance": "medium"
     }
   }
 }
