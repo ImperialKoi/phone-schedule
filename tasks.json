@@ -26,9 +26,6 @@
     "gcal:uoohdkudeesefrs1t7db595td4": {
       "importance": "high"
     },
-    "gcal:r1d25i75mbofkdru812batqcqo": {
-      "importance": "low"
-    },
     "gcal:k30njthom0k4hid1mqdtj27bgc": {
       "importance": "high"
     },
@@ -82,6 +79,10 @@
     },
     "gcal:0kohvjcdvpnor37tl85vl3t1uk_20270115T200000Z": {
       "finishedAt": "2026-12-29T15:31:52.492Z"
+    },
+    "gcal:r1d25i75mbofkdru812batqcqo": {
+      "importance": "low",
+      "finishedAt": "2026-12-29T15:31:59.093Z"
     }
   }
 }
