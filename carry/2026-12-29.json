@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-29",
+  "from": "2026-12-28",
+  "tasks": [
+    {
+      "id": "carry:gcal:aosl21h3473inkjfersk012f9s",
+      "originalId": "gcal:aosl21h3473inkjfersk012f9s",
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
+      "firstDate": "2026-12-28",
+      "originalStart": "2026-12-28T14:00:00-05:00",
+      "eventId": "aosl21h3473inkjfersk012f9s",
+      "htmlLink": "https://www.google.com/calendar/event?eid=YW9zbDIxaDM0NzNpbmtqZmVyc2swMTJmOXMgZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}

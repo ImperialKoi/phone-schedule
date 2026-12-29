@@ -1343,9 +1343,23 @@
       "dismissed": 0,
       "carriedOut": 0,
       "perCategory": {}
+    },
+    {
+      "date": "2026-12-28",
+      "total": 1,
+      "done": 0,
+      "dismissed": 0,
+      "carriedOut": 1,
+      "perCategory": {
+        "event:2": {
+          "name": "EurekaHacks",
+          "total": 1,
+          "done": 0
+        }
+      }
     }
   ],
-  "currentStreak": 1,
+  "currentStreak": 0,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
@@ -1596,6 +1610,11 @@
     "gcal:sjaquct0egk4vnj74vka7ki58o": {
       "title": "UW Essays maybe eng",
       "colorKey": "event:1",
+      "count": 1
+    },
+    "gcal:aosl21h3473inkjfersk012f9s": {
+      "title": "Logistics Meeting",
+      "colorKey": "event:2",
       "count": 1
     }
   }
