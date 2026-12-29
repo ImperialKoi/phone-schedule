@@ -12,6 +12,26 @@
       "recurringEventId": "0kohvjcdvpnor37tl85vl3t1uk",
       "colorId": "9",
       "htmlLink": "https://www.google.com/calendar/event?eid=MGtvaHZqY2R2cG5vcjM3dGw4NXZsM3QxdWtfMjAyNzAxMDFUMjAwMDAwWiBkaWFtb25kLnBpeGFsc0Bt&ctz=America/Toronto"
+    },
+    {
+      "id": "1p8q06i3m17tpbnlj9oer9qsk8",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Worship",
+      "allDay": false,
+      "start": "2027-01-01T19:00:00-05:00",
+      "end": "2027-01-01T20:00:00-05:00",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MXA4cTA2aTNtMTd0cGJubGo5b2VyOXFzazggZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    },
+    {
+      "id": "3332qlhvahsv8d6naebi5d05uo",
+      "calendarId": "diamond.pixals@gmail.com",
+      "title": "Worship",
+      "allDay": false,
+      "start": "2027-01-01T19:30:00-05:00",
+      "end": "2027-01-01T20:00:00-05:00",
+      "colorId": "3",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MzMzMnFsaHZhaHN2OGQ2bmFlYmk1ZDA1dW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
     }
   ]
 }
