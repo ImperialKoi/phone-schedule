@@ -1385,9 +1385,23 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2026-12-31",
+      "total": 1,
+      "done": 1,
+      "dismissed": 0,
+      "carriedOut": 0,
+      "perCategory": {
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 2,
+  "currentStreak": 3,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
