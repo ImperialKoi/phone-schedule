@@ -1,0 +1,16 @@
+{
+  "date": "2027-01-02",
+  "from": "2027-01-01",
+  "tasks": [
+    {
+      "id": "carry:gcal:3332qlhvahsv8d6naebi5d05uo",
+      "originalId": "gcal:3332qlhvahsv8d6naebi5d05uo",
+      "title": "Worship",
+      "colorKey": "event:3",
+      "firstDate": "2027-01-01",
+      "originalStart": "2027-01-01T19:30:00-05:00",
+      "eventId": "3332qlhvahsv8d6naebi5d05uo",
+      "htmlLink": "https://www.google.com/calendar/event?eid=MzMzMnFsaHZhaHN2OGQ2bmFlYmk1ZDA1dW8gZGlhbW9uZC5waXhhbHNAbQ&ctz=America/Toronto"
+    }
+  ]
+}

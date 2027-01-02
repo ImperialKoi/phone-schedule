@@ -1399,9 +1399,28 @@
           "done": 1
         }
       }
+    },
+    {
+      "date": "2027-01-01",
+      "total": 3,
+      "done": 2,
+      "dismissed": 0,
+      "carriedOut": 1,
+      "perCategory": {
+        "event:3": {
+          "name": "Miscellaneous",
+          "total": 2,
+          "done": 1
+        },
+        "event:9": {
+          "name": "Clubs",
+          "total": 1,
+          "done": 1
+        }
+      }
     }
   ],
-  "currentStreak": 3,
+  "currentStreak": 0,
   "bestStreak": 3,
   "rollovers": {
     "gcal:9fr8408p78d2vu3vdicijj1cc0": {
@@ -1657,6 +1676,11 @@
     "gcal:aosl21h3473inkjfersk012f9s": {
       "title": "Logistics Meeting",
       "colorKey": "event:2",
+      "count": 1
+    },
+    "gcal:3332qlhvahsv8d6naebi5d05uo": {
+      "title": "Worship",
+      "colorKey": "event:3",
       "count": 1
     }
   }
